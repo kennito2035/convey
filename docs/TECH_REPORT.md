@@ -49,6 +49,11 @@ CONVEY sets out to do two things:
    specification, net list, bring-up plan, design review), so the board can be studied, audited
    and modified rather than treated as a black box.
 
+The name states the purpose. To convey is to carry something from one place to another and to
+communicate a message or express what is felt. The brain, the heart and the muscles already produce
+those messages as microvolt signals; the board's job is to carry them across the isolation barrier,
+cleanly and safely, to where they can be read and understood.
+
 The design is deliberately **general-purpose**: nothing in the chain is specific to one
 modality. The facial sEMG montage in Section 4.6 is one example of
 how eight channels map onto anatomy; a 10-20 EEG subset or a limb-plus-precordial ECG set maps

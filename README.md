@@ -14,6 +14,10 @@ It exists because an 8-channel OpenBCI Cyton costs ≈ ₱70 000+ (16 channels �
 Philippines before shipping, import and electrodes. CONVEY is the accessible alternative, and a
 fully documented instrument, so the acquisition chain itself can be studied as well as used.
 
+The name is the job: to convey is to carry something from one place to another and to communicate
+what is felt. The body produces its messages as microvolt signals in the brain, heart and muscles;
+this board carries them across the isolation barrier, cleanly and safely, to where they can be read.
+
 > **Status : design-verified and fab-ready; not yet fabricated.**
 > DRC 0 errors / 0 unconnected · 56/56 automated design gates · isolation barrier verified on the
 > Gerbers · ERC 0 · two ground-up adversarial design reviews with every finding closed · BOM with
