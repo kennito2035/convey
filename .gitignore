@@ -1,0 +1,22 @@
+# KiCad scratch
+*.snapshot-*
+*.backup-*
+*-backups/
+.history/
+_autosave-*
+fp-info-cache
+*.kicad_prl
+*.lck
+*.lock
+*.dsn
+*.ses
+drc_*.json
+erc_*.json
+# python
+__pycache__/
+*.pyc
+build/
+# editors / os
+.vscode/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,34 @@
+# Datasheets and primary sources (not redistributed)
+
+Every value in the design traces to one of these documents. The PDFs are copyrighted by their
+publishers and are **not** included in this repository; the SHA-256 identifies the exact copy we
+worked from so a reviewer can confirm they are reading the same revision. Retrieval history is kept in the project's internal notes.
+
+| Part / topic | Document | Revision | URL | SHA-256 of our copy |
+|---|---|---|---|---|
+| ADS1299 - 8-ch 24-bit biopotential AFE (U1) | TI **SBAS499C** | C, Jan 2017 (package addendum Nov 2025) | https://www.ti.com/lit/ds/symlink/ads1299.pdf | `5855849fe5bd666eeeb6520d036cf5aebd6f20531802b022b78c9a3f2d9a7d32` |
+| ADS1299EEG-FE evaluation module user guide (reference layout practice) | TI **SLAU443B** | B | https://www.ti.com/lit/ug/slau443b/slau443b.pdf | `6fd26141fe2d0f740c82a4de860d9c14e893a3297ce8c9860b55a044f4a666fa` |
+| ISO7761/ISO7762 - reinforced six-channel digital isolators (U6, U7) | TI **SLLSER1H** | H | https://www.ti.com/lit/ds/symlink/iso7761.pdf | `5ac634e6596ab7e6283800d11cc5f2170b9323aab3c3b46c018e142d3b3eb06a` |
+| TPD4E1B06 - 4-ch ultra-low-leakage ESD protection (D1-D5) | TI **SLVSBQ8E** | E | https://www.ti.com/lit/ds/symlink/tpd4e1b06.pdf | `20a73968ca6c9987cb8fc287fb56af6bf2eef6514862e4f0cc542cb1832b460a` |
+| TPS7A49 - 36 V ultralow-noise LDO (U3, U4) | TI **SBVS121E** | E | https://www.ti.com/lit/ds/symlink/tps7a49.pdf | `0a5e198966ab05ebb39f4512355352c0946af5f52e1fbd2e9ec554041123a126` |
+| TPS2596 - eFuse with adjustable OVLO/UVLO/I_LIM (U11) | TI **SLVSET8A** | A | https://www.ti.com/lit/ds/symlink/tps2596.pdf | `66f6bae4494f7bfe7dfdc314e508f0291d9ca1e87265cca9b6fdfeaa5cb19fe9` |
+| SN74HC4040 - 12-bit binary counter, ÷64 clock tap (U5) | TI **SCLS160E** | E, Mar 2022 | https://www.ti.com/lit/ds/symlink/sn74hc4040.pdf | `37c25f42ecef1ab239d4b345f523228bde19710c93f60101250608131add432b` |
+| TPS3808 - programmable-delay supervisor (U10) | TI **SBVS050M** | M, Mar 2023 | https://www.ti.com/lit/ds/symlink/tps3808.pdf | `682abbc06a0cc46659d330729fcc86e1d328feb85fb6f3ab71f3921895caefdb` |
+| TLV702 - 300 mA LDO, host 3.3 V (U9) | TI **SLVSAG6D** | D, Jul 2019 | https://www.ti.com/lit/ds/symlink/tlv702.pdf | `d496dea879087ac2a5ae090669dd1918428778204df3f29c82a41b689b1de099` |
+| REM1-0512S - 1 W medical-grade isolated DC/DC, 5.2 kVDC (U2) | RECOM **REM1 series** | 6/2024 | https://recom-power.com/pdf/Medline_DC-DC/REM1.pdf | `7c67ec73cefb03e5b26d984c18669ed55d4a06949a873659eaa078b9399e9bc4` |
+| ASEM1-2.048MHZ-LR-T - MEMS oscillator (Y1) | Abracon **ASEM series** | P, Jan 2025 | https://abracon.com/Oscillators/ASEM.pdf | `db3745b984f83a1a7f22832915a3dd3e38c420305fa6e6136885bd370deeac71` |
+| ICM-42688-P - 6-axis IMU with CLKIN (U8) | TDK **DS-000347** | 1.6, Jun 2021 (production) | https://invensense.tdk.com/products/motion-tracking/6-axis/icm-42688-p/ (download is registration-gated) | `5710af9388adbb311557e99203e5834e17fb0b6e16baf9c09a8bce18b2ce1b9c` |
+| 6TPE100MAZB - POSCAP 100 µF/6.3 V polymer tantalum (C15) | Panasonic **AAA8000C36** (TPE series) | - | https://industrial.panasonic.com/cdbs/www-data/pdf/AAA8000/AAA8000C36.pdf | `1511fbc08146cc852fa6a9b1158340d4e48a895b12fed57c19bb58fc87cd7173` |
+| POSCAP mounting / land pattern | Panasonic **ast-ind-139507** | - | https://industrial.panasonic.com/ | `9e702f03e833f50ca84d672af655f115ddbdf9b6f19716980069ff35a7a72789` |
+| POSCAP TPE catalogue (secondary copy) | LCSC-hosted | - | https://www.lcsc.com/product-detail/C79109.html | `252f6dfa50853502912039322e30b1733c9bf37f1146887ef8a7cd243db93630` |
+
+## Vendor models retained in `hardware/kicad/CONVEY.3dshapes/`
+
+| File | Origin | SHA-256 (first 32) |
+|---|---|---|
+| `REM1-0512S.step` | SnapEDA / RECOM | `a6bd345ba1dad336328d931f750345a7` |
+| `ICM-42688-P.step` | SnapEDA / TDK | `74b501175bab6b682225cf66e9c95b88` |
+| `ASEM1-2.048MHZ.step` | SnapEDA / Abracon | `21c05d839a27c222f28326dc4c620714` |
+| `JST_ZH_B2B-ZR_1x02.step` | JST (B2B-ZR.STEP, SolidWorks 2021) | `f6fd36270b506a994630e38453e05844` |
+
+Cosmetic only; every footprint land pattern was verified against the datasheet drawing, not the model.

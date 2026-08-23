@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: MIT
+// CONVEY reference host firmware, J1 ↔ ESP32-S3 pin map.
+// REFERENCE FIRMWARE: compiles, NOT tested on hardware (board not yet fabricated).
+#pragma once
+
+// J1 (1x15, 2.54 mm) on the CONVEY board -> ESP32-S3 GPIO (FSPI defaults on the DevKitC-1)
+//  J1.1  V3V3_HOST   -> 3V3           J1.9   nPWDN        -> GPIO 7
+//  J1.2  GND_HOST    -> GND           J1.10  START        -> GPIO 6
+//  J1.3  SPI_SCLK    -> GPIO 12       J1.11  CLKSEL_H     -> GPIO 5  (LOW = on-board 2.048 MHz oscillator)
+//  J1.4  SPI_MOSI    -> GPIO 11       J1.12  nCS_IMU      -> GPIO 4
+//  J1.5  SPI_MISO    -> GPIO 13       J1.13  IMU_INT1     -> GPIO 3
+//  J1.6  nCS (ADS)   -> GPIO 10       J1.14  SPI_MISO_IMU -> GPIO 14
+//  J1.7  nDRDY       -> GPIO 9        J1.15  GND_HOST     -> GND
+//  J1.8  nRESET      -> GPIO 8
+// The ADC and the IMU have SEPARATE MISO lines (08_stage2_contract.md §17): the ADS1299 DOUT is
+// not tri-stated in RDATAC mode. We keep one FSPI peripheral and re-attach the MISO input pin
+// before talking to each device (spiAttachMISO), reading the IMU only between DRDY frames.
+
+static const int PIN_SCLK     = 12;
+static const int PIN_MOSI     = 11;
+static const int PIN_MISO_ADS = 13;
+static const int PIN_CS_ADS   = 10;
+static const int PIN_DRDY     = 9;
+static const int PIN_RESET    = 8;
+static const int PIN_PWDN     = 7;
+static const int PIN_START    = 6;
+static const int PIN_CLKSEL   = 5;
+static const int PIN_CS_IMU   = 4;
+static const int PIN_IMU_INT1 = 3;
+static const int PIN_MISO_IMU = 14;

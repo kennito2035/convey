@@ -1,0 +1,2 @@
+# store every file byte-exact: KiCad files are CRLF-sensitive and the verifiers read them raw
+* -text
