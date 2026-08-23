@@ -36,10 +36,10 @@ engineering, human-computer interaction and physiology education. The research-g
 that students and independent researchers actually reach for is the OpenBCI Cyton family, also
 built on the ADS1299. In the Philippines an 8-channel Cyton lands at roughly **₱70 000+** and the
 16-channel Cyton + Daisy at **₱140 000+**, before shipping, import duties, electrodes and
-accessories. Source: the OpenBCI store (shop.openbci.com), read on 23 August 2026: Cyton 8-channel
-USD 1,249.00, Cyton + Daisy 16-channel USD 2,499.00; at that day's rate of about ₱61.7 per US dollar
-that is ₱77 000 and ₱154 000, so the round figures above are conservative (store screenshots are in
-the submission gallery). For a student or a hobbyist that is not a purchase, it is a wall.
+accessories. Source: the OpenBCI store (shop.openbci.com) viewed from the Philippines on 23 August
+2026, which prices the Cyton 8-channel board at **₱78,200.00** and Cyton + Daisy 16-channel at
+**₱156,500.00** (USD 1,249.00 and USD 2,499.00 in the US store view), so the round figures above are
+conservative; store screenshots are in the submission gallery. For a student or a hobbyist that is not a purchase, it is a wall.
 
 CONVEY sets out to do two things:
 
