@@ -11,8 +11,9 @@ to the ADC's oscillator** so motion and biosignal share one time base. Any micro
 it over a 15-pin SPI header; a reference ESP32-S3 firmware is included.
 
 It exists because an 8-channel OpenBCI Cyton costs ≈ ₱70 000+ (16 channels ≈ ₱140 000+) in the
-Philippines before shipping, import and electrodes. CONVEY is the accessible alternative, and a
-fully documented instrument, so the acquisition chain itself can be studied as well as used.
+Philippines before shipping, import and electrodes (store prices USD 1,249 and USD 2,499 on
+23 August 2026, see the tech report §2). CONVEY is the accessible alternative, and a fully documented
+instrument, so the acquisition chain itself can be studied as well as used.
 
 The name is the job: to convey is to carry something from one place to another and to communicate
 what is felt. The body produces its messages as microvolt signals in the brain, heart and muscles;
@@ -26,6 +27,12 @@ this board carries them across the isolation barrier, cleanly and safely, to whe
 > All performance figures below are **datasheet / design values, not measurements.**
 
 Submitted to **Reverie Hacks 2026, Embedded Systems track**.
+
+## Where the isolation barrier is
+
+![Isolation barrier on all four copper layers](hardware/images/barrier_all_layers.png)
+
+The highlighted band (board y 60 to 68 mm) is a rule area that forbids tracks, vias, pads and pours on every layer. The host side (J1 header, IMU, input protection) sits above it, the patient side (ADS1299, electrodes, reference, clock, regulators) below it, and only the isolated DC/DC converter and the two digital isolators straddle it. The band is checked three times: in the netlist (every net is single-sided), in the KiCad rule area, and on the Gerber files by `verify_gerber_barrier.py`. The board's own design note on the comments layer marks it; the KiCad editor view is in `hardware/images/pcb_layout_editor.png`. Why there is no physical board yet, and what stands in for one: [`docs/TECH_REPORT.md` §11](docs/TECH_REPORT.md#11-why-there-is-no-physical-prototype-yet-and-what-we-did-instead).
 
 ## Key specifications (design values)
 
@@ -42,13 +49,7 @@ Submitted to **Reverie Hacks 2026, Embedded Systems track**.
 | Motion | ICM-42688-P IMU, CLKIN = 2.048 MHz ÷ 64 = 32.000 kHz from the ADC's own oscillator |
 | Power | 5 V USB power bank (JST ZH); TPS2596 eFuse OVLO 5.73 V / UVLO 4.17 V / 0.46 A limit + reverse-polarity diode; ultralow-noise TPS7A49 LDOs on the isolated side |
 | Host | 15-pin 2.54 mm header: SPI (shared SCLK/MOSI, separate MISO for ADC and IMU), DRDY, RESET, PWDN, START, CLKSEL, IMU INT; 3.3 V logic |
-| Board | 64 × 64 mm, 4 layers (signal / GND / power / signal), 146 components, 0.127 mm min trace, 0.6/0.3 mm vias, 282 PTH - standard JLCPCB 4-layer + SMT |
-
-## Where the isolation barrier is
-
-![Isolation barrier on all four copper layers](hardware/images/barrier_all_layers.png)
-
-The highlighted band (board y 60 to 68 mm) is a rule area that forbids tracks, vias, pads and pours on every layer. The host side (J1 header, IMU, input protection) sits above it, the patient side (ADS1299, electrodes, reference, clock, regulators) below it, and only the isolated DC/DC converter and the two digital isolators straddle it. The band is checked three times: in the netlist (every net is single-sided), in the KiCad rule area, and on the Gerber files by `verify_gerber_barrier.py`. The board's own design note on the comments layer marks it; the KiCad editor view is in `hardware/images/pcb_layout_editor.png`.
+| Board | 64 × 64 mm, 4 layers (signal / GND / power / signal), 146 components, 0.127 mm min trace, 0.6/0.3 mm vias (0.8/0.4 on power), 282 PTH - standard JLCPCB 4-layer + SMT |
 
 ## Repository map
 
@@ -60,7 +61,7 @@ The highlighted band (board y 60 to 68 mm) is a rule area that forbids tracks, v
 | [`hardware/docs/`](hardware/docs/) | [Schematic PDF](hardware/docs/CONVEY_schematic.pdf) · [schematic spec](hardware/docs/04_schematic_spec.md) · [canonical net list](hardware/docs/05_netlist_table.md) · [acquisition contract](hardware/docs/08_acquisition_contract.md) · [bring-up plan](hardware/docs/10_bringup_plan.md) · [part selection](hardware/docs/11_part_selection.md) · [design review](hardware/docs/DESIGN_REVIEW.md) · [datasheets](hardware/docs/DATASHEETS.md) · [references](hardware/docs/REFERENCES.md) |
 | [`firmware/`](firmware/) | Reference ESP32-S3 host firmware (ADS1299 + IMU bring-up, streaming) - compiles, **untested on hardware** - with algorithm flowchart |
 | [`software/`](software/) | `plot_serial.py` live plotter (`--demo` mode runs without hardware) |
-| [`docs/`](docs/) | [Tech report](docs/TECH_REPORT.md) ([PDF](docs/TECH_REPORT.pdf)) |
+| [`docs/`](docs/) | [Tech report](docs/TECH_REPORT.md) ([PDF](docs/TECH_REPORT.pdf)), JLCPCB quote |
 
 ## Open it
 

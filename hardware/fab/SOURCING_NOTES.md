@@ -5,13 +5,17 @@ and traced to an LCSC/JLCPCB product listing. **Stock and Basic/Extended status 
 daily, re-verify quantities in the JLC order preview.** Nothing below was quoted from
 memory; blank lines mean "could not verify a correct part, do NOT guess".
 
-## Verified LCSC numbers (32 of 41 BOM lines)
+**Read the two addenda at the end of this file first.** They supersede the tables above them where the
+two overlap: C15 is the Panasonic POSCAP (C79109), F1 no longer exists (the eFuse replaces it), the
+external-source list is six lines, and the BOM shipped in this folder is 50 lines / 140 designators.
+
+## Verified LCSC numbers (original pass; see the addenda for later lines)
 
 | line | part chosen | LCSC # | evidence / note |
 |---|---|---|---|
 | 100n 0402 ×18 | Samsung CL05B104KB54PNC, X7R **50 V** | C307331 | JLC partdetail; exceeds 25 V spec |
 | 10u 0805 ×6 | Samsung CL21A106KAYNNNE, X5R **25 V** | C15850 | JLC partdetail; exceeds 16 V spec |
-| C15 100u 1210 | Samsung CL32A107KAJNNNE, X5R **25 V** | C2840614 | JLC partdetail; exceeds 10 V spec |
+| C15 100u 1210 | Samsung CL32A107KAJNNNE, X5R **25 V** | C2840614 | **superseded**: C15 is now the polymer tantalum C79109, see the addendum |
 | 1u 0402 ×4 | Samsung CL05A105KO5NNNC, **X5R** 16 V | C29266 | WARNING: deviation, see below |
 | C20 1n 0603 | Samsung CL10C102JB8NNNC, **C0G** 50 V | C163508 | LCSC listing; C0G per spec |
 | 10n C0G 0603 ×8 | Murata GRM1885C1H103JA01D, **C0G** 50 V | C85973 | LCSC listing; signal path, C0G per ads1299 p.72 |
@@ -48,7 +52,7 @@ memory; blank lines mean "could not verify a correct part, do NOT guess".
    16 V in 0603); TDK Table 11 requires the value, not the dielectric.
 3. **Voltage upgrades** (50 V for 25 V spec etc.) throughout, strictly better, no action.
 
-## External-source lines (7) - DigiKey/Mouser, NOT LCSC
+## External-source lines (originally 7, now 6: F1 was deleted, see the addendum) - DigiKey/Mouser, NOT LCSC
 
 | refs | order exactly | why external |
 |---|---|---|

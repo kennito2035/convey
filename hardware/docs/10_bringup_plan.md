@@ -2,9 +2,12 @@
 
 > **Historical design document.** Written during the sEMG-first phase of the project, so it speaks of
 > facial electrode sites as the use case. The acquisition chain it specifies is modality-agnostic -
-> CONVEY records EEG, surface EMG or ECG by configuration and montage (see `docs/TECH_REPORT.md`).
+> CONVEY records EEG, surface EMG or ECG by configuration and montage. Component counts, board
+> dimensions and a few part values quoted here belong to that phase; the shipped design is described in
+> `docs/TECH_REPORT.md` and `DESIGN_REVIEW.md`, and the KiCad files are the authority. Cross-references to
+> documents not included in this repository point to internal working notes.
 
-How a human validates CONVEY-S1-A when the boards arrive. Every step has an expected
+How to bring up CONVEY-S1-A when the boards arrive. Every step has an expected
 value traceable to a datasheet section and a pass/fail criterion. Run in order, later
 steps assume earlier ones passed.
 
@@ -378,7 +381,7 @@ it is the value on TI's own board and the more conservative stability target.
 
 | Check | Expected | Pass |
 |---|---|---|
-| IMU responds | `WHO_AM_I` | matches the value in datasheet version 1.9 - **look it up, do not assume** |
+| IMU responds | `WHO_AM_I` | `0x47` (DS-000347 v1.6, the copy listed in `DATASHEETS.md`); re-check against any newer datasheet before assuming |
 | CLKIN present at the IMU | 32.000 kHz | scope it at the pin, after the isolator |
 | `RTC_MODE` (bank 0, `0x4D`, bit 2) | set to 1 | §12.7 |
 | `INTF_CONFIG5` (bank 1, `0x7B`) bits 2:1 `PIN9_FUNCTION` | `10` = CLKIN | §12.7 |
@@ -386,7 +389,7 @@ it is the value on TI's own board and the more conservative stability target.
 | **FIFO timestamp with `TMST_RES = 1`** | **exactly 32 counts** per sample at ODR 1 kHz | version 1.6 §12.7: resolution becomes 1 RTC clock period, so `1/32 kHz × 32 = 1000 µs` with **no fractional scaling at all**. Prefer this mode. |
 | Long-run drift | count IMU samples against ADS1299 frames over 10 min | ratio must stay constant to < 100 ppm; any linear drift means the shared clock is not shared |
 
-> That 915/916-vs-937/938 distinction is the single most useful diagnostic on this board:
+> That 976/977-vs-937/938 distinction is the single most useful diagnostic on this board:
 > it tells you whether the IMU is genuinely locked to the ADS1299 clock domain or has
 > quietly reverted to free-running. **Log it at every session start.**
 

@@ -72,7 +72,7 @@ from SBAS499C figure 34 and the loop arithmetic: 1 MOhm in parallel with 1 nF gi
 ~73, unity-gain crossover ~11.6 kHz and ~78 degrees of phase margin before cable and electrode dynamics.
 The board's values are the deliberate ones; the plan was corrected.
 
-## Observations (no action required; noted for bring-up and for a future revision)
+## Observations (no action required; noted for bring-up and for a follow-on board)
 
 - 0805 capacitors cannot get closer than ~4 mm to a TQFP pin through its fan-out; C9 stays at 4.2 mm.
 - The SRB1 reference escape limits one AVDD capacitor to a horizontal orientation; its return is a plane via

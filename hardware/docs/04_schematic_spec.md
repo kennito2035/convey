@@ -2,7 +2,10 @@
 
 > **Historical design document.** Written during the sEMG-first phase of the project, so it speaks of
 > facial electrode sites as the use case. The acquisition chain it specifies is modality-agnostic -
-> CONVEY records EEG, surface EMG or ECG by configuration and montage (see `docs/TECH_REPORT.md`).
+> CONVEY records EEG, surface EMG or ECG by configuration and montage. Component counts, board
+> dimensions and a few part values quoted here belong to that phase; the shipped design is described in
+> `docs/TECH_REPORT.md` and `DESIGN_REVIEW.md`, and the KiCad files are the authority. Cross-references to
+> documents not included in this repository point to internal working notes.
 
 Board **CONVEY-S1-A** · 2026-07-25. Renders from `05_netlist_table.md`, which is
 canonical. Where the two disagree, the net list wins.
@@ -241,7 +244,7 @@ barrier. The **F suffix** defaults outputs LOW on power/signal loss, which satis
 
 **Key spec to check when selecting:** pulse-width distortion, not propagation delay. Delay
 is a fixed offset that calibrates out; distortion on the 32.000 kHz channel directly
-corrupts the IMU's clock. **Now measured against the selected part:** t_PD **18.5 ns max**
+corrupts the IMU's clock. **Now checked against the selected part:** t_PD **18.5 ns max**
 and PWD **5.9 ns max** at 3.3 V, against a **31.25 µs** CLKIN period, 0.059 % and 0.019 %
 respectively. *(This paragraph previously said 30.5 µs, which is 1/32.768 kHz. The design
 runs 2.048 MHz ÷ 64 = 32.000 kHz. Conclusion unaffected.)*

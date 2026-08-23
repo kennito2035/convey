@@ -1,4 +1,4 @@
 (fp_lib_table
 	(version 7)
-	(lib (name "CONVEY")(type "KiCad")(uri "${KIPRJMOD}/CONVEY.pretty")(options "")(descr "CONVEY Stage 1 footprints not in the KiCad 10 stock libraries - U2 REM1-0512S SIP-7, and an ICM-42688-P variant of the stock LGA-14 carrying a part-specific 3D body. Project-relative URI (${KIPRJMOD})."))
+	(lib (name "CONVEY")(type "KiCad")(uri "${KIPRJMOD}/CONVEY.pretty")(options "")(descr "CONVEY project footprints not in the KiCad 10 stock libraries - U2 REM1-0512S SIP-7, and an ICM-42688-P variant of the stock LGA-14 carrying a part-specific 3D body. Project-relative URI (${KIPRJMOD})."))
 )

@@ -7,8 +7,8 @@ Checks the board the way the schematic audit checks the schematic: structure, co
 the isolation barrier, footprint/3D resolution, and geometry. Prints PASS/FAIL per check and
 a summary. Nothing is modified.
 
-RUN IT FROM output/kicad/, kicad-cli must see the board in its own project directory or it
-loses fp-lib-table and invents phantom violations.
+Run it from hardware/kicad/ (the project directory): kicad-cli must see the board next to its
+own fp-lib-table or it invents phantom violations.
 """
 import os, re, sys, json, math, subprocess, collections
 
@@ -21,24 +21,20 @@ STOCK_FP = r"C:\Program Files\KiCad\10.0\share\kicad\footprints"
 MODELS3D = r"C:\Program Files\KiCad\10.0\share\kicad\3dmodels"
 GLOBAL_FPT = os.path.join(os.environ.get("APPDATA", ""), "kicad", "10.0", "fp-lib-table")
 
-# ---- expected baseline . Any deviation is a change, not a new normal. ----
-# The board grew to 71 x 63 with R=5 rounded corners and added H1-H4, M3 mounting
-# holes with a plated 6.4 mm pad and DELIBERATELY no net: two corners land in the HOST
-# region and two in the ISOLATED one, so bonding them to ground would let a metal chassis
-# short GND_HOST to AVSS and destroy the reinforced barrier.
-# Redo baseline (2026-08-17): board 64x63 (x 94.5-158.5), +D7/D8/R58/R59 (POWER/
-# STATUS LEDs) -> 137 fps / 95 real nets / 132 models. Pads 507 since the designer's
-# Switch of H1-H4 to MountingHole_3.2mm_M3_Pad_Via (+8 netless via-pads per hole).
-# 2026-08-23: F1 -> U11 eFuse TPS259631 (+R60-R63, C67, C68), LDO input caps C64/C65, REM1 input
-# bulk C66: 137 -> 146 footprints, 95 -> 99 real nets (V_FUSED -> V_IN_D, +U11_EN/OVLO/ILM/DVDT), +1
-# unconnected (U11 FLT), pads 507 -> 541 (U11 18 incl. 2 paste/mask apertures, 9 two-pad parts, -F1),
-# netted 463 -> 495, models 132 -> 141.
+# ---- expected baseline. Any deviation is a change, not a new normal. ----
+# Board 64 x 64 mm (x 94.5-158.5, y 42.5-106.5) with R=5 rounded corners. H1-H4 are M3
+# mounting holes with a plated 6.4 mm pad and DELIBERATELY no net: two corners land in the
+# HOST region and two in the ISOLATED one, so bonding them to ground would let a metal
+# chassis short GND_HOST to AVSS and destroy the reinforced barrier.
+# Counts: 146 footprints, 99 real nets, 29 unconnected-* auto-nets (one per no_connect pin,
+# U11 FLT included), 541 pads of which 495 carry a net (the rest are F.Paste-only apertures
+# on U3/U4/U11), 141 footprints with a 3D model (H1-H4 and TP4 have none by design).
 EXP = dict(footprints=146, components=146, real_nets=99, unconnected_nets=29,
            # 28 not 32: H1-H4's pads are TRUE net-0 since the Pad_Via replacement
            # (they used to ride single-node unconnected-(Hx) auto-nets; netless is
            # the stronger form of the no-chassis-bond safety property).
            pads=541, pads_netted=495, copper_layers=4,
-           board=(94.5, 42.5, 158.5, 106.5), corner_r=5.0, band=(60.0, 68.0),  # 64x64 (top edge grew 1mm, H1/H2 to y 47.5)
+           board=(94.5, 42.5, 158.5, 106.5), corner_r=5.0, band=(60.0, 68.0),  # 64 x 64 mm
            straddlers={"U2", "U6", "U7"}, models_ok=141,
            no_model={"TP4", "H1", "H2", "H3", "H4"})
 
@@ -388,7 +384,7 @@ check(f"3D models present == {EXP['models_ok']}/{EXP['footprints']}",
 # A pad's `at` angle is ABSOLUTE in KiCad's format, not relative to its footprint. A
 # script-generated board that puts the rotation only on the footprint leaves every pad
 # SHAPE at 0 deg while its CENTRE rotates. That silently overlapped U6/U7's adjacent pads
-# and produced 54 DRC errors whose cause went unfound for two sessions. Assert the angle
+# and produced 54 DRC errors whose cause went unfound for a long time. Assert the angle
 # is carried on every pad of every rotated footprint.
 padrot = []
 for r, b in refs.items():

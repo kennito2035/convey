@@ -36,8 +36,10 @@ engineering, human-computer interaction and physiology education. The research-g
 that students and independent researchers actually reach for is the OpenBCI Cyton family, also
 built on the ADS1299. In the Philippines an 8-channel Cyton lands at roughly **₱70 000+** and the
 16-channel Cyton + Daisy at **₱140 000+**, before shipping, import duties, electrodes and
-accessories (screenshots of the store prices are in the submission materials). For a student or a
-hobbyist that is not a purchase, it is a wall.
+accessories. Source: the OpenBCI store (shop.openbci.com), read on 23 August 2026: Cyton 8-channel
+USD 1,249.00, Cyton + Daisy 16-channel USD 2,499.00; at that day's rate of about ₱61.7 per US dollar
+that is ₱77 000 and ₱154 000, so the round figures above are conservative (store screenshots are in
+the submission gallery). For a student or a hobbyist that is not a purchase, it is a wall.
 
 CONVEY sets out to do two things:
 
@@ -61,13 +63,18 @@ onto the same connector.
 
 ## 3. System architecture
 
+![Block diagram](../hardware/images/block_diagram.png)
+
+<details>
+<summary>Block diagram source (Mermaid)</summary>
+
 ```mermaid
 flowchart LR
   subgraph P["PATIENT DOMAIN (isolated)"]
     E["Electrodes: J2 16 inputs, J3 BIAS, J4 SRB1/SRB2"] --> T["TVS TPD4E1B06 x5"]
     T --> R["5.11 kOhm 0.1 % + 10 nF / 560 pF C0G"]
     R --> A["ADS1299: 8-ch 24-bit, gain 1-24, internal 4.5 V reference"]
-    A --> B["Active bias drive 1 MOhm || 1.5 nF to BIAS electrode"]
+    A --> B["Active bias drive 1 MOhm || 1 nF to BIAS electrode"]
     Y["ASEM1 2.048 MHz MEMS oscillator"] --> A
     Y --> D["SN74HC4040 divide by 64 = 32.000 kHz"]
     L["TPS7A49 x2: 5.0 V AVDD / 3.3 V DVDD, ultralow noise"] --> A
@@ -90,8 +97,10 @@ flowchart LR
   V --> M
 ```
 
-*Figure 1: Block diagram. Only two things cross the barrier: isolated power (REM1) and isolated
-signals (ISO776x). Renders: `hardware/images/board_iso.png`, `zoom_barrier.png`.*
+</details>
+
+*Figure 1: Block diagram (`hardware/images/block_diagram.png`). Only two things cross the barrier: isolated
+power (REM1) and isolated signals (ISO776x). Renders: `hardware/images/board_iso.png`, `zoom_barrier.png`.*
 
 ![Angled render](../hardware/images/board_iso.png)
 
@@ -148,7 +157,9 @@ bring-up plan's Step 4 (shorted-input noise floor) is the measurement that repla
 
 The ADS1299's bias amplifier drives the BIAS electrode with the inverted common-mode of the
 selected channels (right-leg-drive principle), cancelling mains pickup at the source. CONVEY's
-feedback network is **1 MΩ ∥ 1.5 nF** (decision D1), with a jumper
+feedback network is **1 MΩ ∥ 1 nF C0G** (R17 / C20; pole 159 Hz, the value TI's support engineers
+named for this loop so that two or three mains harmonics stay inside it; the datasheet example of
+1.5 nF, 106 Hz, is the documented alternate on the same pads, see the bring-up plan Step 8B), with a jumper
 (JP2) to break the loop for testing and a test pad (TP4) on BIASREF. SRB1/SRB2 are brought to
 their own connector (J4) so a single reference electrode can serve all channels (EEG style) or
 the inputs can be fully differential (EMG/ECG style), selected in `MISC1`/`CHnSET`.
@@ -235,7 +246,7 @@ read the IMU between DRDY frames.
 | | |
 |---|---|
 | Size / layers | 64 × 64 mm square, 4 layers: F.Cu signal · In1 ground (GND_HOST / AVSS, split at the barrier) · In2 power (V3V3_HOST / DGND, split) · B.Cu signal |
-| Process | 1.6 mm FR-4, 1 oz outer / 0.5 oz inner, 0.127 mm (5 mil) minimum trace/space, 0.6/0.3 mm vias, 282 plated holes, no NPTH, no controlled impedance, black mask, ENIG recommended; a standard JLCPCB 4-layer job |
+| Process | 1.6 mm FR-4, 1 oz outer / 0.5 oz inner, 0.127 mm (5 mil) minimum trace/space, 0.6/0.3 mm vias (0.8/0.4 mm on the power rails), 282 plated holes, no NPTH, no controlled impedance, black mask, ENIG recommended; a standard JLCPCB 4-layer job |
 | Placement | Host strip (y 42.5-60): J1 header centred on the board, IMU + clock shaping, eFuse pocket under the header, POWER LED. Barrier band (y 60-68). Isolated section: ADS1299 centre with decoupling at the pins (0402 columns 1.5 mm from the supply pins, each AVSS on its own plane via), 8-channel input cells in rows toward J2 (bottom edge, right-angle 2×8), LDOs/oscillator/supervisor, BIAS/SRB connectors on the left edge aligned with the power input |
 | Track-width convention (permanent gate) | power 0.45 mm target / 0.25 floor (0.60 on the input chain), ground stubs / electrode / analog 0.20, digital 0.15, ADC input fan-out 0.127; width changes only at pads or vias |
 | Routing style | 45° geometry, no free 90° corners (census-checked), inner-layer pours only (no outer pours), every plane island verified stitched by connectivity rather than fill presence |
@@ -259,9 +270,10 @@ repository; none of the claims below rests on a summary.
 | BOM / CPL exactness | every designator's value + footprint vs the netlist; pick-and-place regenerated from board data | **140/140**, 133 rows |
 | Adversarial design review, two passes | "assume everything is wrong": ADS1299 64/64 pins against rendered datasheet figures; barrier invariant at netlist level; isolator pin-exact; divide-by-64 tap; LDO dividers; input chain; ampacity; decoupling distances; input over-voltage; reference-capacitor dielectric | **Design passes**; six build-quality findings, all fixed and re-gated (`hardware/docs/DESIGN_REVIEW.md`) |
 
-Reproducibility: the schematic is **generated** from a canonical net-list table
-(`hardware/docs/05_netlist_table.md`), so the
-human-readable spec, the net list and the KiCad files cannot drift apart silently.
+Traceability: the first schematic was **generated** from the canonical net-list table
+(`hardware/docs/05_netlist_table.md`); every later hand edit
+was gated by re-exporting `CONVEY.net` and re-running the board verifier against it, so the schematic,
+the net list and the board are kept consistent by tooling rather than by eye.
 
 ## 10. Manufacturing package
 
@@ -333,8 +345,8 @@ mode. Algorithm flowchart: `firmware/docs/FLOWCHART.md` / `hardware/images/flowc
 - **Host-agnostic:** the MCU is a cable change; the firmware is a reference, not a lock-in.
 - **Modular:** the analog front-end cell (TVS → R → C0G RC) is a copy-pasteable sub-block; a
   16-channel variant is two ADS1299 in daisy-chain on the same architecture.
-- **Roadmap:** (1) first article + bring-up, measured noise floor published; (2) a future revision from the
-  review observations (decoupling placement refinements, LDO input capacitors, teardrops);
+- **Roadmap:** (1) first article + bring-up, measured noise floor published; (2) a follow-on board that
+  folds in the review observations (decoupling placement notes) and whatever bring-up teaches;
   (3) enclosure and a host carrier (ESP32-S3 + battery) for an untethered wearable;
   (4) a classroom kit with the three montage cables.
 
@@ -356,7 +368,7 @@ mode. Algorithm flowchart: `firmware/docs/FLOWCHART.md` / `hardware/images/flowc
 | Y1 | Abracon ASEM1-2.048MHZ-LR-T | MEMS oscillator |
 | D1-D5 | TI TPD4E1B06DRLR | electrode ESD |
 | R1-R16, R18-R20 | 5.11 kΩ 0.1 % 0805 | input series / bias & SRB series |
-| R17, C20 | 1 MΩ ∥ 1.5 nF | bias-drive feedback |
+| R17, C20 | 1 MΩ ∥ 1 nF C0G | bias-drive feedback |
 | C21-C44 | 10 nF / 560 pF C0G | anti-alias |
 | C15 | Panasonic 6TPE100MAZB | VCAP1 polymer tantalum |
 | J1, J2, J3-J5, JP2 | 1×15 header, 2×8 right-angle, JST ZH ×3, jumper | host, electrodes, bias/SRB/power |
@@ -404,7 +416,7 @@ J5: 5 V in, GND.
 ========================================================================
 
 layer                   flash   draw  regn  barrier(60-68)  control(70-78)
-CONVEY-F_Cu.gtl           717   1201     0  CLEAN           458 hits (checker sees copper OK)
+CONVEY-F_Cu.gtl           717   1202     0  CLEAN           458 hits (checker sees copper OK)
 CONVEY-In1_Cu.g1          282     61     2  CLEAN           96 hits (checker sees copper OK)
 CONVEY-In2_Cu.g2          282     96     4  CLEAN           109 hits (checker sees copper OK)
 CONVEY-B_Cu.gbl           285    130     0  CLEAN           77 hits (checker sees copper OK)

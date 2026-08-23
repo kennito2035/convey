@@ -2,7 +2,10 @@
 
 > **Historical design document.** Written during the sEMG-first phase of the project, so it speaks of
 > facial electrode sites as the use case. The acquisition chain it specifies is modality-agnostic -
-> CONVEY records EEG, surface EMG or ECG by configuration and montage (see `docs/TECH_REPORT.md`).
+> CONVEY records EEG, surface EMG or ECG by configuration and montage. Component counts, board
+> dimensions and a few part values quoted here belong to that phase; the shipped design is described in
+> `docs/TECH_REPORT.md` and `DESIGN_REVIEW.md`, and the KiCad files are the authority. Cross-references to
+> documents not included in this repository point to internal working notes.
 
 **This is the canonical artifact.** Every other document renders from it. It is what a
 human checks with the ADS1299 datasheet open.
@@ -505,7 +508,7 @@ also permits leaving them floating, which is moot here for the same reason.
 > sentence applies. The residual risk is that mechanical excitation of a face-worn board
 > injects piezoelectric noise into VCAP1 **in the 20-500 Hz sEMG band**, and an artifact
 > driven by jaw and laryngeal movement would be **correlated with the very activity being
-> decoded**, which is the failure mode that matters for a silent-speech front end.
+> decoded**, which is the failure mode that matters for a movement-correlated sEMG front end.
 >
 > **This is settled by measurement, not by argument**, see `10_bringup_plan.md` **Step 2b**,
 > which is a two-minute test. If it fails, the fix is a drop-in tantalum **plus a symbol
@@ -847,7 +850,7 @@ Pins below are read from TI **SLLSER1H** Rev H, Table 4-1 (`datasheets/`).
 
 **Propagation-delay budget for the clock channel.** The 32.000 kHz CLKIN crosses one
 isolator channel. Isolator propagation delay is a *fixed* offset, not jitter, so it
-shifts the IMU sampling phase by a constant that calibrates out. **Now measured against the
+shifts the IMU sampling phase by a constant that calibrates out. **Now checked against the
 selected part rather than bounded:** t_PD max **18.5 ns** at 3.3 V against the
 **31.25 µs** CLKIN period = **0.059 % of one cycle**. Pulse-width distortion, the number
 that actually matters, is **5.9 ns max** → duty shifts 50 % → 50.019 %.

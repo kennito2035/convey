@@ -1,5 +1,12 @@
 # CONVEY Isolation, Power and Protection Part Selection
 
+> **Historical design document.** Written during the sEMG-first phase of the project, so it speaks of
+> facial electrode sites as the use case. The acquisition chain it specifies is modality-agnostic -
+> CONVEY records EEG, surface EMG or ECG by configuration and montage. Component counts, board
+> dimensions and a few part values quoted here belong to that phase; the shipped design is described in
+> `docs/TECH_REPORT.md` and `DESIGN_REVIEW.md`, and the KiCad files are the authority. Cross-references to
+> documents not included in this repository point to internal working notes.
+
 2026-07-25. Closes most of open item 4 in `07_confidence_and_conflicts.md` §3, the item
 that has been the sole blocker on KiCad **Option 2**.
 

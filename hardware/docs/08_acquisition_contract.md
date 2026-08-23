@@ -2,9 +2,12 @@
 
 > **Historical design document.** Written during the sEMG-first phase of the project, so it speaks of
 > facial electrode sites as the use case. The acquisition chain it specifies is modality-agnostic -
-> CONVEY records EEG, surface EMG or ECG by configuration and montage (see `docs/TECH_REPORT.md`).
+> CONVEY records EEG, surface EMG or ECG by configuration and montage. Component counts, board
+> dimensions and a few part values quoted here belong to that phase; the shipped design is described in
+> `docs/TECH_REPORT.md` and `DESIGN_REVIEW.md`, and the KiCad files are the authority. Cross-references to
+> documents not included in this repository point to internal working notes.
 
-**Steps 8 and 8B are deliberately one document.** An agent told to "inherit the Step 8
+**Steps 8 and 8B are deliberately one document.** Anyone told to "inherit the Step 8
 contract" must receive the compute envelope too; splitting them is how that gets missed.
 
 Acquisition configuration version: **`CONVEY-ACQ-1.0.0-A`** (format defined in §9)

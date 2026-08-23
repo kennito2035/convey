@@ -1,6 +1,6 @@
 (sym_lib_table
 	(version 7)
-	(lib (name "CONVEY")(type "KiCad")(uri "${KIPRJMOD}/CONVEY.kicad_sym")(options "")(descr "CONVEY Stage 1 parts not in the KiCad 10 stock libraries"))
+	(lib (name "CONVEY")(type "KiCad")(uri "${KIPRJMOD}/CONVEY.kicad_sym")(options "")(descr "CONVEY project parts not in the KiCad 10 stock libraries"))
 	(lib (name "4xxx")(type "KiCad")(uri "${KICAD10_SYMBOL_DIR}/4xxx.kicad_sym")(options "")(descr "U5 74HC4040 divider"))
 	(lib (name "Analog_ADC")(type "KiCad")(uri "${KICAD10_SYMBOL_DIR}/Analog_ADC.kicad_sym")(options "")(descr "U1 ADS1299"))
 	(lib (name "Connector")(type "KiCad")(uri "${KICAD10_SYMBOL_DIR}/Connector.kicad_sym")(options "")(descr "TP4 test point"))
