@@ -12,7 +12,7 @@ it over a 15-pin SPI header; a reference ESP32-S3 firmware is included.
 
 It exists because an 8-channel OpenBCI Cyton costs ≈ ₱70 000+ (16 channels ≈ ₱140 000+) in the
 Philippines before shipping, import and electrodes (the store's own peso prices on 23 August 2026 were
-₱78,200.00 and ₱156,500.00, see the tech report §2). CONVEY is the accessible alternative, and a fully documented
+₱78,200.00 and ₱156,500.00; a feature-by-feature comparison is in the tech report §2, Table 1). CONVEY is the accessible alternative, and a fully documented
 instrument, so the acquisition chain itself can be studied as well as used.
 
 The name is the job: to convey is to carry something from one place to another and to communicate

@@ -41,6 +41,32 @@ accessories. Source: the OpenBCI store (shop.openbci.com) viewed from the Philip
 **₱156,500.00** (USD 1,249.00 and USD 2,499.00 in the US store view), so the round figures above are
 conservative; store screenshots are in the submission gallery. For a student or a hobbyist that is not a purchase, it is a wall.
 
+The Cyton is the right benchmark because it is built on the same front end. The table puts the two
+side by side; the CONVEY column is design values, the Cyton column is what OpenBCI publishes
+(docs.openbci.com, Cyton specifications and data-format pages, read 23 August 2026). The Cyton is a
+shipping product with a mature software ecosystem; CONVEY is a verified design that has not been built.
+
+| | CONVEY (design values) | OpenBCI Cyton (published) |
+|---|---|---|
+| Front end | TI ADS1299, 8 differential channels, 24-bit | TI ADS1299, 8 channels, 24-bit |
+| 16 channels | two ADS1299 in daisy-chain on the same architecture (roadmap) | Daisy module (shipping) |
+| Sample rate to the host | 250 SPS to 4 kSPS over wired SPI | 250 Hz default; faster rates limited by the RFduino wireless link |
+| Host link | 15-pin SPI header, any microcontroller; reference ESP32-S3 firmware | on-board PIC32MX250F128B plus RFduino BLE radio to a USB dongle |
+| Subject isolation | 8.000 mm copper-free barrier on all 4 layers, reinforced isolators 5000 V_RMS, isolated DC/DC; wired to a mains-free power bank | battery-only power and a wireless link, so no galvanic path to the host |
+| Power input | 5 V USB power bank through an eFuse (OVLO 5.73 V, UVLO 4.17 V, 0.46 A limit, reverse diode) | 3 to 6 V DC battery only |
+| Electrode protection | TPD4E1B06 TVS on all 19 electrode paths, 0.1 % matched 5.11 kΩ, C0G anti-alias network | not stated on the specification page |
+| Motion sensing | ICM-42688-P, 6-axis (accelerometer + gyroscope), clock-locked to the ADC oscillator | LIS3DH 3-axis accelerometer, 25 Hz |
+| On-board storage and radio | none; the host provides them | micro SD slot, BLE radio |
+| Board | 64 × 64 mm, 4 layers | 2.41 in (61 mm) octagon |
+| Licence | CERN-OHL-S v2 hardware, MIT firmware | open-source hardware, design files on GitHub |
+| Status | fab-ready, DRC clean, barrier verified on the Gerbers; not yet fabricated | shipping product |
+| Price | about USD 190 per assembled board at a quantity of two, before shipping (Section 10) | ₱78,200.00 (about USD 1,249) before shipping and import |
+
+*Table 1: CONVEY against the OpenBCI Cyton. Where CONVEY adds something, it is isolation that does
+not depend on a battery, a wired 4 kSPS path, a motion sensor on the same clock as the ADC, explicit
+input protection, and a host-agnostic interface; where the Cyton is ahead, it exists, it is wireless,
+and it logs to SD.*
+
 CONVEY sets out to do two things:
 
 1. **Make the first step accessible:** a single board, built from stock parts on a standard
