@@ -544,7 +544,7 @@ not edited. All five conditions were met and **Option 2 was emitted, not Option 
 | **Isolated DC-DC (D4)** | **`U2` = RECOM REM1-0512S.** TI's DCH010512S was rejected - its datasheet forbids use in safety-isolation circuits |
 | `U9` / `U10` / `Y1` named | **TLV70233 · TPS3808G33 · ASEM1-2.048MHZ** - *`U10` corrected to **TPS3808G30** on 2026-07-26, see below* |
 | `U5` 74HC4040 pinout | Verified against SCLS160E Rev E - **and it was wrong.** ÷64 is `Q_F` pin 2, not pin 7; `CLR` was floating. Both fixed |
-| Emit / ERC / netlist / BOM | `output/kicad/CONVEY.kicad_sch` - **0 ERC violations**, **129 real components** (of which **128 fitted + 1 DNP**), **93 real nets**, `CONVEY.net` + `CONVEY_bom.csv` exported. *(Updated at the pre-layout audit: was "121 components, 92 real nets", which predated `F1`. Authoritative definitions of all four count figures: `12_late_verification.md`.)* |
+| Emit / ERC / netlist / BOM | `hardware/kicad/CONVEY.kicad_sch` - **0 ERC violations**, **129 real components** (of which **128 fitted + 1 DNP**), **93 real nets**, `CONVEY.net` + `CONVEY_bom.csv` exported. *(Updated at the pre-layout audit: was "121 components, 92 real nets", which predated `F1`. Authoritative definitions of all four count figures: `12_late_verification.md`.)* |
 
 **No part in the shipped schematic has a guessed pin.** All five late parts were re-read
 against their own datasheets on 2026-07-26, every pin confirmed correct, and all five
