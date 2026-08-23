@@ -44,6 +44,12 @@ Submitted to **Reverie Hacks 2026, Embedded Systems track**.
 | Host | 15-pin 2.54 mm header: SPI (shared SCLK/MOSI, separate MISO for ADC and IMU), DRDY, RESET, PWDN, START, CLKSEL, IMU INT; 3.3 V logic |
 | Board | 64 × 64 mm, 4 layers (signal / GND / power / signal), 146 components, 0.127 mm min trace, 0.6/0.3 mm vias, 282 PTH - standard JLCPCB 4-layer + SMT |
 
+## Where the isolation barrier is
+
+![Isolation barrier on all four copper layers](hardware/images/barrier_all_layers.png)
+
+The highlighted band (board y 60 to 68 mm) is a rule area that forbids tracks, vias, pads and pours on every layer. The host side (J1 header, IMU, input protection) sits above it, the patient side (ADS1299, electrodes, reference, clock, regulators) below it, and only the isolated DC/DC converter and the two digital isolators straddle it. The band is checked three times: in the netlist (every net is single-sided), in the KiCad rule area, and on the Gerber files by `verify_gerber_barrier.py`. The board's own design note on the comments layer marks it; the KiCad editor view is in `hardware/images/pcb_layout_editor.png`.
+
 ## Repository map
 
 | Path | Contents |

@@ -178,9 +178,14 @@ Anatomy 378 and 1220) and a CC0 10-20 map. Montage is a cable, not a board chang
 | Power-up sequencing | ADS1299 §11.1 sequencing satisfied by the isolator default-low state and a pull-down on the isolated side; the oscillator is gated by a TPS3808G30 supervisor until DVDD is valid (1.25 s delay) | netlist §7a |
 | Bring-up gate | Step 0 of the bring-up plan: > 10 MΩ between every host and isolated net before the board is ever powered or touches skin | `10_bringup_plan.md` |
 
+![Barrier on all layers](../hardware/images/barrier_all_layers.png)
+
+*Figure 3: Where the barrier is. Top layout with the board's own design note, and all four copper
+layers with the 8 mm band highlighted: no copper on any of them; only U2, U6 and U7 straddle it.*
+
 ![Barrier](../hardware/images/zoom_barrier.png)
 
-*Figure 3: The barrier: REM1 (left) and the two isolators straddle the copper-free band. The
+*Figure 3b: The barrier: REM1 (left) and the two isolators straddle the copper-free band. The
 band is also visible as the empty stripe on the inner ground plane (`layer_In1_Cu.png`).*
 
 ## 6. Power and input protection
