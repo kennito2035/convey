@@ -63,25 +63,25 @@ onto the same connector.
 
 ```mermaid
 flowchart LR
-  subgraph P[PATIENT DOMAIN  (isolated)]
-    E[Electrodes J2 16 in + J3/J4 BIAS, SRB1/2] --> T[TVS TPD4E1B06 ×5]
-    T --> R[5.11 kΩ 0.1 % + 10 nF / 560 pF C0G]
-    R --> A[ADS1299  8-ch 24-bit  gain 1-24  internal 4.5 V ref]
-    A --> B[Active bias drive 1 MΩ ∥ 1.5 nF → BIAS electrode]
-    Y[ASEM1 2.048 MHz MEMS osc] --> A
-    Y --> D[SN74HC4040 ÷64 → 32.000 kHz]
-    L[TPS7A49 ×2  5.0 V AVDD / 3.3 V DVDD  ultralow-noise] --> A
-    S[TPS3808 supervisor gates the oscillator until DVDD is good] --> Y
+  subgraph P["PATIENT DOMAIN (isolated)"]
+    E["Electrodes: J2 16 inputs, J3 BIAS, J4 SRB1/SRB2"] --> T["TVS TPD4E1B06 x5"]
+    T --> R["5.11 kOhm 0.1 % + 10 nF / 560 pF C0G"]
+    R --> A["ADS1299: 8-ch 24-bit, gain 1-24, internal 4.5 V reference"]
+    A --> B["Active bias drive 1 MOhm || 1.5 nF to BIAS electrode"]
+    Y["ASEM1 2.048 MHz MEMS oscillator"] --> A
+    Y --> D["SN74HC4040 divide by 64 = 32.000 kHz"]
+    L["TPS7A49 x2: 5.0 V AVDD / 3.3 V DVDD, ultralow noise"] --> A
+    S["TPS3808 supervisor gates the oscillator until DVDD is good"] --> Y
   end
-  subgraph BAR[8 mm BARRIER, no copper, 4 layers]
-    I1[ISO7761F  5 ch → host / 1 ch ← host]
-    I2[ISO7762F  4 ch → host / 2 ch ← host]
-    X[REM1-0512S  5 V → 12 V isolated DC/DC  5.2 kVDC]
+  subgraph BAR["8 mm BARRIER: no copper on any of the 4 layers"]
+    I1["ISO7761F: 5 channels to host, 1 to patient side"]
+    I2["ISO7762F: 4 channels to host, 2 to patient side"]
+    X["REM1-0512S: 5 V to 12 V isolated DC/DC, 5.2 kVDC"]
   end
-  subgraph H[HOST DOMAIN]
-    J[J1 15-pin header: SPI, DRDY, RESET, PWDN, START, CLKSEL, IMU CS/INT/MISO, 3V3, GND]
-    M[ICM-42688-P IMU  CLKIN 32.000 kHz]
-    V[J5 5 V in  → TPS2596 eFuse OVLO/UVLO/ILIM → reverse diode → TLV702 3.3 V]
+  subgraph H["HOST DOMAIN"]
+    J["J1 15-pin header: SPI, DRDY, RESET, PWDN, START, CLKSEL, IMU CS/INT/MISO, 3V3, GND"]
+    M["ICM-42688-P IMU, CLKIN 32.000 kHz"]
+    V["J5 5 V in: TPS2596 eFuse OVLO/UVLO/ILIM, reverse diode, TLV702 3.3 V"]
   end
   A <--> I1 <--> J
   A <--> I2 <--> J
