@@ -1,4 +1,4 @@
-# CONVEY - open 8-channel EEG · sEMG · ECG acquisition board
+# CONVEY (open 8-channel EEG · sEMG · ECG acquisition board)
 
 ![CONVEY, angled render](hardware/images/board_iso.png)
 
