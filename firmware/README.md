@@ -16,7 +16,7 @@ ADC and the IMU (the ADS1299's DOUT is not tri-stated in RDATAC mode; see
 
 | J1 | Net | ESP32-S3 GPIO | | J1 | Net | ESP32-S3 GPIO |
 |---|---|---|---|---|---|---|
-| 1 | V3V3_HOST | 3V3 | | 9 | nPWDN | 7 |
+| 1 | leave OPEN (never to 3V3) | none | | 9 | nPWDN | 7 |
 | 2 | GND_HOST | GND | | 10 | START | 6 |
 | 3 | SPI_SCLK | 12 | | 11 | CLKSEL_H | 5 (driven LOW = on-board oscillator) |
 | 4 | SPI_MOSI | 11 | | 12 | nCS_IMU | 4 |
@@ -25,28 +25,80 @@ ADC and the IMU (the ADS1299's DOUT is not tri-stated in RDATAC mode; see
 | 7 | nDRDY | 9 (falling-edge interrupt) | | 15 | GND_HOST | GND |
 | 8 | nRESET | 8 | | | | |
 
-The board's host side is powered from **J5 (5 V)**, not from the ESP32; only 3.3 V logic and
-ground are shared through J1. Keep J1 leads short (< 15 cm), 2 MHz SPI.
+The board's host side is powered from **J5 (5 V)**, not from the ESP32. Only signals and ground
+are shared through J1. **Do not wire J1 pin 1 to the ESP32 3V3 pin**: the board makes its own
+host-side 3.3 V, and with JP3 open (the default) pin 1 is not connected at all. Keep J1 leads
+short (< 15 cm), 2 MHz SPI.
 
 ## What the sketch does
 
-1. **Power-up sequence** (bring-up plan Steps 1-2): CLKSEL low, PWDN/RESET low → wait 1.5 s for
-   the isolated rails, VCAP1 and the TPS3808 delay → PWDN/RESET high → 200 ms → 10 µs reset
-   pulse → `SDATAC`.
-2. **Identity**: `RREG ID`, pass if `(ID & 0x1F) == 0x1E` (REV_ID masked, as the plan insists).
-3. **Configure**: `CONFIG3 0xEC` (internal reference + bias amplifier), 150 ms, `CONFIG1 0x92`
+1. **Safe start**: the first statement of `setup()` drives every J1 output low and leaves
+   `nCS_IMU` as an input. The board pulls that line to its own 3.3 V (R65), so the firmware
+   waits until it reads high before it drives anything high. With no board power it prints
+   "waiting: CONVEY board not powered" and does nothing else.
+2. **IMU first**: `nCS_IMU` high, IMU soft reset, 2 ms, `INTF_CONFIG0 |= 0x03` (I2C interface
+   off), INT1 push-pull, `WHO_AM_I == 0x47`. This happens before the first ADS1299 SPI byte,
+   because both chips share SCLK and MOSI. If the I2C-off bits do not read back, the firmware
+   stops with a fault and the ADS1299 is never powered up.
+3. **Power-up sequence**: PWDN/RESET high, then **4 s** with no SPI traffic (VCAP1 must pass
+   1.1 V before the reset counts; the constant is `ads::POWERUP_WAIT_MS`), 10 µs reset pulse,
+   1 ms, `SDATAC`.
+4. **Identity**: `RREG ID`, pass if `(ID & 0x1F) == 0x1E` (REV_ID masked, as the plan insists).
+   A failure stops here. If `nDRDY` and MISO are both stuck low the report is "isolated side
+   unpowered", because the isolators hold their outputs low without a supply.
+5. **Bias electrode check**: with the bias amplifier off, `BIAS_STAT` is read once. "Not
+   connected" keeps the bias amplifier off. The shorted-input and test-signal modes always run
+   with the bias amplifier off, because the cutoff cannot see the electrodes in those modes.
+6. **Configure**: `CONFIG3 0xEC` (internal reference + bias amplifier), 150 ms, `CONFIG1 0x92`
    (4000 SPS), `CONFIG2 0xC0`, `CH1..8SET 0x50` (gain 12, normal input), `BIAS_SENSP/N 0xFF`,
-   `MISC1` (SRB1 only in the EEG preset).
-4. **IMU**: `WHO_AM_I == 0x47`, RTC mode + pin 9 = CLKIN (the board's 32.000 kHz), `TMST_RES = 1`
-   so timestamps are exactly 32 counts/ms (no ×1.024 scaling), 100 Hz ODR, low-noise mode.
-5. **Stream**: `START` + `RDATAC`; the DRDY ISR flags a frame, the loop reads 27 bytes into a
+   `LOFF`, `MISC1` (SRB1 only in the EEG preset). The writes are guarded, see the next section.
+7. **IMU clock**: 100 Hz ODR, gyro ±250 dps, accelerometer ±2 g, low-noise mode, `TMST_CONFIG 0x39` (`TMST_RES = 1`, timestamp
+   registers readable). RTC mode + pin 9 = CLKIN is switched on and the timestamp counter is
+   measured against the host clock for 100 ms. 32 000 counts per second (±2 %) keeps RTC mode;
+   anything else switches it off again and says so.
+8. **Stream**: `START` + `RDATAC`; the DRDY ISR flags a frame, the loop reads 27 bytes into a
    64-deep ring; the IMU is read every 40th frame between ADC frames; output is CSV
-   (`seq, LOFF status, ch1..ch8 µV, [ax ay az gx gy gz]`) or a CRC-8 binary frame.
-6. **Diagnostics**: once a second the DRDY rate (expect 4000 ± 1 Hz) and overrun count.
+   (`seq, LOFF status, ch1..ch8 µV, [ax ay az gx gy gz]`) or a CRC-8 binary frame. The binary
+   frame layout is unchanged (46 bytes).
+9. **Diagnostics**: once a second the DRDY rate (expect 4000 ± 1 Hz), frames not read,
+   rejected edges, bad status words and overruns. In binary mode the line only appears when
+   the rate is out of tolerance. All text lines start with `#`.
+
+## Safety behaviour
+
+These rules come from the hardware (Rev 52). None of them has been tested on hardware yet.
+
+| Rule | What the firmware does |
+|---|---|
+| Clock contention | A `CONFIG1` value with `CLK_EN` (bit 5) set is refused. `CONFIG1` is read back after every write. `CLKSEL_H` is low at all times. |
+| Lead-off current | A `LOFF` value that selects 6 µA or 24 µA is refused. Only 6 nA and 24 nA can be written. |
+| Bias cutoff | While the bias amplifier is on, a channel at 99 % of full scale or more for 250 ms switches the bias amplifier off (`PD_BIAS = 0`, whole register read back). Time away from the rail counts down at a quarter of the rate, so a channel that clips on and off still trips. The lock is stored in flash: it survives a host reset and a power cycle, and only the operator command `a` clears it. A loose electrode trips this too. |
+| Unreadable frames | 8 frames in a row with a wrong status word are a fault, because the bias cutoff cannot see the channels then. |
+| DRDY watchdog | No accepted DRDY edge for 8 frame periods is a fault. |
+| DRDY hold-off | After an accepted edge, further edges are ignored for 100 µs, or 40 % of the frame period if that is shorter. |
+| SCLK drive | The SCLK pin runs at the lowest drive strength of the ESP32-S3. |
+| IMU clock watchdog | Once a second the IMU timestamp counter is latched and compared with the host clock. A rate other than 32 kHz twice in a row prints `WARN imu_clkin_lost`. |
+
+A **fault** (IMU I2C lock not confirmed, ID check failed, isolated side unpowered, a refused or
+unconfirmed register write, DRDY lost, unreadable frames) stops acquisition, switches the bias amplifier off, powers the ADS1299 down and
+returns every J1 signal to its safe state. The reason is printed every 5 s. Only a host reset
+leaves the fault state.
+
+The tunable values (`RAIL_CODE`, `RAIL_STUCK_US`, `BIAS_STAT_BLOCKS_BIAS`, the watchdog and
+hold-off settings, `RAILS_SETTLE_MS`) are at the top of the sketch; the power-up wait is in
+`ads1299.h`.
+
+## Version
+
+The firmware answers `v` (or the word `VERSION`) with `# VERSION CONVEY-ACQ-2.0.0-A` and prints
+the same line at start-up. The major number is 2 because the input RC network of the Rev 51 and
+Rev 52 boards (5.11 kΩ per leg, 4.7 nF differential, 470 pF common mode) differs from the earlier
+one. Put the string in the header of every recording and do not mix 1.x and 2.x data.
 
 Serial commands (921600 baud): `n` normal gain 12 / 4 kSPS · `e` EEG preset (gain 24, 250 SPS,
 SRB1) · `s` shorted-input noise test (Step 4; expect ≈ 0.65 µV_RMS ≈ 14.7 codes RMS) · `t` internal
-test signal (Step 5) · `c` CSV · `b` binary · `r` dump registers · `i` IMU read · `h` help.
+test signal (Step 5) · `c` CSV · `b` binary · `r` dump registers · `i` IMU read · `v` version ·
+`a` re-arm the bias amplifier after a cutoff · `h` help.
 
 Flowchart: [`docs/FLOWCHART.md`](docs/FLOWCHART.md) (mermaid) / `docs/flowchart_firmware.png`.
 
@@ -59,11 +111,11 @@ arduino-cli compile --fqbn esp32:esp32:esp32s3 --warnings all firmware/convey_ho
 arduino-cli upload  --fqbn esp32:esp32:esp32s3 -p COM5 firmware/convey_host_esp32s3
 ```
 
-Build log (2026-08-23, arduino-cli 1.5.1, esp32 core 3.3.11, `--warnings all`, zero warnings):
+Build log (2026-12-13, esp32 core 3.3.12, `--warnings all`, zero warnings in the sketch):
 
 ```
-Sketch uses 313214 bytes (23%) of program storage space. Maximum is 1310720 bytes.
-Global variables use 24608 bytes (7%) of dynamic memory, leaving 303072 bytes for local variables. Maximum is 327680 bytes.
+Sketch uses 327870 bytes (25%) of program storage space. Maximum is 1310720 bytes.
+Global variables use 24760 bytes (7%) of dynamic memory, leaving 302920 bytes for local variables. Maximum is 327680 bytes.
 ```
 
 ## Files
@@ -71,9 +123,10 @@ Global variables use 24608 bytes (7%) of dynamic memory, leaving 303072 bytes fo
 | File | |
 |---|---|
 | `convey_host_esp32s3.ino` | setup/loop, ring buffer, serial commands, CSV/binary output |
-| `pins.h` | J1 pin map |
-| `ads1299.h/.cpp` | ADS1299 commands, registers, power-up, configure, frame read |
-| `icm42688.h/.cpp` | ICM-42688-P WHO_AM_I, RTC/CLKIN configuration, sample read |
+| `pins.h` | J1 pin map, safe state of the J1 signals |
+| `fault.h` | fault states |
+| `ads1299.h/.cpp` | ADS1299 commands, registers, power-up, guarded register writes, bias cutoff, frame read |
+| `icm42688.h/.cpp` | ICM-42688-P reset and I2C lock-out, checked RTC/CLKIN configuration, timestamp counter, sample read |
 | `frame.h` | binary frame layout, CRC-8/MAXIM, LSB scaling |
 
 License: MIT (`LICENSE-MIT` at the repo root).

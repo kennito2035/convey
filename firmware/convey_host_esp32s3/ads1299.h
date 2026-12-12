@@ -33,8 +33,24 @@ constexpr uint8_t CHSET_G12_NORMAL= 0x50;  // PD=0, GAIN=101 (12), SRB2=0, MUX=0
 constexpr uint8_t CHSET_G12_SHORT = 0x51;  // MUX=001 input short  (Step 4 noise floor)
 constexpr uint8_t CHSET_G12_TEST  = 0x55;  // MUX=101 test signal  (Step 5)
 constexpr uint8_t CHSET_G24_NORMAL= 0x60;  // GAIN=110 (24) for EEG
+constexpr uint8_t CHSET_MUX_MASK  = 0x07;  // MUX != 000: the channel does not look at its electrode
 constexpr uint8_t MISC1_SRB1      = 0x20;  // SRB1=1: route SRB1 to all negative inputs (EEG reference)
 constexpr uint8_t BIAS_SENS_ALL   = 0xFF;  // all channels into the bias derivation
+
+// --- bits the safety rules depend on (output/20_rev51_firmware_requirements.md) ---
+constexpr uint8_t CONFIG1_CLK_EN        = 0x20;  // §9.6.1.2 bit 5. Must stay 0 on this board (rule 2).
+constexpr uint8_t CONFIG3_BIASREF_INT   = 0x08;  // §9.6.1.4 bit 3
+constexpr uint8_t CONFIG3_PD_BIAS       = 0x04;  // bit 2: 1 = bias amplifier ON, 0 = OFF (rule 4)
+constexpr uint8_t CONFIG3_BIAS_LOFF_SENS= 0x02;  // bit 1: bias sense for the power-up check
+constexpr uint8_t CONFIG3_BIAS_STAT     = 0x01;  // bit 0, read only: 1 = bias electrode NOT connected
+constexpr uint8_t LOFF_ILEAD_UA         = 0x08;  // §9.6.1.5 ILEAD_OFF bit 1: set = 6 uA or 24 uA (rule 5: forbidden)
+constexpr uint8_t CONFIG4_PD_LOFF_COMP  = 0x02;  // CONFIG4 bit 1: 1 = lead-off comparators enabled
+
+// Rule 1: time from nPWDN release to the reset pulse. VCAP1 (100 uF) charges through about 9.8 k,
+// time constant about 1 s (model result, not measured), and the reset is only valid once VCAP1 is
+// above 1.1 V. After bring-up Step 1, replace 4000 with 1.5 x the measured time from nPWDN release
+// to VCAP1 = 1.1 V. Never make it shorter than that product.
+constexpr uint32_t POWERUP_WAIT_MS = 4000;
 
 struct Settings {
   uint8_t config1 = CONFIG1_4KSPS;
@@ -46,17 +62,33 @@ struct Settings {
   uint8_t loff = 0x00, loff_sensp = 0x00, loff_sensn = 0x00;  // lead-off off by default
 };
 
+// Result of every register write that a safety rule covers.
+enum Status : uint8_t {
+  OK = 0,
+  ERR_CLK_EN,            // a CONFIG1 value with CLK_EN = 1 was requested: refused, nothing written
+  ERR_LOFF_CURRENT,      // a LOFF value with a uA lead-off current was requested: refused, nothing written
+  ERR_CONFIG1_READBACK,  // CONFIG1 did not read back as written
+  ERR_CONFIG3_READBACK   // the bias amplifier could not be confirmed OFF
+};
+const char* status_text(Status s);
+
 constexpr int FRAME_BYTES = 27;  // 3 status + 8 x 3 bytes (RDATAC, 8 channels)
 
-void begin(SPIClass& spi);              // configures pins; does NOT power up
-void power_up();                        // bring-up plan Steps 1-2 sequence (blocking ~1.3 s)
+void begin(SPIClass& spi);              // board must be powered: stores the bus, drives nCS high
+void power_up();                        // rule 1 sequence, blocking for POWERUP_WAIT_MS (4 s)
+void power_down();                      // START, nPWDN, nRESET, nCS all low: everything on the chip off
 bool check_id(uint8_t* raw = nullptr);  // (ID & 0x1F) == 0x1E
-void configure(const Settings& s);      // SDATAC, WREG all, no START
+bool lines_look_unpowered();            // nDRDY low and MISO low for 1 ms: isolated side has no supply (rule 6)
+bool bias_electrode_connected();        // BIAS_STAT power-up check; bias amplifier is OFF afterwards
+Status configure(const Settings& s);    // SDATAC, checked WREG of everything, no START
 void start_continuous();                // START high + RDATAC
+void resume_continuous();               // RDATAC only (after bias_off during acquisition)
 void stop_continuous();                 // SDATAC + START low
+Status bias_off();                      // SDATAC, PD_BIAS = 0, read back. Leaves the device in SDATAC.
 bool read_frame(uint8_t* out27);        // one 27-byte frame (call after DRDY falling edge)
 uint8_t rreg(uint8_t reg);
-void wreg(uint8_t reg, uint8_t val);
+Status wreg(uint8_t reg, uint8_t val);  // guarded: see Status
+uint32_t frame_period_us(uint8_t config1);  // 62.5 us x 2^DR: 250 at 4 kSPS, 4000 at 250 SPS
 void dump_registers(Print& out);
 int32_t sign_extend_24(const uint8_t* p);  // big-endian 24-bit -> int32
 
