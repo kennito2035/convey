@@ -1,17 +1,26 @@
-# CONVEY Board Bring-Up Plan (check 6H)
+# CONVEY Board Bring-Up Plan
 
-> **Historical design document.** Written during the sEMG-first phase of the project, so it speaks of
-> facial electrode sites as the use case. The acquisition chain it specifies is modality-agnostic -
-> CONVEY records EEG, surface EMG or ECG by configuration and montage. Component counts, board
-> dimensions and a few part values quoted here belong to that phase; the shipped design is described in
-> `docs/TECH_REPORT.md` and `DESIGN_REVIEW.md`, and the KiCad files are the authority. Cross-references to
-> documents not included in this repository point to internal working notes.
+> **Design document, written before the board exists.** It uses facial sEMG as its worked use
+> case. The acquisition chain it specifies is modality-agnostic: CONVEY records EEG, surface EMG
+> or ECG by configuration and montage. The part values and expected values below are those of the
+> current board (hardware Rev 52). The design is described in [`docs/TECH_REPORT.md`](../../docs/TECH_REPORT.md) and
+> [`DESIGN_REVIEW.md`](DESIGN_REVIEW.md), and the KiCad files in `hardware/kicad/` are the authority.
 
-How to bring up CONVEY-S1-A when the boards arrive. Every step has an expected
-value traceable to a datasheet section and a pass/fail criterion. Run in order, later
-steps assume earlier ones passed.
+How to bring up the CONVEY board once it is built. Nothing in this plan has been run yet: the board has
+not been fabricated. Every step has an expected value, either traceable to a datasheet section or
+calculated from the schematic values (marked "design value" or "estimate"), and a pass/fail criterion.
+Run in order, later steps assume earlier ones passed.
 
-Assumed configuration: `f_CLK = 2.048 MHz`, `f_DR = 4000 SPS`, gain 12, DC-coupled.
+Three things can only be settled on a real board: the stability of the bias loop with real electrodes,
+the noise floor, and the stability of the two LDOs with their 10 nF feed-forward capacitors. The board
+carries four unfitted 0402 footprints for what only the bench can show (`C71` to `C74`); the step that
+needs each one says when to fit it. The four layers are signal / planes AVSS and GND_HOST / planes
+DGND and V3V3_HOST / signal: every signal runs on the top or the bottom layer, so every signal can be
+probed, or cut and patched. Board
+positions below are KiCad board coordinates in mm, as in `hardware/kicad/CONVEY.kicad_pcb`.
+
+Assumed configuration: `f_CLK = 2.048 MHz`, `f_DR = 4000 SPS`, gain 12, DC-coupled. The reference
+firmware in [`firmware/`](../../firmware/README.md) follows the power-up sequence of this plan.
 
 ---
 
@@ -26,46 +35,69 @@ mains-derived adaptor.** Board unpowered, DMM on resistance / continuity.
 | `GND_HOST` ↔ `DGND` | **> 10 MΩ (open)** | **STOP.** |
 | `V3V3_HOST` ↔ `DVDD_3V3` | **> 10 MΩ (open)** | **STOP.** |
 | `AVSS` ↔ `DGND` | **< 1 Ω** (bonded at NB1, by design) | Missing star bond - fit NB1 |
+| `J1.1` ↔ `V3V3_HOST` (across `JP3`) | **open** (`JP3` is a solder jumper, open by default) | A short means `JP3` was bridged: open it, unless the host has no 3.3 V supply of its own. Never feed a host 3V3 output into `J1.1` |
+| Mounting hardware at `H1` to `H4` | nylon screws, standoffs and washers at least at the patient-side holes `H3`/`H4`; no metal path from a host-side hole (`H1`/`H2`) to a patient-side hole | Replace metal hardware before power. The holes are unplated, but metal hardware linking a host-side and a patient-side hole leaves only about 1 mm of creepage across the barrier |
 
 > This is the check that makes "battery **or** AC-DC adaptor" safe. A board that fails it
 > is a board that puts mains-referenced ground on a face. There is no workaround and no
 > "probably fine".
 
-### Step 0b - Input protection chain · **added 2026-07-26**
+**`JP2` (2-pin header with a shunt).** `JP2` joins `BIASOUT` to `BIASIN`, a multiplexer input of the
+ADS1299. It is not part of the bias loop: the loop is closed by `R17`/`C20` and the electrodes. The
+shunt only matters for the two `BIASIN` options of SBAS499C §9.3.2.4.1 and §9.3.2.4.2 (pp. 28-29):
+routing the bias signal to an electrode (`MUX` = `110` or `111`), or measuring it on a channel
+(`MUX` = `010` with `BIAS_MEAS` = 1). The reference firmware sets neither, so the shunt position has no
+effect on normal acquisition or on any step of this plan. Leave the shunt off, or parked on one pin
+(design choice): `BIASIN` may float when unused (SBAS499C §10.1.1, p. 61). Fit it only for a firmware
+that uses one of those options.
 
-Still unpowered, DMM on diode-test / continuity. Added because **`D6` was found reversed in
-the schematic** on 2026-07-26 (`12_late_verification.md` **D5**), a fault that ERC cannot
-detect and that would have left every board completely dead. It is fixed in the design; this
-step catches a **build** error of the same kind, and it costs thirty seconds.
+### Step 0b - Input protection chain
+
+Still unpowered, DMM on diode-test / continuity. A reversed `D6` is a fault that ERC cannot detect
+and that would leave the board completely dead; this step catches that build error, and it costs
+thirty seconds.
 
 | Measurement | Expected | Fail action |
 |---|---|---|
-| `J5.1` ↔ `V_IN` (the connector pin to the `D6` anode) | **< 1 Ω** | There is no fuse any more - `U11` (eFuse) limits current. An open here is a connector/solder fault |
+| `J5.1` ↔ `V_IN` (the connector pin to the `D6` anode) | **< 1 Ω** | An open here is a connector/solder fault. There is no fuse: `U11` (eFuse) limits current |
 | `V_IN` → `V_IN_D`, diode test **red on `V_IN`** | **~0.2-0.4 V** (forward, Schottky) | - |
 | `V_IN` → `V_IN_D`, diode test **reversed** | **OL / open** | **`D6` is backwards.** If both directions read open, `D6` is reversed or dead - **the board will not power up at all**. Rework before going further |
 | `V_IN_D` ↔ `V_IN_F` (across `U11`, unpowered) | **open / high** (the eFuse FET is off) | A short means `U11` is damaged or a solder bridge across pins 4/5 |
 | `V_IN_F` ↔ `GND_HOST` | **not a short** | Find the short before applying power |
 
+`J5` is a JST PH 2-pin header (2.0 mm pitch). The electrode leads on `J3`/`J4` end in JST ZH plugs
+(1.5 mm pitch), which cannot mate with it. Before the first power-up, check with a real ZH plug that it
+does not seat on `J5`, even partly.
+
 > **Orientation reminder, because it is genuinely counter-intuitive.** KiCad's
 > `Device:D_Schottky` puts **`K` (cathode) on pin 1** and **`A` (anode) on pin 2**. Correct
-> flow is **`J5` → `D6.A` (pin 2) → `D6.K` (pin 1) → `V_IN_D` → `U11` IN (pin 4) → `U11` OUT (pin 5) → `V_IN_F` → loads** . Check the
+> flow is **`J5` → `D6.A` (pin 2) → `D6.K` (pin 1) → `V_IN_D` → `U11` IN (pin 4) → `U11` OUT (pin 5) → `V_IN_F` → loads**. Check the
 > package's cathode band points **toward the load**, not toward the connector.
 
 Then power up on a **current-limited bench supply at 5 V, limit 300 mA**, before the adaptor
-is ever used. Expect roughly 40-60 mA at idle. If it draws the full limit, stop.
+is ever used. Expect roughly 80-150 mA at idle (estimate: the REM1 alone may draw up to 25 mA with no
+load at 5 V, data sheet, plus the isolated loads through the REM1 and the host-side loads; record the
+measured value). If it draws the full limit, stop. Keep the source at 5.0 V: a 4.75 V source leaves
+about 4.4 V at the REM1 input after `D6` and `U11` (estimate), below the 4.5 V minimum of the REM1
+(5 V ±10 %, data sheet). The start-up inrush into the 20 µF on `V_IN_F` (`C46`, `C66`) is about 84 mA
+(20 µF × 4.2 mV/µs with `C67` = 10 nF on dVdt, SLVSET8A §8.3.3.1, pp. 21-22; design estimate), also
+inside the limit. No step of this plan expects more than 300 mA except the short-circuit row of the
+table below, which raises the limit for that row only.
 
-**Step 0b, `U11` eFuse thresholds .** With the supply
-current-limited to 300 mA, sweep the input slowly and watch `V_IN_F` (or the red POWER LED `D7`):
+**Step 0b, `U11` eFuse thresholds.** With the supply current-limited to 300 mA, sweep the input
+slowly and watch `V_IN_F` (or the red POWER LED `D7`):
 
-| Sweep | Expected (SLVSET8A thresholds through the 51k/5.6k/15k divider, after `D6`'s ~0.3 V drop at the connector) | Fail action |
+| Sweep | Expected (SLVSET8A thresholds through the 51k/5.6k/15k divider, design values; `V_IN_D` is about 0.3 V below the connector because of `D6`) | Fail action |
 |---|---|---|
-| 0 → 5 V rising | `V_IN_F` appears when `V_IN_D` crosses **≈ 4.2 V** (UVLO rising 4.17 V) | no turn-on by 5 V: check `R60`-`R62` values / `U11` pin 3 |
-| 5 → 6.5 V rising | `V_IN_F` drops to 0 when `V_IN_D` crosses **5.5-5.9 V** (OVLO, 5.73 V typ.) | no cut-off by 6.0 V at `V_IN_D`: **stop** - `U9`/`U2` are unprotected; check `R62` |
-| back down | `V_IN_F` returns below **≈ 5.25 V** (95 mV hysteresis on the 1.2 V pin) | - |
-| short `V_IN_F` to `GND_HOST` briefly | current limits at **≈ 0.46 A** (R63 = 2k), then thermal auto-retry every ~95 ms | no limiting: `R63` open → the ILM-open fault shuts the part down (that is also a PASS of a kind) |
+| 0 → 5 V rising | `V_IN_F` appears when `V_IN_D` crosses **≈ 4.2 V** (UVLO rising, 1.2 V × 71.6 k / 20.6 k = 4.17 V) | no turn-on by 5 V: check `R60`-`R62` values / `U11` pin 3, and `R63`: with `R63` open the current limit is 0 A and an open ILM pin shuts the part down (SLVSET8A p. 6 and Table 3, p. 25) |
+| 5 → 6.5 V rising | `V_IN_F` drops to 0 when `V_IN_D` crosses **5.58-5.83 V** (OVLO, 1.2 V × 71.6 k / 15 k = 5.73 V typical; the window is the 1.17-1.22 V threshold range with the 0.1 % divider) | no cut-off by 6.0 V at `V_IN_D`: **stop** - `U9`/`U2` are unprotected; check `R62` |
+| back down | `V_IN_F` returns below **≈ 5.25 V** (OVLO falling threshold 1.1 V × 71.6 k / 15 k) | - |
+| short `V_IN_F` to `GND_HOST` for about 1 s, with the source back at 5.0 V and its current limit raised to **0.8 A for this row only** (above the eFuse limit, below the 1 A rating of `D6`); set it back to 300 mA afterwards | the supply stays in constant-voltage mode: it never reaches its 0.8 A limit. `U11` holds the current at or below its limit, **0.46 A** (903 / `R63` + 0.0112 A with `R63` = 2.00 k, Equation 5, p. 22; about 0.43-0.50 A from the accuracy plot, Figure 21, p. 13; design values). With the output at 0 V the limit folds back to a lower current (Figure 50, p. 24; the data sheet plots the fold-back current only for other `R63` values, Figures 22 and 23, p. 13, so record what you see). If the junction reaches thermal shutdown (157 °C, p. 7), the output switches off and turns on again 95 ms (typical, p. 8) after the junction has cooled by 11.5 °C (pp. 7 and 24): current pulses on the scope. A steady fold-back current and a train of pulses are both a PASS | the supply reaches its 0.8 A limit (constant-current mode): `U11` is not limiting. Remove the short and check `R63` for a short or a low value: with the ILM pin shorted to ground the part only trips as a 1.5 A circuit breaker (I_CB, p. 6), above this supply limit |
 
-A 9 V or 12 V adapter on `J5` is now survivable (input abs max 21 V), but do not make a habit of it, the
-divider was sized for a 5 V supply and nothing downstream of `U11` sees more than the lock-out threshold.
+Connect nothing but a 5 V source to `J5`. The eFuse locks out above about 5.6-5.8 V at DC, but
+hot-plugging a 12 V adapter can ring well above 12 V (estimate) and past the 21 V absolute maximum of
+the eFuse input (data sheet); the lock-out does not cover that overshoot, and there is no TVS on
+`V_IN_D`.
 
 ---
 
@@ -75,20 +107,29 @@ Per **§11.1 "Power-Up Sequencing"**: *"Before device power up, all digital and 
 inputs must be low."* Then supply the clock, wait `t_POR`, then reset.
 
 ```
-t_POR ≥ 2^18 × t_CLK = 262 144 / 2.048 MHz = 125.0 ms      (Table 30)
-t_RST ≥ 2 × t_CLK     = 0.954 µs                              (Table 30)
-after RESET release, wait 18 × t_CLK = 8.58 µs before commands
+t_POR ≥ 2^18 × t_CLK = 262 144 / 2.048 MHz = 128.0 ms      (Table 30)
+t_RST ≥ 2 × t_CLK     = 0.977 µs                              (Table 30)
+after RESET release, wait 18 × t_CLK = 8.79 µs before commands
 ```
 
-Reset must be issued after `t_POR` **or** after `V(VCAP1) > 1.1 V`, whichever is longer.
-With a 100 µF VCAP1 the RC charge time dominates, **budget ≥ 150 ms** and verify:
+Reset must be issued after `t_POR` **or** after `V(VCAP1) > 1.1 V`, whichever is longer. VCAP1
+charges through the 9.8 kΩ resistor of the internal reference (R1 in SBAS499C Figure 25) into `C15`
+= 100 µF: a time constant of about 0.98 s (design estimate from the data-sheet resistor and the part
+value). The charge is expected to start only when `nPWDN` is released, because in power-down all
+on-chip circuitry is off (§9.4.3). So hold `nPWDN` and `nRESET` low at power-up, release `nPWDN`, then
+wait **at least 4 s** before the reset pulse; the reference firmware does this
+(`ads::POWERUP_WAIT_MS`). Measure the VCAP1 rise here: once that measurement exists, the wait can be
+set to 1.5 times the measured time from `nPWDN` release to 1.1 V. The `U10` supervisor delay is only
+0.75-1.75 ms (`C54` = 100 pF on `CT`, SBVS050M switching characteristics) and does not cover this wait.
 
 | Measurement | Expected | Pass |
 |---|---|---|
-| AVDD_5V | 5.00 V | 4.75-5.25 V (§7.3) |
-| DVDD_3V3 | 3.30 V | 1.8-3.6 V (§7.3) |
-| AVDD1_5V (after FB1) | 5.00 V | within 50 mV of AVDD_5V |
-| **V(VCAP1) rise to 1.1 V** | scope it | **must exceed 1.1 V before RESET is released** |
+| AVDD_5V | **5.02 V** (design value: 1.185 V × (1 + 324 k / 100 k), `V_FB` from SBVS121E) | 4.75-5.25 V (§7.3) |
+| DVDD_3V3 | **3.29 V** (design value: 1.185 V × (1 + 178 k / 100 k)) | 1.8-3.6 V (§7.3) |
+| AVDD1_5V (after FB1) | same as AVDD_5V | within 50 mV of AVDD_5V |
+| **V(VCAP1) rise to 1.1 V** | scope it from the `nPWDN` release (expect a time of the order of a second, not milliseconds) | **must exceed 1.1 V before RESET is released**; record the time for the firmware wait |
+| VCAP2, VCAP3, VCAP4 DC | DMM at `C16`, `C17`/`C18`, `C19` to AVSS, after the device is out of power-down | record the three values; a value near 0 V or near AVDD points at a missing or shorted capacitor |
+| LDO output stability | scope `AVDD_5V` at `U3` pin 1 and `DVDD_3V3` at `U4` pin 1, AC coupled, while switching a load step (for example `START`/`RDATAC` on and off) | no sustained ringing or oscillation. `C69`/`C70` (10 nF feed-forward across `R53`/`R55`, SBVS121E §9.1.4) are fitted, and `C11` (the `U4` output capacitor) returns to AVSS at `U4`. If an output rings, record it and repeat with that feed-forward capacitor removed: an experiment, not a known fix |
 | VREFP − VREFN | - | see Step 3 |
 
 ---
@@ -119,15 +160,16 @@ PASS:  (ID & 0x1F) == 0x1E
 
 ---
 
-## Step 2b - `C15` piezoelectric check · **added 2026-07-26, takes two minutes** · **`C15` IS A POLYMER TANTALUM (Panasonic POSCAP 6TPE100MAZB, 100 µF / 6.3 V) - run this as a CONFIRMATION, not a decision**
+## Step 2b - `C15` piezoelectric check · takes two minutes · run it as a CONFIRMATION
 
-**Why this exists.** `C15` (VCAP1, 100 µF) is **X5R** by decision on 2026-07-26, a class-2
-ferroelectric dielectric. ADS1299 §11 warns that such capacitors are **piezoelectric**, that
-the resulting noise appears on VCAP1, and that *"when using internal reference, noise on the
-VCAP1 node results in performance degradation."* **CONVEY does use the internal reference**
-(`CONFIG3 = 0xE0`). The earlier design call was C0G/tantalum for exactly this reason; the
-decision reversed it and **deferred the question to this measurement.** Settle it here rather
-than arguing it.
+**Why this exists.** ADS1299 §11 warns that class-2 ceramic capacitors (X7R, X5R and similar) are
+ferroelectric and **piezoelectric**, that this can appear as electrical noise coming from the
+capacitor, and that
+*"when using internal reference, noise on the VCAP1 node results in performance degradation."*
+**CONVEY does use the internal reference** (`CONFIG3 = 0xE0`). For that reason `C15` (VCAP1, 100 µF)
+is a polymer tantalum (Panasonic POSCAP 6TPE100MAZB, 100 µF / 6.3 V), a non-ferroelectric part, as the
+data sheet recommends for boards that see vibration. This step confirms that no motion couples into the
+measurement through `C15` or any other part.
 
 **The worry is specific:** a face-worn board is mechanically excited by the jaw, larynx and
 head. Piezoelectric noise from that lands in the **20-500 Hz sEMG band** and would be
@@ -139,24 +181,21 @@ short, `0x51`, or physically short each pair) so anything recorded is board nois
 
 | # | Do this | Expected - **PASS** | **FAIL** |
 |---|---|---|---|
-| 1 | Record 30 s, board completely still. This is the noise floor | Flat; matches the Step 5 noise figure | - |
+| 1 | Record 30 s, board completely still. This is the noise floor | Flat; matches the Step 4 noise figure | - |
 | 2 | **Tap the PCB firmly near `C15`** with a fingernail, ~10 taps | No visible transient above the floor | Sharp spikes time-locked to each tap ⇒ **piezoelectric coupling confirmed** |
 | 3 | Flex the board gently by hand (do not crack it) | No baseline shift | Baseline steps with flex |
 | 4 | Mount on a head, record 30 s of **silent** articulation of the target vocabulary | Nothing above the floor on shorted inputs | Movement-correlated artifact ⇒ **the failure mode that matters** |
 
 **Test 4 is the one that decides it.** Tests 2 and 3 are more severe than real use; passing 2
-and 3 means 4 will pass. If 2 fails but 4 is clean, X5R is acceptable for this application -
+and 3 means 4 will pass. If 2 fails but 4 is clean, the coupling is acceptable for this application -
 record that finding, because it is the useful result.
 
-**Status:** the board ships with the polymer tantalum fitted (BOM line `C15`, LCSC C79109);
-the `+` silk beside pad 1 marks VCAP1 (positive). A reversed polymer tantalum on VCAP1 fails
-short, confirm the polarity in the JLC rotation preview. If this test still fails with the
-tantalum fitted, the coupling is not `C15`'s dielectric: look at the 1 µF X5R parts on VCAP2/3/4
-(`C16`/`C17`/`C19`) and at cable microphonics.
-
-Cheaper mitigations to try first if the artifact is marginal: a smaller case size (less
-piezoelectric output), two 47 µF in parallel, soft-termination parts, or placing `C15` away
-from board edges and flex zones.
+**Polarity:** the `+` silk beside pad 1 marks VCAP1 (positive). A reversed polymer tantalum on VCAP1
+fails short: confirm the polarity in the JLC rotation preview. If this test fails with the tantalum
+fitted, the coupling is not `C15`'s dielectric: look at the 1 µF X5R parts on VCAP2/3/4
+(`C16`/`C17`/`C19`) and at cable microphonics. If a ceramic part turns out to be the source, a smaller
+case size (less piezoelectric output), a soft-termination part, or a non-ferroelectric part in its
+place are the remedies to try.
 
 ---
 
@@ -165,15 +204,29 @@ from board edges and flex zones.
 | Check | How | Expected | Pass criterion |
 |---|---|---|---|
 | Internal reference enabled | `WREG CONFIG3 0xE0`, wait 150 ms | - | §7.5 start-up time 150 ms |
-| VREFP − VREFN | DMM at the test point | **4.5 V** | ±0.2 % → 4.491-4.509 V (§7.5) |
+| VREFP − VREFN | DMM across `C13` (pad 1 = VREFP, pad 2 = AVSS = VREFN); there is no VREFP test pad | **4.5 V**; §7.5 gives an accuracy of ±0.2 % as a typical value only (4.491-4.509 V), with no minimum or maximum | **4.455-4.545 V** (±1 %, a design choice for this check: five times the typical figure). Record the value: the reference sets the LSB size, so use it to scale the data. Outside ±1 %: check `C13`, AVDD and `CONFIG3` |
+| VREFP cold and warm | DMM across `C13` within 1 min of power-up, then again after 30 min running | **4.5 V** both times; a drift of 35 ppm/°C (§7.5, typical) is about 0.16 mV/°C, so about 3 mV for a 20 °C warm-up (estimate) | both inside 4.455-4.545 V; record the drift |
 | Master clock | Scope `U1.37` | **2.048 MHz** | ±100 ppm |
-| **Divider output** | Scope **`U5.2`** (`Q_F`, TI naming; `Q5` in KiCad's) | **32.000 kHz** | must be exactly f_CLK/64. **This probe point was wrong** - it read `U5.7`, which is `Q_B` = f_CLK/4 = **512 kHz**. See the defect note in `05_netlist_table.md` §7 |
-| DRDY rate | Scope, after `START` + `RDATAC` | **4000 Hz** | 4000 ± 1 Hz. **Was written 4096 Hz** - the superseded rate. A board behaving correctly would have *failed* this check |
+| Clock levels at `U1.37` | Scope, DC coupled, short ground spring | high **≥ 0.8 × DVDD** (2.64 V at 3.30 V), low **≤ 0.2 × DVDD** (0.66 V); never above DVDD + 0.1 V or below −0.1 V (§7.5, digital input levels) | outside these: check `R50` (330 Ω, in series from `Y1`) and that no second driver is on the clock net (`CONFIG1` bit 5, `CLK_EN`, must be 0; the reference firmware refuses it). Overshoot past the limits or ringing through the thresholds: fit `C74`, below |
+| Clock high level at `U1.37` | Same scope view, flat top of the waveform | **near DVDD** (a CMOS output, typical; estimate) | **≥ 2.64 V**. On paper there is no margin: the `Y1` V_OH minimum is 0.8 × V_DD at 15 pF (ASEM1 data sheet, p. 1) and the ADS1299 V_IH minimum is 0.8 × DVDD (§7.5), both on `DVDD_3V3`, and `R50` with `R64` lowers the high level by a further 0.3 % (330 Ω against 100 kΩ). So read the high level on the scope; do not assume it |
+| **Divider output** | Scope **`U5.2`** (`Q_F`, TI naming; `Q5` in KiCad's) | **32.000 kHz** | must be exactly f_CLK/64. Do not probe `U5.7` by mistake: it is `Q_B` = f_CLK/4 = **512 kHz** |
+| DRDY rate | Scope, after `START` + `RDATAC` | **4000 Hz** | 4000 ± 1 Hz |
 | CLKSEL strap | DMM at `U1.52` | **0 V** | external-clock mode |
 
 `CONFIG3 = 0xE0` decodes as `1110 0000`: `PD_REFBUF = 1` (enable internal reference
 buffer), bits 6:5 = `11` (reserved, always write 3h), everything else 0. Per §9.3.1.3.4
 the device *"wakes up in external reference mode"*, so this write is mandatory.
+
+**Clock tuning footprint `C74`** (unfitted 0402, CLK_2M048 to DGND, at x 133.4, y 73.3, beside `U1`
+pin 37). Fit it only if the clock-level check above fails on overshoot or ringing: **2.2 pF to 22 pF
+C0G, starting with the smallest value**. The ASEM1 is rated for a 15 pF load at its output pin (data
+sheet, p. 1). `Y1` pin 3 drives only `R50`; `C74` and the clock inputs sit behind `R50` (330 Ω), which
+limits the edge current to 3.3 V / 330 Ω = 10 mA (calculation). The net already carries the CLK input
+of `U5` (3 pF typical, 10 pF maximum, SCLS160E p. 5), the CLK input of `U1` (not specified in SBAS499C)
+and 30 mm of track with 4 vias (about 4 pF, estimate). With about 12 pF the time constant behind `R50`
+is about 4 ns, and with 22 pF more about 11 ns (estimates), against a clock period of 488 ns. Re-check
+both level rows after fitting. `R64` (100 kΩ to DGND, fitted) holds the clock net low while `Y1` is
+in standby.
 
 ---
 
@@ -187,24 +240,33 @@ WREG CHnSET  0x51      // all channels: PD=0, GAIN=101(12), SRB2=0, MUX=001 inpu
 START ; RDATAC ; capture ≥ 10 s
 ```
 
-Expected, from **§8.1 Table 3, gain 12, 4 kSPS row** (our 4000 SPS is 2.4 % higher; white
-noise scales as √f, so multiply by √1.024 = 1.012):
+Expected, from **§8.1 Table 3, gain 12, 4000 SPS row** (typical values at T_A = +25 °C, inputs
+shorted). §8.1 does not state the clock for the tables; its data-rate column (4000 SPS at `DR` = 010,
+`f_MOD`/256) matches a 2.048 MHz `f_CLK`, the clock of this board and of the §7.5 test conditions, so
+the row is used without scaling:
 
-| Quantity | Datasheet | At 4000 SPS | In codes (LSB = 44.70 nV) |
-|---|---|---|---|
-| Input-referred noise | **0.65 µV_RMS** | 0.658 µV_RMS | **14.7 codes RMS** |
-| Peak-to-peak | **4.53 µV_PP** | 4.58 µV_PP | 102 codes PP |
+| Quantity | Datasheet | In codes (LSB = 44.70 nV) |
+|---|---|---|
+| Input-referred noise | **0.65 µV_RMS** | **14.5 codes RMS** |
+| Peak-to-peak | **4.53 µV_PP** | 101 codes PP |
 
 | Result | Verdict |
 |---|---|
 | ≤ 1.0 µV_RMS per channel | **PASS** - front end is quiet, within 1.5× of datasheet |
-| 1.0-2.0 µV_RMS | **INVESTIGATE** - suspect VCAP1 dielectric, reference bypassing, or a switching supply coupling in |
+| 1.0-2.0 µV_RMS | **INVESTIGATE** - suspect VCAP or reference bypassing, or a switching supply coupling in |
 | > 2.0 µV_RMS | **FAIL** |
 | One channel much worse than the rest | Solder defect or damaged input on that channel |
 | All channels correlated | Common-mode / reference / supply problem, not per-channel |
 
 This measures the **ADC and its supplies only**, inputs are shorted internally, so the
-front-end resistors and TVS are not in circuit. Step 8 measures the full path.
+front-end resistors and TVS are not in circuit. Step 8 measures the full path. The reference firmware
+runs this test with its `s` command, with the bias amplifier off.
+
+**SPI idle against streaming.** Repeat the shorted-input capture twice: once with the host SPI idle
+between frame reads (only the minimum `RDATAC` reads), once while the host also streams IMU FIFO
+traffic. `SPI_SCLK` and `SPI_MOSI` are shared between the ADS1299 and the IMU, so IMU traffic toggles
+the isolator channels too. Record the RMS noise of both captures; a clear rise during streaming points
+at digital coupling across the barrier or on the isolated ground.
 
 ---
 
@@ -223,16 +285,16 @@ RDATAC
 ```
 amplitude = 1 × (VREFP − VREFN)/2400 = 4.5 / 2400 = 1.875 mV
 codes     = (1.875 mV / 375 mV) × 2^23 = 0.005 × 8 388 608 = ±41 943 codes
-frequency = f_CLK / 2^21 = 2 048 000 / 2 048 000 = 1.000 Hz exactly
+frequency = f_CLK / 2^21 = 2 048 000 / 2 097 152 = 0.977 Hz
 ```
 
-> A pleasant consequence of choosing `f_CLK = 2.048 MHz`: the test signal lands on
-> **exactly 1.000 Hz**, and at `CAL_FREQ = 01` exactly 2.000 Hz. Easy to confirm by eye.
+> At `CAL_FREQ = 01` the frequency is `f_CLK / 2^20` = 1.953 Hz. Both are slow enough to confirm by
+> eye.
 
 | Check | Expected | Pass |
 |---|---|---|
 | Square-wave amplitude | ±41 943 codes | ±20 % → 33 554-50 332 |
-| Frequency | 1.000 Hz | ±2 % |
+| Frequency | 0.977 Hz | ±2 % |
 | All 8 channels agree | - | spread < 5 % (§7.5 gain match between channels 0.2 %) |
 
 At `CAL_AMP = 1` (`CONFIG2 = 0xD4`) the amplitude doubles to 3.75 mV → ±83 886 codes.
@@ -254,15 +316,16 @@ WREG CHnSET 0x03      // PD=0, GAIN=000(1), MUX=011 supply measurement
 
 | MUX | Measures | Expected voltage | Expected codes (gain 1, FSR ±4.5 V) |
 |---|---|---|---|
-| `011` on ch 1,2,5,6,7,8 | (AVDD + AVSS)/2 | 2.500 V | 4 660 338 |
-| `011` on ch 3,4 | DVDD / 4 | 0.825 V | 1 537 911 |
-| `100` (temp) | temperature sensor | 145 mV @ 25 °C | 270 299 |
+| `011` on ch 1,2,5,6,7,8 | (AVDD + AVSS)/2 | 2.512 V (design value, AVDD = 5.02 V) | 4 683 080 |
+| `011` on ch 3,4 | DVDD / 4 | 0.824 V (design value, DVDD = 3.29 V) | 1 535 255 |
+| `100` (temp) | temperature sensor | 145.3 mV @ 25 °C (§9.3.1.1.3, Equation 3; §7.5 rounds it to 145 mV) | 270 859 |
 
-Pass: supply readings within **±2 %** (§7.5 "Reading error … 2 %").
+Pass: supply readings within **±2 %** (§7.5 "Reading error … 2 %") of the AVDD and DVDD values
+measured in Step 1.
 
-Temperature conversion, from §7.5 (145 mV at T_A = +25 °C, coefficient 490 µV/°C):
+Temperature conversion, SBAS499C §9.3.1.1.3 Equation 3 (p. 21; 145 300 µV at +25 °C, 490 µV/°C):
 ```
-T(°C) = (V_measured[µV] − 145 000) / 490 + 25
+T(°C) = (V_measured[µV] − 145 300) / 490 + 25
 ```
 Pass: reads within ±5 °C of ambient. This is a functional check, not a calibrated
 thermometer.
@@ -289,6 +352,9 @@ WREG CHnSET   0x50     // normal electrode input, gain 12
 
 Status bits arrive in the 24-bit header of every `RDATAC` frame, no extra transaction.
 
+Only the nA lead-off currents (6 nA or 24 nA) are used on this board. Never run the 6 µA or 24 µA
+settings continuously on a subject; the reference firmware refuses them.
+
 **Bias lead-off** (`CONFIG3.BIAS_STAT`, read-only) is only meaningful at power-up: §9.3.2.4.4
 states *"During normal operation, the ADS1299-x BIAS lead-off at power-up function cannot
 be used because the BIAS amplifier must be powered off."* Check it before enabling the
@@ -298,8 +364,9 @@ bias amplifier, not after.
 
 ## Step 8 - Full-path measurement with electrodes
 
-The first measurement that exercises the TVS, the 5.11 kΩ series resistors, the RC
-network, and the bias loop together.
+The first measurement that exercises the TVS, the 5.11 kΩ series resistors, the RC network (4.7 nF
+across each input pair, 470 pF from each input to AVSS) and the bias loop together. On every one of
+the 19 patient lines the TVS pad sits between the connector pin and the series resistor.
 
 ```
 WREG CONFIG3 0xEC      // internal ref + BIASREF_INT=1 + PD_BIAS=1 (bias amp ON)
@@ -313,40 +380,48 @@ WREG CHnSET  0x50      // normal input, gain 12
 
 | Check | Expected | Notes |
 |---|---|---|
-| DC offset per channel | **< ±150 mV** | Electrode half-cell. > ±225 mV (60 % FS) means the host software will reject the window - see `08_stage2_contract.md` §4 |
+| DC offset per channel | **< ±150 mV** | Electrode half-cell. > ±225 mV (60 % FS) means the host software will reject the window - see [`08_acquisition_contract.md`](08_acquisition_contract.md) §4 |
 | Resting noise, electrodes on skin, subject still | 2-10 µV_RMS | Dominated by the skin, not the board. Much higher than Step 4 is normal |
 | 50/60 Hz component | should **fall visibly** when the bias amp is enabled | This is the test that proves the bias loop is working. Toggle `PD_BIAS` and compare. |
 | Jaw clench on a masseter channel | clear burst, well inside ±375 mV | Confirms polarity and gain |
-| Bias loop stability | **no oscillation** on BIASOUT | Scope it. If it rings, move the pole via `R17`/`C20` - see the conflict on 220 kΩ vs 330 kΩ in `07_confidence_and_conflicts.md` C2 |
+| Bias loop stability | **no oscillation** on BIASOUT | Scope it at `R17`/`C20` (BIASOUT to BIASINV). If it rings, go to Step 8B |
+| BIASOUT with the real electrodes | scope BIASOUT with the real electrodes and harness on a subject; apply a step (lift and reseat one electrode) | no visible ringing after the step. The phase margin of the bias loop with real electrodes and leads is uncertain (design estimate: low), which is why `C71` exists (Step 8B) |
+| Bias fault cutoff | with the bias amplifier on, lift one electrode so that its channel goes to the rail: the firmware must switch the bias amplifier off (`PD_BIAS = 0`) | **Required before any use on a person.** With `R18` = 5.11 kΩ a single fault can drive up to about 1 mA of DC through the patient (5 V across 5.11 kΩ, design estimate; less through real skin). The firmware cutoff is the mitigation: a channel at 99 % of full scale or more for 250 ms, see [`firmware/README.md`](../../firmware/README.md) |
+| BIASREF at `TP4` | DMM from `TP4` (x 117.8, y 84.2, beside `U1`, silk `B_REF`) to AVSS | record the value. With `BIASREF_INT = 1` the bias reference is generated inside the ADS1299 as (AVDD + AVSS)/2 (SBAS499C, CONFIG3 bit 3) and the `BIASREF` pin is not used. `TP4` gives probe access to that pin; `C45` (unfitted, 100 nF to AVSS) is the footprint for an external-reference experiment |
+
+**SRB inputs and `C72`/`C73`.** Bipolar sEMG does not use SRB1 or SRB2. When SRB1 or SRB2 is used as a
+reference input (the EEG preset of the reference firmware uses SRB1), fit `C72` (SRB1 to AVSS, at
+x 105.0, y 91.7, beside `R19`) or `C73` (SRB2 to AVSS, at x 105.0, y 97.6, beside `R20`) with 470 pF C0G
+0402, the same value as the channel input capacitors `C29` to `C44`, so that the reference input is
+filtered like the channel inputs.
 
 ---
 
-## Step 8B - Select the bias-loop feedback network (decision D1)
+## Step 8B - Select the bias-loop feedback network
 
-Added 2026-07-25; **CORRECTED 2026-08-22 **, this passage was stale since
-Decision D1 was reversed. **As built, `R17`/`C20` ship as 1 MΩ ∥ 1 nF C0G**
-(pole 159 Hz), the value TI named in the E2E answers (`ti_e2e_answers_2026-08-04.md`:
-cutoff ≤ ~180 Hz so 2-3 mains harmonics stay inside the loop; the EVM's 40 Hz was called
-*"less effective at cancelling powerline interference"*). Tier-1 neighbour: the ADS1299
-datasheet's own example is 1 MΩ ∥ 1.5 nF, SBAS499C Fig. 34 (p. 29), 106 Hz. Alternates if
-the loop rings: 1 MΩ ∥ 1.5 nF (106 Hz) or the EVM's 392 kΩ ∥ 0.01 µF (40.6 Hz, SLAU443B
-Fig. 58). **The "3-pad footprint" never existed on the board**, R17 is a 2-pad 0402 and
-C20 a 2-pad 0603; retuning is a part swap. Conflict C18 / decision D1 history in
-`05_netlist_table.md` §BIAS.
+**As built, `R17`/`C20` are 1 MΩ ∥ 1 nF C0G** (pole 159 Hz, design value). That cut-off keeps the
+first mains harmonics inside the loop. The ADS1299 datasheet's own example is 1 MΩ ∥ 1.5 nF
+(SBAS499C Fig. 34, p. 29), 106 Hz; TI's EVM uses 392 kΩ ∥ 0.01 µF (SLAU443B Fig. 58), 40.6 Hz.
+`R17` is a 0402 and `C20` a 0603. Next to them sits **`C71`**, an unfitted 0402 footprint from BIASOUT
+to BIASINV in parallel with `C20` (at x 118.3, y 86.5): fitting it lowers the pole without removing a
+part. Retuning means fitting `C71`, or swapping `C20` and `R17`.
 
 ```
-Poles:  1 MΩ  ∥ 1 nF     → 159.2 Hz      (as-shipped)
-        1 MΩ  ∥ 1.5 nF   → 106.1 Hz      (datasheet example, alternate)
-        392 kΩ ∥ 0.01 µF →  40.6 Hz      (EVM value, conservative alternate)
+Poles, f = 1/(2π·R17·C) (design values):
+        1 MΩ  ∥ 1 nF                 → 159.2 Hz      (as built, C71 empty)
+        1 MΩ  ∥ 1 nF + C71 1 nF      →  79.6 Hz
+        1 MΩ  ∥ 1 nF + C71 2.2 nF    →  49.7 Hz
+        1 MΩ  ∥ 1 nF + C71 3.3 nF    →  37.0 Hz
+        1 MΩ  ∥ 1.5 nF               → 106.1 Hz      (datasheet example, by swapping C20)
+        392 kΩ ∥ 0.01 µF             →  40.6 Hz      (EVM value, by swapping R17 and C20)
 ```
 
 **Measure the load first, this step is a design calculation, not a coin-flip.**
 
-TI's stated method is to place the compensation zero `f = 1/(2π·R17·C20)` **near the pole
-created by the cable and electrode load**, because *"the body, cable impedances and
-parasitics, and input signal chain become part of the BIAS amplifier feedback loop."* TI
-also bounds the loop: **keep bias-loop bandwidth under 1 kHz.** Both candidate networks
-comply (106 Hz and 40.6 Hz), so the bound does not decide it, the load does.
+Place the compensation zero `f = 1/(2π·R17·C)` **near the pole created by the cable and electrode
+load**, because the body, the cable impedances and parasitics, and the input network become part of
+the bias-amplifier feedback loop. Keep the bias-loop bandwidth under about 1 kHz (design guidance, not
+a datasheet figure). Every candidate above complies, so the bound does not decide it, the load does.
 
 | Measure first | How | Why |
 |---|---|---|
@@ -354,26 +429,26 @@ comply (106 Hz and 40.6 Hz), so the bound does not decide it, the load does.
 | Lead capacitance | LCR on the harness, electrode end open | Adds to the load pole |
 
 Then compute the load pole and pick the network whose zero sits nearest it. **If the load
-pole lands well below 100 Hz, likely with dry electrodes and long leads, the 40.6 Hz
-network is the principled choice as well as the conservative one.**
+pole lands well below 100 Hz, likely with dry electrodes and long leads, a lower pole (`C71` fitted,
+or the 40.6 Hz network) is the principled choice as well as the conservative one.**
 
-Run Step 8 to completion on the as-shipped network, then swap and repeat, and use the
-measurements below to confirm the calculation.
+Run Step 8 to completion on the as-built network, then fit `C71` (or swap parts) and repeat, and use
+the measurements below to confirm the calculation.
 
-| Check | As-shipped (392 k ∥ 10 n) | Alternate (1 M ∥ 1.5 n) | Decide on |
+| Check | As built (1 M ∥ 1 n, 159 Hz) | `C71` fitted, or an alternate network | Decide on |
 |---|---|---|---|
 | Oscillation on BIASOUT | none | none | Any ringing **disqualifies** that network outright - stability beats every other criterion |
 | 50/60 Hz rejection, `PD_BIAS` toggled | measure the drop in dB | measure the drop in dB | Larger drop wins |
-| Settling after electrode disturbance (lift and reseat one electrode) | expect ≈ 2.6× slower | faster | **This is the trade.** Time to return within ±10 % of the resting DC offset |
+| Settling after electrode disturbance (lift and reseat one electrode) | fastest: time constant 1.0 ms | slower: time constant 2.0-4.3 ms with `C71` = 1-3.3 nF, 3.92 ms with 392 k ∥ 10 n (design values) | **This is the trade.** Time to return within ±10 % of the resting DC offset |
 | Recovery after jaw clench / large motion artifact | no rail-sticking | no rail-sticking | Either failing here disqualifies it |
 
 **Pass criterion:** whichever network rejects mains at least as well *and* settles inside
-the designer's tolerance for re-seating delay. If both pass, **keep 392 kΩ ∥ 0.01 µF** -
-it is the value on TI's own board and the more conservative stability target.
+the tolerance for re-seating delay. If several pass, **keep the as-built 1 MΩ ∥ 1 nF** with `C71`
+empty. If BIASOUT rings with real electrodes, fit `C71` = 1 nF to 3.3 nF C0G 0402, the smallest value
+that removes the ringing.
 
-> **Record the result in `07_confidence_and_conflicts.md` C18 and close it.** This is the
-> only conflict in the register that a measurement on your own board can settle, C2 cannot
-> be, because those resistors are inside the chip.
+> **Record the result with the other bring-up results.** This is the one choice on the board that
+> only a measurement with real electrodes can settle.
 
 ---
 
@@ -381,6 +456,7 @@ it is the value on TI's own board and the more conservative stability target.
 
 | Check | Expected | Pass |
 |---|---|---|
+| `nCS_IMU` idle level | 3.3 V with the host pin left as an input | `R65` (10 kΩ to `V3V3_HOST`) holds the IMU chip select high while the host boots; 0 V means `R65` is missing or the host drives the line low |
 | IMU responds | `WHO_AM_I` | `0x47` (DS-000347 v1.6, the copy listed in `DATASHEETS.md`); re-check against any newer datasheet before assuming |
 | CLKIN present at the IMU | 32.000 kHz | scope it at the pin, after the isolator |
 | `RTC_MODE` (bank 0, `0x4D`, bit 2) | set to 1 | §12.7 |
@@ -402,16 +478,22 @@ Once Steps 0-9 pass, stamp and freeze:
 1. Firmware reports `CONVEY-ACQ-2.0.0-A` to a `VERSION` command.
 2. Every recording header carries that string plus the register dump actually in force.
 3. Photograph the harness on the subject and record electrode positions.
-4. **From this point the `major`-class parameters in `08_stage2_contract.md` §9 are
-   frozen.** Changing one means recollecting the corpus.
+4. **From this point the `major`-class parameters in [`08_acquisition_contract.md`](08_acquisition_contract.md) §9 are
+   frozen.** Changing one means recollecting the corpus. Fitting `C71` to `C73` changes the bias loop
+   or the reference-input network, so settle Steps 8 and 8B before this freeze.
 
 ---
 
 ## Instruments needed
 
 - DMM with ≥10 MΩ input impedance (Step 0 is the reason for the impedance requirement)
-- Oscilloscope, ≥10 MHz, for the clock chain, DRDY, and bias-loop stability
+- Oscilloscope, ≥10 MHz, for the clock chain, DRDY, LDO outputs and bias-loop stability
 - Ag/AgCl electrodes and conductive gel
 - A host running the acquisition firmware with raw-frame logging
-- **Battery power for the host during Step 8 onward**, even though the barrier makes
-  adaptor operation safe, belt and braces while the barrier is newly built and unproven
+- Nylon M3 screws, standoffs and washers (Step 0) and a JST ZH plug for the `J5` check (Step 0b)
+- A bench supply with an adjustable current limit (300 mA for power-up, 0.8 A for the one
+  short-circuit row of Step 0b)
+- C0G 0402 capacitors for the tuning footprints: 1 nF, 2.2 nF and 3.3 nF (`C71`), 470 pF (`C72`,
+  `C73`), 2.2 pF, 4.7 pF, 10 pF and 22 pF (`C74`)
+- **Battery power for the host during Step 8 onward**, even though the barrier is designed for
+  adaptor operation: belt and braces while the barrier is newly built and unproven

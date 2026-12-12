@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "CONVEY.kicad_sch")
-		(date "2026-08-23T18:25:14")
+		(date "2026-12-13T05:24:54")
 		(tool "Eeschema 10.0.1")
 		(sheet
 			(number "1")
@@ -11,8 +11,8 @@
 			(title_block
 				(title)
 				(company)
-				(rev)
-				(date "2026-08-22")
+				(rev "52")
+				(date "2026-12-13")
 				(source "CONVEY.kicad_sch")
 				(comment
 					(number "1")
@@ -218,7 +218,7 @@
 		)
 		(comp
 			(ref "C4")
-			(value "100n")
+			(value "1u")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
@@ -272,7 +272,7 @@
 		)
 		(comp
 			(ref "C5")
-			(value "100n")
+			(value "1u")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
@@ -380,7 +380,7 @@
 		)
 		(comp
 			(ref "C7")
-			(value "100n")
+			(value "1u")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
@@ -650,7 +650,7 @@
 		)
 		(comp
 			(ref "C12")
-			(value "100n")
+			(value "1u")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
@@ -1136,7 +1136,7 @@
 		)
 		(comp
 			(ref "C21")
-			(value "10n")
+			(value "4n7")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
@@ -1190,7 +1190,7 @@
 		)
 		(comp
 			(ref "C22")
-			(value "10n")
+			(value "4n7")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
@@ -1244,7 +1244,7 @@
 		)
 		(comp
 			(ref "C23")
-			(value "10n")
+			(value "4n7")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
@@ -1298,7 +1298,7 @@
 		)
 		(comp
 			(ref "C24")
-			(value "10n")
+			(value "4n7")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
@@ -1352,7 +1352,7 @@
 		)
 		(comp
 			(ref "C25")
-			(value "10n")
+			(value "4n7")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
@@ -1406,7 +1406,7 @@
 		)
 		(comp
 			(ref "C26")
-			(value "10n")
+			(value "4n7")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
@@ -1460,7 +1460,7 @@
 		)
 		(comp
 			(ref "C27")
-			(value "10n")
+			(value "4n7")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
@@ -1514,7 +1514,7 @@
 		)
 		(comp
 			(ref "C28")
-			(value "10n")
+			(value "4n7")
 			(footprint "Capacitor_SMD:C_0603_1608Metric")
 			(fields
 				(field
@@ -1568,7 +1568,7 @@
 		)
 		(comp
 			(ref "C29")
-			(value "560p")
+			(value "470p")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
@@ -1622,7 +1622,7 @@
 		)
 		(comp
 			(ref "C30")
-			(value "560p")
+			(value "470p")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
@@ -1676,7 +1676,7 @@
 		)
 		(comp
 			(ref "C31")
-			(value "560p")
+			(value "470p")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
@@ -1730,7 +1730,7 @@
 		)
 		(comp
 			(ref "C32")
-			(value "560p")
+			(value "470p")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
@@ -1784,7 +1784,7 @@
 		)
 		(comp
 			(ref "C33")
-			(value "560p")
+			(value "470p")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
@@ -1838,7 +1838,7 @@
 		)
 		(comp
 			(ref "C34")
-			(value "560p")
+			(value "470p")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
@@ -1892,7 +1892,7 @@
 		)
 		(comp
 			(ref "C35")
-			(value "560p")
+			(value "470p")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
@@ -1946,7 +1946,7 @@
 		)
 		(comp
 			(ref "C36")
-			(value "560p")
+			(value "470p")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
@@ -2000,7 +2000,7 @@
 		)
 		(comp
 			(ref "C37")
-			(value "560p")
+			(value "470p")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
@@ -2054,7 +2054,7 @@
 		)
 		(comp
 			(ref "C38")
-			(value "560p")
+			(value "470p")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
@@ -2108,7 +2108,7 @@
 		)
 		(comp
 			(ref "C39")
-			(value "560p")
+			(value "470p")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
@@ -2162,7 +2162,7 @@
 		)
 		(comp
 			(ref "C40")
-			(value "560p")
+			(value "470p")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
@@ -2216,7 +2216,7 @@
 		)
 		(comp
 			(ref "C41")
-			(value "560p")
+			(value "470p")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
@@ -2270,7 +2270,7 @@
 		)
 		(comp
 			(ref "C42")
-			(value "560p")
+			(value "470p")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
@@ -2324,7 +2324,7 @@
 		)
 		(comp
 			(ref "C43")
-			(value "560p")
+			(value "470p")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
@@ -2378,7 +2378,7 @@
 		)
 		(comp
 			(ref "C44")
-			(value "560p")
+			(value "470p")
 			(footprint "Capacitor_SMD:C_0402_1005Metric")
 			(fields
 				(field
@@ -3461,11 +3461,11 @@
 		)
 		(comp
 			(ref "C64")
-			(value "1u_25V")
-			(footprint "Capacitor_SMD:C_0603_1608Metric")
+			(value "10u")
+			(footprint "Capacitor_SMD:C_0805_2012Metric")
 			(fields
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -3515,11 +3515,11 @@
 		)
 		(comp
 			(ref "C65")
-			(value "1u_25V")
-			(footprint "Capacitor_SMD:C_0603_1608Metric")
+			(value "10u")
+			(footprint "Capacitor_SMD:C_0805_2012Metric")
 			(fields
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -3715,6 +3715,342 @@
 				(tstamps "/")
 			)
 			(tstamps "01635d5c-b24d-4ded-af04-55a417c7799e")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C69")
+			(value "10n")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "Sheetname")
+				(value "")
+			)
+			(property
+				(name "Sheetfile")
+				(value "CONVEY.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "0d0a51ff-d250-4e80-9897-643e2070d26e")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C70")
+			(value "10n")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "Sheetname")
+				(value "")
+			)
+			(property
+				(name "Sheetfile")
+				(value "CONVEY.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "08e796ce-e4d4-4ab0-a0de-bcc84b1d6d08")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C71")
+			(value "1n")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "Sheetname")
+				(value "")
+			)
+			(property
+				(name "Sheetfile")
+				(value "CONVEY.kicad_sch")
+			)
+			(property
+				(name "dnp")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "5d594c49-8d7e-4d9a-8881-d352c035ded3")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C72")
+			(value "470p")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "Sheetname")
+				(value "")
+			)
+			(property
+				(name "Sheetfile")
+				(value "CONVEY.kicad_sch")
+			)
+			(property
+				(name "dnp")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "265bdfe1-d605-4bd9-8f9d-cc28263cf0a1")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C73")
+			(value "470p")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "Sheetname")
+				(value "")
+			)
+			(property
+				(name "Sheetfile")
+				(value "CONVEY.kicad_sch")
+			)
+			(property
+				(name "dnp")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "d39a439a-533f-42ed-a0ab-112343b83d9b")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C74")
+			(value "10p")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C")
+				(description "Unpolarized capacitor")
+			)
+			(property
+				(name "Sheetname")
+				(value "")
+			)
+			(property
+				(name "Sheetfile")
+				(value "CONVEY.kicad_sch")
+			)
+			(property
+				(name "dnp")
+			)
+			(property
+				(name "ki_keywords")
+				(value "cap capacitor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "a9f69f74-ebc7-475c-aabd-00a4e4f74817")
 			(units
 				(unit
 					(name "A")
@@ -4238,21 +4574,21 @@
 		(comp
 			(ref "H1")
 			(value "MountingHole_M3")
-			(footprint "MountingHole:MountingHole_3.2mm_M3_Pad_Via")
-			(description "M3 mounting hole, plated pad, intentionally NO net - see the barrier note")
+			(footprint "MountingHole:MountingHole_3.2mm_M3")
+			(description "M3 mounting hole, NPTH, no copper: use nylon hardware")
 			(fields
 				(field
-					(name "Footprint") "MountingHole:MountingHole_3.2mm_M3_Pad_Via")
+					(name "Footprint") "MountingHole:MountingHole_3.2mm_M3")
 				(field
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "M3 mounting hole, plated pad, intentionally NO net - see the barrier note")
+					(name "Description") "M3 mounting hole, NPTH, no copper: use nylon hardware")
 			)
 			(libsource
 				(lib "Mechanical")
-				(part "MountingHole_Pad")
-				(description "Mounting Hole with connection")
+				(part "MountingHole")
+				(description "Mounting Hole without connection")
 			)
 			(property
 				(name "Sheetname")
@@ -4274,7 +4610,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "MountingHole*Pad*")
+				(value "MountingHole*")
 			)
 			(sheetpath
 				(names "/")
@@ -4284,32 +4620,28 @@
 			(units
 				(unit
 					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-					)
+					(pins)
 				)
 			)
 		)
 		(comp
 			(ref "H2")
 			(value "MountingHole_M3")
-			(footprint "MountingHole:MountingHole_3.2mm_M3_Pad_Via")
-			(description "M3 mounting hole, plated pad, intentionally NO net - see the barrier note")
+			(footprint "MountingHole:MountingHole_3.2mm_M3")
+			(description "M3 mounting hole, NPTH, no copper: use nylon hardware")
 			(fields
 				(field
-					(name "Footprint") "MountingHole:MountingHole_3.2mm_M3_Pad_Via")
+					(name "Footprint") "MountingHole:MountingHole_3.2mm_M3")
 				(field
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "M3 mounting hole, plated pad, intentionally NO net - see the barrier note")
+					(name "Description") "M3 mounting hole, NPTH, no copper: use nylon hardware")
 			)
 			(libsource
 				(lib "Mechanical")
-				(part "MountingHole_Pad")
-				(description "Mounting Hole with connection")
+				(part "MountingHole")
+				(description "Mounting Hole without connection")
 			)
 			(property
 				(name "Sheetname")
@@ -4331,7 +4663,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "MountingHole*Pad*")
+				(value "MountingHole*")
 			)
 			(sheetpath
 				(names "/")
@@ -4341,32 +4673,28 @@
 			(units
 				(unit
 					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-					)
+					(pins)
 				)
 			)
 		)
 		(comp
 			(ref "H3")
 			(value "MountingHole_M3")
-			(footprint "MountingHole:MountingHole_3.2mm_M3_Pad_Via")
-			(description "M3 mounting hole, plated pad, intentionally NO net - see the barrier note")
+			(footprint "MountingHole:MountingHole_3.2mm_M3")
+			(description "M3 mounting hole, NPTH, no copper: use nylon hardware")
 			(fields
 				(field
-					(name "Footprint") "MountingHole:MountingHole_3.2mm_M3_Pad_Via")
+					(name "Footprint") "MountingHole:MountingHole_3.2mm_M3")
 				(field
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "M3 mounting hole, plated pad, intentionally NO net - see the barrier note")
+					(name "Description") "M3 mounting hole, NPTH, no copper: use nylon hardware")
 			)
 			(libsource
 				(lib "Mechanical")
-				(part "MountingHole_Pad")
-				(description "Mounting Hole with connection")
+				(part "MountingHole")
+				(description "Mounting Hole without connection")
 			)
 			(property
 				(name "Sheetname")
@@ -4388,7 +4716,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "MountingHole*Pad*")
+				(value "MountingHole*")
 			)
 			(sheetpath
 				(names "/")
@@ -4398,32 +4726,28 @@
 			(units
 				(unit
 					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-					)
+					(pins)
 				)
 			)
 		)
 		(comp
 			(ref "H4")
 			(value "MountingHole_M3")
-			(footprint "MountingHole:MountingHole_3.2mm_M3_Pad_Via")
-			(description "M3 mounting hole, plated pad, intentionally NO net - see the barrier note")
+			(footprint "MountingHole:MountingHole_3.2mm_M3")
+			(description "M3 mounting hole, NPTH, no copper: use nylon hardware")
 			(fields
 				(field
-					(name "Footprint") "MountingHole:MountingHole_3.2mm_M3_Pad_Via")
+					(name "Footprint") "MountingHole:MountingHole_3.2mm_M3")
 				(field
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "M3 mounting hole, plated pad, intentionally NO net - see the barrier note")
+					(name "Description") "M3 mounting hole, NPTH, no copper: use nylon hardware")
 			)
 			(libsource
 				(lib "Mechanical")
-				(part "MountingHole_Pad")
-				(description "Mounting Hole with connection")
+				(part "MountingHole")
+				(description "Mounting Hole without connection")
 			)
 			(property
 				(name "Sheetname")
@@ -4445,7 +4769,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "MountingHole*Pad*")
+				(value "MountingHole*")
 			)
 			(sheetpath
 				(names "/")
@@ -4455,11 +4779,7 @@
 			(units
 				(unit
 					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-					)
+					(pins)
 				)
 			)
 		)
@@ -4762,17 +5082,17 @@
 		)
 		(comp
 			(ref "J5")
-			(value "PWR_IN")
-			(footprint "CONVEY:JST_ZH_B2B-ZR_1x02_P1.50mm_Vertical")
+			(value "JST_PH_PWR_IN")
+			(footprint "Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical")
+			(description "5 V input, JST PH 2.0 mm 2-pin vertical, B2B-PH-K-S(LF)(SN). Does not mate with the JST ZH patient plugs of J3/J4.")
 			(fields
 				(field
-					(name "Footprint") "CONVEY:JST_ZH_B2B-ZR_1x02_P1.50mm_Vertical")
+					(name "Footprint") "Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical")
 				(field
 					(name "Datasheet")
 				)
 				(field
-					(name "Description")
-				)
+					(name "Description") "5 V input, JST PH 2.0 mm 2-pin vertical, B2B-PH-K-S(LF)(SN). Does not mate with the JST ZH patient plugs of J3/J4.")
 			)
 			(libsource
 				(lib "Connector_Generic")
@@ -4854,6 +5174,66 @@
 				(tstamps "/")
 			)
 			(tstamps "bc4f8833-beca-4046-9e51-aa91ee12febe")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "JP3")
+			(value "3V3_LINK")
+			(footprint "Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm")
+			(description "Solder Jumper, 2-pole, open")
+			(fields
+				(field
+					(name "Footprint") "Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Solder Jumper, 2-pole, open")
+			)
+			(libsource
+				(lib "Jumper")
+				(part "SolderJumper_2_Open")
+				(description "Solder Jumper, 2-pole, open")
+			)
+			(property
+				(name "Sheetname")
+				(value "")
+			)
+			(property
+				(name "Sheetfile")
+				(value "CONVEY.kicad_sch")
+			)
+			(property
+				(name "exclude_from_bom")
+			)
+			(property
+				(name "exclude_from_pos_files")
+			)
+			(property
+				(name "ki_keywords")
+				(value "solder jumper SPST")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "SolderJumper*Open*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "91c61bf3-e01f-4e67-a8e2-b2c974a5bfa0")
 			(units
 				(unit
 					(name "A")
@@ -6598,7 +6978,7 @@
 		)
 		(comp
 			(ref "R50")
-			(value "100")
+			(value "330")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
@@ -6760,8 +7140,9 @@
 		)
 		(comp
 			(ref "R53")
-			(value "324k")
+			(value "324k_0.1%")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(description "0.1 % tolerance: U3 AVDD feedback divider")
 			(fields
 				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
@@ -6769,8 +7150,7 @@
 					(name "Datasheet")
 				)
 				(field
-					(name "Description")
-				)
+					(name "Description") "0.1 % tolerance: U3 AVDD feedback divider")
 			)
 			(libsource
 				(lib "Device")
@@ -6814,8 +7194,9 @@
 		)
 		(comp
 			(ref "R54")
-			(value "100k")
+			(value "100k_0.1%")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(description "0.1 % tolerance: U3 AVDD feedback divider")
 			(fields
 				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
@@ -6823,8 +7204,7 @@
 					(name "Datasheet")
 				)
 				(field
-					(name "Description")
-				)
+					(name "Description") "0.1 % tolerance: U3 AVDD feedback divider")
 			)
 			(libsource
 				(lib "Device")
@@ -7138,8 +7518,9 @@
 		)
 		(comp
 			(ref "R60")
-			(value "51k")
+			(value "51k_0.1%")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(description "0.1 % tolerance: U11 UVLO/OVLO divider")
 			(fields
 				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
@@ -7147,8 +7528,7 @@
 					(name "Datasheet")
 				)
 				(field
-					(name "Description")
-				)
+					(name "Description") "0.1 % tolerance: U11 UVLO/OVLO divider")
 			)
 			(libsource
 				(lib "Device")
@@ -7192,8 +7572,9 @@
 		)
 		(comp
 			(ref "R61")
-			(value "5.6k")
+			(value "5.6k_0.1%")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(description "0.1 % tolerance: U11 UVLO/OVLO divider")
 			(fields
 				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
@@ -7201,8 +7582,7 @@
 					(name "Datasheet")
 				)
 				(field
-					(name "Description")
-				)
+					(name "Description") "0.1 % tolerance: U11 UVLO/OVLO divider")
 			)
 			(libsource
 				(lib "Device")
@@ -7246,8 +7626,9 @@
 		)
 		(comp
 			(ref "R62")
-			(value "15k")
+			(value "15k_0.1%")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(description "0.1 % tolerance: U11 UVLO/OVLO divider")
 			(fields
 				(field
 					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
@@ -7255,8 +7636,7 @@
 					(name "Datasheet")
 				)
 				(field
-					(name "Description")
-				)
+					(name "Description") "0.1 % tolerance: U11 UVLO/OVLO divider")
 			)
 			(libsource
 				(lib "Device")
@@ -7338,6 +7718,114 @@
 				(tstamps "/")
 			)
 			(tstamps "d193ced9-7c37-4bfa-8d94-eec22a6c8a2f")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R64")
+			(value "100k")
+			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "")
+			)
+			(property
+				(name "Sheetfile")
+				(value "CONVEY.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "68acb6d4-2659-485d-80ef-e25d5081c597")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R65")
+			(value "10k")
+			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "")
+			)
+			(property
+				(name "Sheetfile")
+				(value "CONVEY.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "063177e5-154d-483a-ac1a-bf48b501dec0")
 			(units
 				(unit
 					(name "A")
@@ -8323,10 +8811,10 @@
 		(comp
 			(ref "U11")
 			(value "TPS259631DDAR")
-			(footprint "Package_SO:Texas_HTSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.4x3.1mm_ThermalVias")
+			(footprint "CONVEY:Texas_HTSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.4x3.1mm_ThermalVias")
 			(fields
 				(field
-					(name "Footprint") "Package_SO:Texas_HTSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.4x3.1mm_ThermalVias")
+					(name "Footprint") "CONVEY:Texas_HTSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.4x3.1mm_ThermalVias")
 				(field
 					(name "Datasheet")
 				)
@@ -9904,17 +10392,17 @@
 			)
 		)
 		(libpart
-			(lib "Mechanical")
-			(part "MountingHole_Pad")
-			(description "Mounting Hole with connection")
+			(lib "Jumper")
+			(part "SolderJumper_2_Open")
+			(description "Solder Jumper, 2-pole, open")
 			(footprints
-				(fp "MountingHole*Pad*")
+				(fp "SolderJumper*Open*")
 			)
 			(fields
 				(field
-					(name "Reference") "H")
+					(name "Reference") "JP")
 				(field
-					(name "Value") "MountingHole_Pad")
+					(name "Value") "SolderJumper_2_Open")
 				(field
 					(name "Footprint")
 				)
@@ -9922,14 +10410,41 @@
 					(name "Datasheet")
 				)
 				(field
-					(name "Description") "Mounting Hole with connection")
+					(name "Description") "Solder Jumper, 2-pole, open")
 			)
 			(pins
 				(pin
 					(num "1")
-					(name "1")
-					(type "input")
+					(name "A")
+					(type "passive")
 				)
+				(pin
+					(num "2")
+					(name "B")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "Mechanical")
+			(part "MountingHole")
+			(description "Mounting Hole without connection")
+			(footprints
+				(fp "MountingHole*")
+			)
+			(fields
+				(field
+					(name "Reference") "H")
+				(field
+					(name "Value") "MountingHole")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Mounting Hole without connection")
 			)
 		)
 		(libpart
@@ -10059,6 +10574,10 @@
 			(uri "${KICAD10_SYMBOL_DIR}/Isolator.kicad_sym")
 		)
 		(library
+			(logical "Jumper")
+			(uri "${KICAD10_SYMBOL_DIR}/Jumper.kicad_sym")
+		)
+		(library
 			(logical "Mechanical")
 			(uri "${KICAD10_SYMBOL_DIR}/Mechanical.kicad_sym")
 		)
@@ -10133,6 +10652,11 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "C69")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
 				(ref "C7")
 				(pin "1")
 				(pintype "passive")
@@ -10190,6 +10714,11 @@
 			(class "Default")
 			(node
 				(ref "C1")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C11")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -10369,6 +10898,16 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "C72")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C73")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
 				(ref "C8")
 				(pin "2")
 				(pintype "passive")
@@ -10523,6 +11062,11 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "C71")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
 				(ref "R17")
 				(pin "2")
 				(pintype "passive")
@@ -10540,6 +11084,11 @@
 			(class "Default")
 			(node
 				(ref "C20")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C71")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -10654,8 +11203,18 @@
 			(name "CLK_2M048")
 			(class "Default")
 			(node
+				(ref "C74")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
 				(ref "R50")
 				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R64")
+				(pin "1")
 				(pintype "passive")
 			)
 			(node
@@ -10730,11 +11289,6 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "C11")
-				(pin "2")
-				(pintype "passive")
-			)
-			(node
 				(ref "C12")
 				(pin "2")
 				(pintype "passive")
@@ -10771,6 +11325,11 @@
 			)
 			(node
 				(ref "C60")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C74")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -10842,6 +11401,11 @@
 			)
 			(node
 				(ref "R57")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R64")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -10958,6 +11522,11 @@
 			)
 			(node
 				(ref "C60")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C70")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -12087,6 +12656,23 @@
 		)
 		(net
 			(code "56")
+			(name "J1_3V3")
+			(class "Default")
+			(node
+				(ref "J1")
+				(pin "1")
+				(pinfunction "Pin_1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "JP3")
+				(pin "1")
+				(pinfunction "A_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "57")
 			(name "Net-(D7-A)")
 			(class "Default")
 			(node
@@ -12102,7 +12688,7 @@
 			)
 		)
 		(net
-			(code "57")
+			(code "58")
 			(name "Net-(D8-A)")
 			(class "Default")
 			(node
@@ -12118,7 +12704,7 @@
 			)
 		)
 		(net
-			(code "58")
+			(code "59")
 			(name "PWR_GOOD")
 			(class "Default")
 			(node
@@ -12140,7 +12726,7 @@
 			)
 		)
 		(net
-			(code "59")
+			(code "60")
 			(name "SPI_DIN_ISO")
 			(class "Default")
 			(node
@@ -12162,7 +12748,7 @@
 			)
 		)
 		(net
-			(code "60")
+			(code "61")
 			(name "SPI_DOUT_ISO")
 			(class "Default")
 			(node
@@ -12184,7 +12770,7 @@
 			)
 		)
 		(net
-			(code "61")
+			(code "62")
 			(name "SPI_MISO")
 			(class "Default")
 			(node
@@ -12201,7 +12787,7 @@
 			)
 		)
 		(net
-			(code "62")
+			(code "63")
 			(name "SPI_MISO_IMU")
 			(class "Default")
 			(node
@@ -12218,7 +12804,7 @@
 			)
 		)
 		(net
-			(code "63")
+			(code "64")
 			(name "SPI_MOSI")
 			(class "Default")
 			(node
@@ -12241,7 +12827,7 @@
 			)
 		)
 		(net
-			(code "64")
+			(code "65")
 			(name "SPI_SCLK")
 			(class "Default")
 			(node
@@ -12264,7 +12850,7 @@
 			)
 		)
 		(net
-			(code "65")
+			(code "66")
 			(name "SPI_SCLK_ISO")
 			(class "Default")
 			(node
@@ -12286,9 +12872,14 @@
 			)
 		)
 		(net
-			(code "66")
+			(code "67")
 			(name "SRB1")
 			(class "Default")
+			(node
+				(ref "C72")
+				(pin "1")
+				(pintype "passive")
+			)
 			(node
 				(ref "R19")
 				(pin "1")
@@ -12302,7 +12893,7 @@
 			)
 		)
 		(net
-			(code "67")
+			(code "68")
 			(name "SRB1_ELEC")
 			(class "Default")
 			(node
@@ -12324,9 +12915,14 @@
 			)
 		)
 		(net
-			(code "68")
+			(code "69")
 			(name "SRB2")
 			(class "Default")
+			(node
+				(ref "C73")
+				(pin "1")
+				(pintype "passive")
+			)
 			(node
 				(ref "R20")
 				(pin "1")
@@ -12340,7 +12936,7 @@
 			)
 		)
 		(net
-			(code "69")
+			(code "70")
 			(name "SRB2_ELEC")
 			(class "Default")
 			(node
@@ -12362,7 +12958,7 @@
 			)
 		)
 		(net
-			(code "70")
+			(code "71")
 			(name "START")
 			(class "Default")
 			(node
@@ -12379,7 +12975,7 @@
 			)
 		)
 		(net
-			(code "71")
+			(code "72")
 			(name "START_ISO")
 			(class "Default")
 			(node
@@ -12401,9 +12997,14 @@
 			)
 		)
 		(net
-			(code "72")
+			(code "73")
 			(name "U3_FB")
 			(class "Default")
+			(node
+				(ref "C69")
+				(pin "2")
+				(pintype "passive")
+			)
 			(node
 				(ref "R53")
 				(pin "2")
@@ -12422,7 +13023,7 @@
 			)
 		)
 		(net
-			(code "73")
+			(code "74")
 			(name "U3_NRSS")
 			(class "Default")
 			(node
@@ -12438,9 +13039,14 @@
 			)
 		)
 		(net
-			(code "74")
+			(code "75")
 			(name "U4_FB")
 			(class "Default")
+			(node
+				(ref "C70")
+				(pin "2")
+				(pintype "passive")
+			)
 			(node
 				(ref "R55")
 				(pin "2")
@@ -12459,7 +13065,7 @@
 			)
 		)
 		(net
-			(code "75")
+			(code "76")
 			(name "U4_NRSS")
 			(class "Default")
 			(node
@@ -12475,7 +13081,7 @@
 			)
 		)
 		(net
-			(code "76")
+			(code "77")
 			(name "U10_CT")
 			(class "Default")
 			(node
@@ -12491,7 +13097,7 @@
 			)
 		)
 		(net
-			(code "77")
+			(code "78")
 			(name "U11_DVDT")
 			(class "Default")
 			(node
@@ -12507,7 +13113,7 @@
 			)
 		)
 		(net
-			(code "78")
+			(code "79")
 			(name "U11_EN")
 			(class "Default")
 			(node
@@ -12528,7 +13134,7 @@
 			)
 		)
 		(net
-			(code "79")
+			(code "80")
 			(name "U11_ILM")
 			(class "Default")
 			(node
@@ -12544,7 +13150,7 @@
 			)
 		)
 		(net
-			(code "80")
+			(code "81")
 			(name "U11_OVLO")
 			(class "Default")
 			(node
@@ -12565,7 +13171,7 @@
 			)
 		)
 		(net
-			(code "81")
+			(code "82")
 			(name "V3V3_HOST")
 			(class "Power,Default")
 			(node
@@ -12599,9 +13205,14 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "J1")
-				(pin "1")
-				(pinfunction "Pin_1_1")
+				(ref "JP3")
+				(pin "2")
+				(pinfunction "B_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R65")
+				(pin "2")
 				(pintype "passive")
 			)
 			(node
@@ -12636,7 +13247,7 @@
 			)
 		)
 		(net
-			(code "82")
+			(code "83")
 			(name "VCAP1")
 			(class "Default")
 			(node
@@ -12652,7 +13263,7 @@
 			)
 		)
 		(net
-			(code "83")
+			(code "84")
 			(name "VCAP2")
 			(class "Default")
 			(node
@@ -12668,7 +13279,7 @@
 			)
 		)
 		(net
-			(code "84")
+			(code "85")
 			(name "VCAP3")
 			(class "Default")
 			(node
@@ -12689,7 +13300,7 @@
 			)
 		)
 		(net
-			(code "85")
+			(code "86")
 			(name "VCAP4")
 			(class "Default")
 			(node
@@ -12705,7 +13316,7 @@
 			)
 		)
 		(net
-			(code "86")
+			(code "87")
 			(name "VREFP")
 			(class "Default")
 			(node
@@ -12726,7 +13337,7 @@
 			)
 		)
 		(net
-			(code "87")
+			(code "88")
 			(name "V_IN")
 			(class "Power,Default")
 			(node
@@ -12743,9 +13354,9 @@
 			)
 		)
 		(net
-			(code "88")
+			(code "89")
 			(name "V_IN_D")
-			(class "Default")
+			(class "Power,Default")
 			(node
 				(ref "C68")
 				(pin "1")
@@ -12770,7 +13381,7 @@
 			)
 		)
 		(net
-			(code "89")
+			(code "90")
 			(name "V_IN_F")
 			(class "Power,Default")
 			(node
@@ -12814,7 +13425,7 @@
 			)
 		)
 		(net
-			(code "90")
+			(code "91")
 			(name "V_ISO_IN")
 			(class "Power,Default")
 			(node
@@ -12864,7 +13475,7 @@
 			)
 		)
 		(net
-			(code "91")
+			(code "92")
 			(name "nCS")
 			(class "Default")
 			(node
@@ -12881,13 +13492,18 @@
 			)
 		)
 		(net
-			(code "92")
+			(code "93")
 			(name "nCS_IMU")
 			(class "Default")
 			(node
 				(ref "J1")
 				(pin "12")
 				(pinfunction "Pin_12_12")
+				(pintype "passive")
+			)
+			(node
+				(ref "R65")
+				(pin "1")
 				(pintype "passive")
 			)
 			(node
@@ -12898,7 +13514,7 @@
 			)
 		)
 		(net
-			(code "93")
+			(code "94")
 			(name "nCS_ISO")
 			(class "Default")
 			(node
@@ -12920,7 +13536,7 @@
 			)
 		)
 		(net
-			(code "94")
+			(code "95")
 			(name "nDRDY")
 			(class "Default")
 			(node
@@ -12937,7 +13553,7 @@
 			)
 		)
 		(net
-			(code "95")
+			(code "96")
 			(name "nDRDY_ISO")
 			(class "Default")
 			(node
@@ -12954,7 +13570,7 @@
 			)
 		)
 		(net
-			(code "96")
+			(code "97")
 			(name "nPWDN")
 			(class "Default")
 			(node
@@ -12971,7 +13587,7 @@
 			)
 		)
 		(net
-			(code "97")
+			(code "98")
 			(name "nPWDN_ISO")
 			(class "Default")
 			(node
@@ -12993,7 +13609,7 @@
 			)
 		)
 		(net
-			(code "98")
+			(code "99")
 			(name "nRESET")
 			(class "Default")
 			(node
@@ -13010,7 +13626,7 @@
 			)
 		)
 		(net
-			(code "99")
+			(code "100")
 			(name "nRESET_ISO")
 			(class "Default")
 			(node
@@ -13032,7 +13648,7 @@
 			)
 		)
 		(net
-			(code "100")
+			(code "101")
 			(name "unconnected-(D1-NC-Pad5)")
 			(class "Default")
 			(node
@@ -13043,7 +13659,7 @@
 			)
 		)
 		(net
-			(code "101")
+			(code "102")
 			(name "unconnected-(D2-NC-Pad5)")
 			(class "Default")
 			(node
@@ -13054,7 +13670,7 @@
 			)
 		)
 		(net
-			(code "102")
+			(code "103")
 			(name "unconnected-(D3-NC-Pad5)")
 			(class "Default")
 			(node
@@ -13065,7 +13681,7 @@
 			)
 		)
 		(net
-			(code "103")
+			(code "104")
 			(name "unconnected-(D4-NC-Pad5)")
 			(class "Default")
 			(node
@@ -13076,7 +13692,7 @@
 			)
 		)
 		(net
-			(code "104")
+			(code "105")
 			(name "unconnected-(D5-IO4-Pad6)")
 			(class "Default")
 			(node
@@ -13087,7 +13703,7 @@
 			)
 		)
 		(net
-			(code "105")
+			(code "106")
 			(name "unconnected-(D5-NC-Pad5)")
 			(class "Default")
 			(node
@@ -13098,51 +13714,7 @@
 			)
 		)
 		(net
-			(code "106")
-			(name "unconnected-(H1-Pad1)")
-			(class "Default")
-			(node
-				(ref "H1")
-				(pin "1")
-				(pinfunction "1_1")
-				(pintype "input+no_connect")
-			)
-		)
-		(net
 			(code "107")
-			(name "unconnected-(H2-Pad1)")
-			(class "Default")
-			(node
-				(ref "H2")
-				(pin "1")
-				(pinfunction "1_1")
-				(pintype "input+no_connect")
-			)
-		)
-		(net
-			(code "108")
-			(name "unconnected-(H3-Pad1)")
-			(class "Default")
-			(node
-				(ref "H3")
-				(pin "1")
-				(pinfunction "1_1")
-				(pintype "input+no_connect")
-			)
-		)
-		(net
-			(code "109")
-			(name "unconnected-(H4-Pad1)")
-			(class "Default")
-			(node
-				(ref "H4")
-				(pin "1")
-				(pinfunction "1_1")
-				(pintype "input+no_connect")
-			)
-		)
-		(net
-			(code "110")
 			(name "unconnected-(J3-Pin_2-Pad2)")
 			(class "Default")
 			(node
@@ -13153,7 +13725,7 @@
 			)
 		)
 		(net
-			(code "111")
+			(code "108")
 			(name "unconnected-(U1-NC-Pad27)")
 			(class "Default")
 			(node
@@ -13164,7 +13736,7 @@
 			)
 		)
 		(net
-			(code "112")
+			(code "109")
 			(name "unconnected-(U1-NC-Pad29)")
 			(class "Default")
 			(node
@@ -13175,7 +13747,7 @@
 			)
 		)
 		(net
-			(code "113")
+			(code "110")
 			(name "unconnected-(U1-RESERVED-Pad64)")
 			(class "Default")
 			(node
@@ -13186,7 +13758,7 @@
 			)
 		)
 		(net
-			(code "114")
+			(code "111")
 			(name "unconnected-(U3-DNC-Pad7)")
 			(class "Default")
 			(node
@@ -13197,7 +13769,7 @@
 			)
 		)
 		(net
-			(code "115")
+			(code "112")
 			(name "unconnected-(U3-NC-Pad3)")
 			(class "Default")
 			(node
@@ -13208,7 +13780,7 @@
 			)
 		)
 		(net
-			(code "116")
+			(code "113")
 			(name "unconnected-(U4-DNC-Pad7)")
 			(class "Default")
 			(node
@@ -13219,7 +13791,7 @@
 			)
 		)
 		(net
-			(code "117")
+			(code "114")
 			(name "unconnected-(U4-NC-Pad3)")
 			(class "Default")
 			(node
@@ -13230,7 +13802,7 @@
 			)
 		)
 		(net
-			(code "118")
+			(code "115")
 			(name "unconnected-(U5-Q0-Pad9)")
 			(class "Default")
 			(node
@@ -13241,7 +13813,7 @@
 			)
 		)
 		(net
-			(code "119")
+			(code "116")
 			(name "unconnected-(U5-Q1-Pad7)")
 			(class "Default")
 			(node
@@ -13252,7 +13824,7 @@
 			)
 		)
 		(net
-			(code "120")
+			(code "117")
 			(name "unconnected-(U5-Q2-Pad6)")
 			(class "Default")
 			(node
@@ -13263,7 +13835,7 @@
 			)
 		)
 		(net
-			(code "121")
+			(code "118")
 			(name "unconnected-(U5-Q3-Pad5)")
 			(class "Default")
 			(node
@@ -13274,7 +13846,7 @@
 			)
 		)
 		(net
-			(code "122")
+			(code "119")
 			(name "unconnected-(U5-Q4-Pad3)")
 			(class "Default")
 			(node
@@ -13285,7 +13857,7 @@
 			)
 		)
 		(net
-			(code "123")
+			(code "120")
 			(name "unconnected-(U5-Q6-Pad4)")
 			(class "Default")
 			(node
@@ -13296,7 +13868,7 @@
 			)
 		)
 		(net
-			(code "124")
+			(code "121")
 			(name "unconnected-(U5-Q7-Pad13)")
 			(class "Default")
 			(node
@@ -13307,7 +13879,7 @@
 			)
 		)
 		(net
-			(code "125")
+			(code "122")
 			(name "unconnected-(U5-Q8-Pad12)")
 			(class "Default")
 			(node
@@ -13318,7 +13890,7 @@
 			)
 		)
 		(net
-			(code "126")
+			(code "123")
 			(name "unconnected-(U5-Q9-Pad14)")
 			(class "Default")
 			(node
@@ -13329,7 +13901,7 @@
 			)
 		)
 		(net
-			(code "127")
+			(code "124")
 			(name "unconnected-(U5-Q10-Pad15)")
 			(class "Default")
 			(node
@@ -13340,7 +13912,7 @@
 			)
 		)
 		(net
-			(code "128")
+			(code "125")
 			(name "unconnected-(U5-Q11-Pad1)")
 			(class "Default")
 			(node
@@ -13351,7 +13923,7 @@
 			)
 		)
 		(net
-			(code "129")
+			(code "126")
 			(name "unconnected-(U7-OUTC-Pad13)")
 			(class "Default")
 			(node
@@ -13362,7 +13934,7 @@
 			)
 		)
 		(net
-			(code "130")
+			(code "127")
 			(name "unconnected-(U7-OUTD-Pad12)")
 			(class "Default")
 			(node
@@ -13373,7 +13945,7 @@
 			)
 		)
 		(net
-			(code "131")
+			(code "128")
 			(name "unconnected-(U9-NC-Pad4)")
 			(class "Default")
 			(node
@@ -13384,7 +13956,7 @@
 			)
 		)
 		(net
-			(code "132")
+			(code "129")
 			(name "unconnected-(U11-~{FLT}-Pad6)")
 			(class "Default")
 			(node

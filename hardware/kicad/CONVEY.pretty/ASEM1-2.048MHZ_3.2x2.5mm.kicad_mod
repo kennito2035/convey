@@ -1,6 +1,6 @@
 
 (footprint "ASEM1-2.048MHZ_3.2x2.5mm" (layer F.Cu) (tedit 6A662A99)
-  (descr "Abracon ASEM1-2.048MHZ, plastic SMD MEMS clock oscillator, 3.20 x 2.50 x 0.85 mm, 4-pad. Land pattern c-c 1.90 x 2.10 mm with 1.0 x 0.9 mm pads -- MATCHES the Recommended Land Pattern on Abracon ASEM rev P p. 4, read from the drawing (2.10 mm pad 1-2 centres, 0.90 mm pads, 1.00 mm row gap). Preferred over the generic KiCad Oscillator:ASE-4Pin, whose short-axis c-c is 1.65 mm. Pins 1 Standby, 2 GND, 3 Output, 4 Vdd (p. 4). Source: SnapEDA (THIRD-PARTY, Tier 3) but geometry corroborated by the primary drawing.")
+  (descr "Abracon ASEM1-2.048MHZ, plastic SMD MEMS clock oscillator, 3.20 x 2.50 x 0.85 mm, 4-pad. Land pattern c-c 1.90 x 2.10 mm with 1.0 x 0.9 mm pads, matching the Recommended Land Pattern on Abracon ASEM rev P p. 4, read from the drawing (2.10 mm pad 1-2 centres, 0.90 mm pads, 1.00 mm row gap). Preferred over the generic KiCad Oscillator:ASE-4Pin, whose short-axis c-c is 1.65 mm. Pins 1 Standby, 2 GND, 3 Output, 4 Vdd (p. 4). Source: SnapEDA (third party); the geometry agrees with the manufacturer's drawing.")
   (attr smd)
   (fp_text reference REF** (at 0.254 -3.556 0) (layer F.SilkS)
     (effects (font (size 1.0 1.0) (thickness 0.15)))

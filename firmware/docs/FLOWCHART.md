@@ -1,8 +1,7 @@
 # Host firmware algorithm - flowchart
 
 Same logic as `convey_host_esp32s3.ino`; register values from `hardware/docs/10_bringup_plan.md`.
-The diagram below is current. `flowchart_firmware.png` was rendered from the earlier start-up
-sequence and does not show the safe start, the 4 s wait or the fault paths.
+`flowchart_firmware.png` is a rendering of the diagram below.
 
 ```mermaid
 flowchart TD

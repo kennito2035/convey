@@ -9,7 +9,8 @@
 The CONVEY board has **no MCU**. J1 (1×15, 2.54 mm) exposes SPI + control lines to any host; this
 sketch targets an **ESP32-S3** (Arduino-ESP32 core 3.x) because it has a hardware SPI peripheral
 whose MISO input can be re-attached at run time, CONVEY provides **separate MISO lines** for the
-ADC and the IMU (the ADS1299's DOUT is not tri-stated in RDATAC mode; see
+ADC and the IMU (the ADS1299's DOUT reaches J1 through an isolator output that is push-pull and
+has no enable, so it drives its line all the time and the IMU cannot share it; see
 `hardware/docs/08_acquisition_contract.md` §17).
 
 ## Wiring - J1 → ESP32-S3 DevKitC-1
@@ -58,11 +59,11 @@ short (< 15 cm), 2 MHz SPI.
    anything else switches it off again and says so.
 8. **Stream**: `START` + `RDATAC`; the DRDY ISR flags a frame, the loop reads 27 bytes into a
    64-deep ring; the IMU is read every 40th frame between ADC frames; output is CSV
-   (`seq, LOFF status, ch1..ch8 µV, [ax ay az gx gy gz]`) or a CRC-8 binary frame. The binary
-   frame layout is unchanged (46 bytes).
+   (`seq, LOFF status, ch1..ch8 µV, [ax ay az gx gy gz]`) or a CRC-8 binary frame of 46 bytes.
 9. **Diagnostics**: once a second the DRDY rate (expect 4000 ± 1 Hz), frames not read,
-   rejected edges, bad status words and overruns. In binary mode the line only appears when
-   the rate is out of tolerance. All text lines start with `#`.
+   rejected edges, bad status words, overruns and frames dropped at the serial port. In binary
+   mode the line only appears when the rate is out of tolerance or frames were dropped. All
+   text lines start with `#`.
 
 ## Safety behaviour
 
@@ -91,31 +92,65 @@ hold-off settings, `RAILS_SETTLE_MS`) are at the top of the sketch; the power-up
 ## Version
 
 The firmware answers `v` (or the word `VERSION`) with `# VERSION CONVEY-ACQ-2.0.0-A` and prints
-the same line at start-up. The major number is 2 because the input RC network of the Rev 51 and
-Rev 52 boards (5.11 kΩ per leg, 4.7 nF differential, 470 pF common mode) differs from the earlier
-one. Put the string in the header of every recording and do not mix 1.x and 2.x data.
+the same line at start-up. The major number is 2 because the input RC network of this board
+(5.11 kΩ per leg, 4.7 nF differential, 470 pF common mode) differs from the one that the 1.x
+configuration describes. Put the string in the header of every recording and do not mix 1.x and 2.x data.
 
 Serial commands (921600 baud): `n` normal gain 12 / 4 kSPS · `e` EEG preset (gain 24, 250 SPS,
-SRB1) · `s` shorted-input noise test (Step 4; expect ≈ 0.65 µV_RMS ≈ 14.7 codes RMS) · `t` internal
+SRB1) · `s` shorted-input noise test (Step 4; expect ≈ 0.65 µV_RMS ≈ 14.5 codes RMS) · `t` internal
 test signal (Step 5) · `c` CSV · `b` binary · `r` dump registers · `i` IMU read · `v` version ·
 `a` re-arm the bias amplifier after a cutoff · `h` help.
 
 Flowchart: [`docs/FLOWCHART.md`](docs/FLOWCHART.md) (mermaid) / `docs/flowchart_firmware.png`.
 
+## Serial port and data rate
+
+The data output never blocks. A frame that does not fit in the transmit buffer is dropped and
+counted; its sequence number is skipped, so the host sees the gap. The firmware then prints
+`WARN serial port too slow, frames dropped` with the running count (`tx dropped`). The bias
+cutoff and the watchdogs keep their timing either way, because they do not wait for the port.
+
+Which port `Serial` uses is a build setting, **USB CDC On Boot**:
+
+| Build | `Serial` is | Capacity | Binary at 4 kSPS (184 kB/s) |
+|---|---|---|---|
+| `esp32:esp32:esp32s3` (the core default, USB CDC On Boot disabled) | UART0, the DevKitC-1 port marked **UART**, through the USB bridge at 921600 baud | 92 160 bytes per second | **Does not fit.** Half of the frames are dropped. |
+| `esp32:esp32:esp32s3:CDCOnBoot=cdc` | the native USB port, marked **USB** | not limited by the baud rate; not measured on hardware | Expected to fit. Confirm at bring-up: no `tx dropped` warning and no sequence gaps. |
+
+**Record through the native USB port.** The UART port cannot carry 4 kSPS binary. The most it
+carries is 2003 binary frames per second (92 160 / 46), which is 1 kSPS and below among the
+ADS1299 data rates.
+
+CSV is for looking at a terminal during bring-up, not for recording. A line is about 85 bytes and
+up to about 160 with large values and an IMU sample. Over the UART port that is safe at 500 SPS
+and below, which among the two presets means the 250 SPS EEG preset only; at 4 kSPS lines are
+dropped on the UART port (and counted). Use binary for anything that is kept.
+
+The binary and CSV numbers above are calculated from the frame sizes and the baud rate. None of
+them is measured, on either port.
+
 ## Build
 
-Arduino-ESP32 core 3.3.x, FQBN `esp32:esp32:esp32s3`. With arduino-cli:
+Arduino-ESP32 core 3.3.x. With arduino-cli, for recording (native USB port):
 
 ```bash
-arduino-cli compile --fqbn esp32:esp32:esp32s3 --warnings all firmware/convey_host_esp32s3
-arduino-cli upload  --fqbn esp32:esp32:esp32s3 -p COM5 firmware/convey_host_esp32s3
+arduino-cli compile --fqbn esp32:esp32:esp32s3:CDCOnBoot=cdc --warnings all firmware/convey_host_esp32s3
+arduino-cli upload  --fqbn esp32:esp32:esp32s3:CDCOnBoot=cdc -p COM5 firmware/convey_host_esp32s3
 ```
 
-Build log (2026-12-13, esp32 core 3.3.12, `--warnings all`, zero warnings in the sketch):
+In the Arduino IDE: Tools, USB CDC On Boot, Enabled. Leave the setting out (or Disabled) to get
+the UART port instead, for bring-up at a terminal.
+
+Build log (2026-12-13, esp32 core 3.3.12, `--warnings all`, zero warnings in the sketch, both builds):
 
 ```
-Sketch uses 327870 bytes (25%) of program storage space. Maximum is 1310720 bytes.
-Global variables use 24760 bytes (7%) of dynamic memory, leaving 302920 bytes for local variables. Maximum is 327680 bytes.
+esp32:esp32:esp32s3:CDCOnBoot=cdc
+Sketch uses 323586 bytes (24%) of program storage space. Maximum is 1310720 bytes.
+Global variables use 24944 bytes (7%) of dynamic memory, leaving 302736 bytes for local variables. Maximum is 327680 bytes.
+
+esp32:esp32:esp32s3
+Sketch uses 328226 bytes (25%) of program storage space. Maximum is 1310720 bytes.
+Global variables use 24768 bytes (7%) of dynamic memory, leaving 302912 bytes for local variables. Maximum is 327680 bytes.
 ```
 
 ## Files

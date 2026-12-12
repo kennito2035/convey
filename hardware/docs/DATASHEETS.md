@@ -2,7 +2,7 @@
 
 Every value in the design traces to one of these documents. The PDFs are copyrighted by their
 publishers and are **not** included in this repository; the SHA-256 identifies the exact copy we
-worked from so a reviewer can confirm they are reading the same revision. Retrieval history is kept in the project's internal notes.
+worked from so a reviewer can confirm they are reading the same revision.
 
 | Part / topic | Document | Revision | URL | SHA-256 of our copy |
 |---|---|---|---|---|
@@ -21,6 +21,14 @@ worked from so a reviewer can confirm they are reading the same revision. Retrie
 | 6TPE100MAZB - POSCAP 100 µF/6.3 V polymer tantalum (C15) | Panasonic **AAA8000C36** (TPE series) | - | https://industrial.panasonic.com/cdbs/www-data/pdf/AAA8000/AAA8000C36.pdf | `1511fbc08146cc852fa6a9b1158340d4e48a895b12fed57c19bb58fc87cd7173` |
 | POSCAP mounting / land pattern | Panasonic **ast-ind-139507** | - | https://industrial.panasonic.com/ | `9e702f03e833f50ca84d672af655f115ddbdf9b6f19716980069ff35a7a72789` |
 | POSCAP TPE catalogue (secondary copy) | LCSC-hosted | - | https://www.lcsc.com/product-detail/C79109.html | `252f6dfa50853502912039322e30b1733c9bf37f1146887ef8a7cd243db93630` |
+| GRM188R61E475KE11 - 4.7 µF 25 V X5R 0603: capacitance vs DC bias (why C64/C65 are 10 µF 0805, not this part) | Murata **Electrical Characteristics Data** | as of Nov. 2026 | https://www.murata.com/ (product page for GRM188R61E475KE11) | `8b876303f706debc2bebfa9acd73addc2b0ee7f1c42bb8e2778c271c2ae621ba` |
+| GRM188R61E475KE11 - product data sheet | Murata **GRM188R61E475KE11-01A** | as of Jun. 16, 2026 | https://www.murata.com/ (product page for GRM188R61E475KE11) | `6761a7a6642e646c6d89e356d71aa72db8851b227ab01ac68089296db9b2988d` |
+
+Not on file: the DC-bias curve of the fitted `C64`/`C65` part (Samsung CL21A106KAYNNNE, 10 µF
+25 V X5R 0805), and JST's data sheets for the PH (`J5`) and ZH (`J3`/`J4`) headers. The
+connector land patterns are KiCad's stock JST footprints (ZH copied into the project library);
+the effective capacitance of `C64`/`C65` on `V_ISO_IN` (about 11.3 V to 12.4 V) is an estimate to
+confirm before ordering.
 
 ## Vendor models retained in `hardware/kicad/CONVEY.3dshapes/`
 
@@ -31,4 +39,5 @@ worked from so a reviewer can confirm they are reading the same revision. Retrie
 | `ASEM1-2.048MHZ.step` | SnapEDA / Abracon | `21c05d839a27c222f28326dc4c620714` |
 | `JST_ZH_B2B-ZR_1x02.step` | JST (B2B-ZR.STEP, SolidWorks 2021) | `f6fd36270b506a994630e38453e05844` |
 
-Cosmetic only; every footprint land pattern was verified against the datasheet drawing, not the model.
+Cosmetic only. Land patterns come from the data-sheet drawings listed above or, for the JST headers
+and the generic packages, from KiCad's stock library; none was taken from a model.

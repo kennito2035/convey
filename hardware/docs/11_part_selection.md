@@ -1,21 +1,18 @@
 # CONVEY Isolation, Power and Protection Part Selection
 
-> **Historical design document.** Written during the sEMG-first phase of the project, so it speaks of
-> facial electrode sites as the use case. The acquisition chain it specifies is modality-agnostic -
-> CONVEY records EEG, surface EMG or ECG by configuration and montage. Component counts, board
-> dimensions and a few part values quoted here belong to that phase; the shipped design is described in
-> `docs/TECH_REPORT.md` and `DESIGN_REVIEW.md`, and the KiCad files are the authority. Cross-references to
-> documents not included in this repository point to internal working notes.
+> **Design document.** It uses facial sEMG as its worked use case, so it speaks of facial
+> electrode sites. The acquisition chain it specifies is modality-agnostic: CONVEY records EEG, surface EMG or ECG by configuration and montage. Part values below follow the
+> current KiCad files. The design is described in `docs/TECH_REPORT.md` and
+> `DESIGN_REVIEW.md`, and the KiCad files are the authority.
 
-2026-07-25. Closes most of open item 4 in `07_confidence_and_conflicts.md` §3, the item
-that has been the sole blocker on KiCad **Option 2**.
+Selects the parts that cross or feed the isolation barrier, and the electrode
+protection.
 
-**Three of four part classes are now selected with pin numbers read from the manufacturer's
-own datasheet**, which is what the block was waiting on. The fourth (isolated DC-DC) is
-narrowed to a shortlist and a decision, and is the only remaining blocker.
+**All four part classes are selected with pin numbers read from the manufacturer's own
+datasheet.**
 
-Every datasheet cited here is now in `datasheets/` with a SHA-256 in
-`downloads/provenance.md`. No pin number below was written from memory.
+Every datasheet cited here is listed with its SHA-256 in `DATASHEETS.md`. Every pin number
+below is taken from the data sheet of the part.
 
 ---
 
@@ -26,9 +23,10 @@ Every datasheet cited here is now in `datasheets/` with a SHA-256 in
 | Digital isolators `U6`, `U7` | **ISO7761F-DW + ISO7762F-DW** | **SELECTED** | Read - §2 |
 | Electrode TVS `D1`-`D5` | **TPD4E1B06-DRL** | **SELECTED** | Read - §3 |
 | Isolated LDOs `U3`, `U4` | **TPS7A4901-DGN ×2** | **SELECTED** | Read - §4 |
-| Isolated DC-DC `U2` | shortlist of 3 | **OPEN - decision D4** | Not assignable until chosen |
+| Isolated DC-DC `U2` | **RECOM REM1-0512S** | **SELECTED** | Read - §5 |
+| Input protection `D6`, `U11` | **B5819W** Schottky + **TPS259631** eFuse | **SELECTED** | `05_netlist_table.md` §1, §1b |
 
-**One new defect was found while doing this, see §6. It would have shipped.**
+**One interface constraint needs two extra parts: the isolator's clock edge is too fast for the IMU, see §6.**
 
 ---
 
@@ -45,7 +43,7 @@ From `05_netlist_table.md`: **7 forward** (host → isolated) and **3 reverse**.
 
 ## 2. Digital isolators - ISO7761F + ISO7762F
 
-**Source:** `datasheets/sllser1h-iso776x-rev-h.pdf`, TI **SLLSER1H**, ISO776x, Rev H.
+**Source:** TI **SLLSER1H**, ISO776x, Rev H (`DATASHEETS.md`).
 
 ### Why this pair
 
@@ -60,7 +58,7 @@ The ISO776x family is one die with four pin-out variants. Decoded from the Rev H
 | ISO7763 | 3 | 3 |
 
 **ISO7761 (5F/1R) + ISO7762 (4F/2R) = 9 forward + 3 reverse.** Covers 7F + 3R with two
-forward channels spare and reverse exactly filled. This is the split the design predicted.
+forward channels spare and reverse exactly filled.
 
 ### Verified against requirements
 
@@ -79,8 +77,8 @@ F"*, with default-output delay t_DO = **0.2 µs typ / 0.3 µs max** after V_CC f
 1.7 V.
 
 ADS1299 §11.1 requires *"Before device power up, all digital and analog inputs must be
-low."* **The F variants deliver that in silicon.** `R44`-`R49` (added on verifier IV-4)
-stay, they cover the window before the isolator's own supply is valid, but the F suffix
+low."* **The F variants deliver that in silicon.** `R44`-`R49` (10 kΩ pull-downs on the
+isolated side) cover the window before the isolator's own supply is valid, but the F suffix
 removes the failure mode where a powered host drives a floating barrier high.
 
 ### Pin map - read from SLLSER1H Rev H, Table 4-1
@@ -98,25 +96,25 @@ Both parts, 16-pin: `VCC1` = 1, `GND1` = 8, `GND2` = 9, `VCC2` = 16.
 
 Bold = reverse channel (input on side 2, output on side 1).
 
-### Suggested assignment
+### Assignment (as fitted, `05_netlist_table.md` §9)
 
 | Part | Channel | Signal | Direction |
 |---|---|---|---|
 | `U6` ISO7761F | A-E | `SPI_SCLK`, `SPI_DIN`, `nCS`, `nRESET`, `nPWDN` | forward |
 | `U6` ISO7761F | F | `nDRDY` | reverse |
-| `U7` ISO7762F | A-D | `START`, `CLKSEL`, *(2 spare - tie inputs low)* | forward |
+| `U7` ISO7762F | A-D | `START`, `CLKSEL`, *(2 spare, inputs tied to `GND_HOST`)* | forward |
 | `U7` ISO7762F | E, F | **`CLK_32K`**, `SPI_DOUT` | reverse |
 
-> Put `CLK_32K` on `U7` channel E or F and **keep it away from `SPI_DOUT`'s neighbour
-> position if layout allows**, a continuously toggling 32 kHz channel next to the SPI
-> return path is the one crosstalk case worth pre-empting. Spare inputs must be tied, not
+> `CLK_32K` is on `U7` channel E and `SPI_DOUT` on F, adjacent: a continuously toggling
+> 32 kHz channel next to the SPI return path is the one crosstalk case worth watching, and
+> `05_netlist_table.md` §9 explains why it is acceptable here. Spare inputs are tied, not
 > floated.
 
 ---
 
 ## 3. Electrode TVS - TPD4E1B06
 
-**Source:** `datasheets/slvsbq8e-tpd4e1b06-rev-e.pdf`, TI **SLVSBQ8E**, Rev E.
+**Source:** TI **SLVSBQ8E**, Rev E (`DATASHEETS.md`).
 
 This is the part Cyton uses, and it is the right one for a different reason than Cyton's:
 TI characterises it **at our exact operating point**.
@@ -127,21 +125,20 @@ TI characterises it **at our exact operating point**.
 | Leakage | **0.5 nA max at V_IO = 2.5 V** | Across `R1`-`R16` = 5.11 kΩ this is **2.6 µV** of offset - negligible against a 10-500 µV signal |
 | V_RWM | **±5.5 V** | Inputs swing 0-5 V about AVSS PASS |
 | V_BR | 7 V min, 9.5 V max at 1 mA | Above the rail, so no conduction in normal operation |
-| V_CLAMP | 10.9 V at 1 A; 14.5 V at 3 A | **This is the number that feeds the residual-overdrive question in C5/IV-6** |
+| V_CLAMP | 10.9 V typ at 1 A; 14.5 V typ at 3 A (8/20 µs; no maximum given) | **This is the number that sets the residual overdrive (below)** |
 | ESD | ±12 kV contact, ±15 kV air (IEC 61000-4-2) | Exceeds level 4 |
 
 **The CMRR concern is answered.** The worry was that channel-capacitance *mismatch* across a
-differential pair degrades CMRR. At 0.95 pF max the whole-channel capacitance is **0.17 %**
-of the 560 pF common-mode capacitor it sits beside, so even a *worst-case total* mismatch,
-one leg at 0.95 pF and the other at 0 pF, perturbs the pair by under a fifth of one percent
+differential pair degrades CMRR. At 0.95 pF max the whole-channel capacitance is **0.20 %**
+of the 470 pF common-mode capacitor it sits beside, so even a *worst-case total* mismatch,
+one leg at 0.95 pF and the other at 0 pF, perturbs the pair by about a fifth of one percent
 of a capacitance that is itself deliberately matched. The TVS is not the CMRR limit here;
-the 560 pF C0G tolerance is.
+the 470 pF C0G tolerance is.
 
-**Residual overdrive, finally computable.** C5 recorded that residual overdrive at the ADC
-pin *"cannot currently be evaluated"* because no TVS was chosen. It now can: a clamp at
-**10.9 V** with AVDD = 5 V leaves **5.9 V** beyond the rail, and 5.9 V / 5.11 kΩ = **1.15 mA**
-into the ADS1299's input clamp, inside the 10 mA absolute-maximum limit with 8.7× margin.
-**This closes the evaluation IV-6 asked for.**
+**Residual overdrive at the ADC pin.** Using the **typical** clamp voltage at 1 A (the data
+sheet gives no maximum), a clamp at **10.9 V** with AVDD = 5 V leaves **5.9 V** beyond the
+rail, and 5.9 V / 5.11 kΩ = **1.15 mA** into the ADS1299's input clamp, inside the 10 mA
+absolute-maximum limit with 8.7× margin (calculation, at the typical clamp voltage).
 
 ### Pin map - read from Figures 4-1/4-2 and Table 4-1
 
@@ -152,9 +149,10 @@ into the ADS1299's input clamp, inside the 10 mA absolute-maximum limit with 8.7
 
 > **The two packages have different pinouts.** The text layer of the datasheet interleaves
 > the two figures and reads as if they were identical, they are not. Pins above were read
-> from the rendered figures and cross-checked against Table 4-1. **Choose one package and
-> put it in the BOM explicitly.** DRL (SOT-6) is recommended: larger, hand-solderable,
-> ground on a corner pin.
+> from the rendered figures and cross-checked against Table 4-1. **The package must be named
+> in the BOM explicitly.** The board uses **DRL** (SOT, 6 pins, 1.6 mm × 1.6 mm, the smaller
+> of the two; DCK is 2 mm × 2.1 mm, SLVSBQ8E p. 1), footprint `SOT-563`. Its ground is
+> **pin 2**, the middle pin of one row.
 
 **Quantity:** 16 electrode inputs + BIAS + SRB1 + SRB2 = 19 channels → **5 devices**
 (`D1`-`D5`, 20 channels, one spare).
@@ -163,9 +161,9 @@ into the ADS1299's input clamp, inside the 10 mA absolute-maximum limit with 8.7
 
 ## 4. Isolated LDOs - TPS7A4901 ×2
 
-**Source:** `datasheets/sbvs121e-tps7a49-rev-e.pdf`, TI **SBVS121E**, Rev E.
+**Source:** TI **SBVS121E**, Rev E (`DATASHEETS.md`).
 
-Same part OpenHardwareExG uses, now verified rather than inherited.
+Same part OpenHardwareExG uses; the values below are read from the TI data sheet.
 
 | Parameter | Value |
 |---|---|
@@ -173,13 +171,9 @@ Same part OpenHardwareExG uses, now verified rather than inherited.
 | Output range | 1.194 V to 33 V, adjustable |
 | Output current | **150 mA** |
 | Dropout | **260 mV at 100 mA** |
-| Noise | **15.4 µV_RMS** (10 Hz-100 kHz); 12.7 µV_RMS (20 Hz-20 kHz) |
+| Noise | **15.4 µV_RMS** (10 Hz-100 kHz, V_OUT = V_REF, C_NR/SS = 10 nF); 12.7 µV_RMS (20 Hz-20 kHz); 21.15 µV_RMS at V_OUT = 5 V with C_NR/SS = C_FF = 10 nF |
 | PSRR | 72 dB at 120 Hz; ≥ 52 dB, 10 Hz-400 kHz |
 | Stability | ceramic **≥ 2.2 µF** in and out |
-
-> WARNING: **A second-hand summary of this datasheet returned 2.5-6 V input, 1 A, SOT-23-6, all
-> wrong.** The values above were read from the PDF directly. Recorded because it is a live
-> example of exactly the failure the Tier 1 rule exists to prevent.
 
 ### Pin map - read from SBVS121E Rev E, Pin Functions
 
@@ -191,56 +185,84 @@ Same part OpenHardwareExG uses, now verified rather than inherited.
 
 > **Pin 7 is DNC, and TI means it literally:** *"Do not connect. Do not route this pin to any
 > electrical net, not even GND or IN."* Not the same as pin 3 (NC), which may be left open
-> **or** tied to GND. A layout that grounds pin 7 out of habit is a defect. PowerPAD solders
+> **or** tied to GND. A layout that grounds pin 7 out of habit is wrong. PowerPAD solders
 > to the plane for thermal.
 >
-> `NR/SS` (pin 6) is what buys the 15.4 µV_RMS figure, fit the noise-reduction capacitor on
-> **both** LDOs, the digital one included.
+> `NR/SS` (pin 6) is what buys the low-noise figures, fit the noise-reduction capacitor on
+> **both** LDOs, the digital one included (`C52`/`C53`, 10 nF). The board also fits the
+> feed-forward capacitor across the upper feedback resistor (`C69`/`C70`, 10 nF, SBVS121E
+> §9.1.4), which lowers output noise and raises low-frequency PSRR; LDO stability with it
+> fitted is confirmed only at bring-up. Input capacitors `C64`/`C65` are 10 µF 25 V 0805, so
+> that enough of the required 2.2 µF survives DC bias at the 11 to 12.5 V of `V_ISO_IN`.
 
 ---
 
-## 5. Isolated DC-DC - OPEN, decision D4
+## 5. Isolated DC-DC - RECOM REM1-0512S
 
-Not selected. No datasheet was retrieved at the time, so **no pin numbers are assignable** -
-and module pinouts differ between vendors even at the same footprint, so this cannot be
-guessed.
+**Source:** RECOM **REM1** series, 6/2024 (`DATASHEETS.md`). Module pinouts differ between
+vendors even at the same footprint, so the pins were read from this data sheet: SIP-7 with
+only pins **1** (`+Vin`), **2** (`−Vin`), **6** (`−Vout`) and **7** (`+Vout`) present.
+
+| Parameter | Data-sheet value |
+|---|---|
+| Input / output | 5 V nominal in, 12 V out, unregulated, 1 W |
+| Isolation | 5.2 kVDC for 1 minute, 4 kVAC; reinforced; **2 MOPP at 250 VAC working** |
+| Creepage and clearance | ≥ 8 mm |
+| Isolation capacitance | 25 pF typ |
+| Load regulation (12 V output) | 5 % typ, 8 % max, 10-100 % load |
+
+The board claims isolation **by component ratings only**: it is not certified and makes no
+IEC 60601 claim.
 
 ### The constraint that drives the choice
 
 AVDD must be **5.0 V**, and an LDO needs headroom. With 260 mV dropout at 100 mA, a 5 V→5 V
-isolated module **cannot** feed a 5.0 V LDO. So the module must output **higher than 5 V** -
-target **9 V**, giving 4 V of headroom on AVDD and 5.7 V on DVDD.
+isolated module **cannot** feed a 5.0 V LDO. So the module must output **higher than 5 V**.
+The 12 V REM1-0512S gives about 7 V of headroom on AVDD and 8.7 V on DVDD.
 
-Load estimate: ADS1299 ~6 mA (AVDD, 8 ch) + ~2 mA DVDD + 74HC4040 + oscillator + supervisor
-≈ **15-20 mA**, i.e. **~180 mW at 9 V**, comfortably inside 1 W.
+Load estimate on `V_ISO_IN` (typical figures; the LDOs pass their load current through):
 
-### Shortlist
+```
+ADS1299 AVDD, normal mode, bias off      7.14 mA   SBAS499C p. 11
+ADS1299 DVDD at 3.3 V                    1.00 mA   SBAS499C p. 11
+Y1 oscillator, no load                   7 mA      ASEM1 p. 1 (15 mA max)
+U6, U7 isolated side (VCC2), each        2.5-5 mA  SLLSER1H §5.12 (DC and 1 Mbps rows)
+STATUS LED D8, 330 Ω from DVDD           0.6-2 mA  estimate (V_F 3.1 V to 2.65 V)
+pull-downs, dividers, U5, U10, LDO GND   < 2 mA    estimate
+                                         ────────
+total                                    about 21-29 mA  (estimate)
+```
+
+That is **about 0.3 W at 12.3 V** (estimate), 25 to 35 % of the module's 84 mA rating and
+comfortably inside 1 W.
+
+### Candidates considered
 
 | Candidate | Notes |
 |---|---|
 | **Murata MEV1S0509SC** | 1 W, 5 V→9 V, 3 kV isolation, SIP |
 | **MEAN WELL MDS01M-09** | 1 W, medical grade, 6 kVDC / 4.2 kVAC, SIP-7 |
 | **RECOM REM3.5E / REM5E** | medical-grade family, industry-standard pinout |
+| **RECOM REM1-0512S** | **fitted**; 1 W medical-grade family, reinforced, 2 MOPP |
 
-### The trap to check before ordering
+### The light-load trap, checked
 
-All three shortlisted families are **unregulated** modules. An unregulated converter's output
-rises sharply at light load, often **1.3-1.5× nominal near no-load**. At ~20 mA drawn from a
-111 mA-rated part we are at **~18 % load**, squarely in that region: a "9 V" module may
-deliver **12-13 V**.
+These are **unregulated** modules, and an unregulated converter's output rises at light load.
+For the REM1-xx12S the data sheet's *Deviation vs. Load* curve shows about **+24 % at no load**,
+falling to about +4 % by 10 % load. At the estimated 25 to 35 % load the curve reads about
++2.5 % to +3 % at 5 V in, so `V_ISO_IN` sits at **about 12.3 to 12.4 V at this board's load**
+(read from the REM1 deviation-versus-load curve). With 4.65 V at the REM1 input (5 V less
+about 0.35 V across `D6`, estimate) the line regulation of 1.2 % typ per 1 % of V_in (REM1
+p. 3) gives about **11.3 V** (calculation). It rises toward +24 % (about 14.9 V) at no load,
+before the load draws current.
 
-That is survivable, TPS7A4901 takes 36 V, but it must be deliberate, because it changes LDO
-dissipation: at 13 V in, 5 V out, 10 mA, the AVDD LDO burns 80 mW in an HVSSOP.
-
-**Recommendation:** prefer a **regulated** module, or confirm the light-load output curve from
-the datasheet before committing. **Retrieve the datasheet and read the pins, do not infer
-them from the SIP-7 footprint.**
+That is survivable, TPS7A4901 takes 36 V, but it is deliberate: every capacitor on
+`V_ISO_IN` is rated 25 V (`C48` 10 µF 1206, `C64`/`C65` 10 µF 0805), and LDO dissipation
+rises with it: at 13 V in, 5 V out, 10 mA, the AVDD LDO burns 80 mW in an HVSSOP.
 
 ---
 
-## 6. NEW DEFECT - isolator edge rate violates the IMU CLKIN spec
-
-Found while checking the isolator against the clock path. **This would have shipped.**
+## 6. Isolator edge rate against the IMU CLKIN spec
 
 | Source | Parameter | Value |
 |---|---|---|
@@ -267,62 +289,42 @@ U7.6 (ISO7762 OUTE) ──[ R52 1 kΩ ]──┬── U8.9  (IMU CLKIN)
                                   GND_HOST
 ```
 
-> **Designators: `R52` and `C51`.** The existing allocation is R1-R51, C1-C50, `R51` is
-> already the 100 kΩ `PWR_GOOD` pulldown, so the next free numbers are R52 and C51.
-
 ```
 τ = 1 kΩ × 22 pF = 22 ns
 10-90 % rise ≈ 2.2τ ≈ 48 ns          → inside the 5-500 ns window, 10× off each end
 duty-cycle error ≈ 48 ns / 15.625 µs = 0.3 %   → tHIGH stays ≫ 1 µs
 ```
 
-Place `R51`/`C51` **at the IMU**, not at the isolator, the point is to control the edge the
-IMU sees, and a series R at the source with a long trace after it does the opposite.
+Place `R52`/`C51` **at the IMU**, not at the isolator, the point is to control the edge the
+IMU sees, and a series R at the source with a long trace after it does the opposite. On the
+board `C51` is 1.1 mm from `U8.9`; `R52` is 7.5 mm from `U8.9` and 9.3 mm from `U7.6` (pad
+centre to pad centre).
 
-> **Also correct a stale figure.** `05_netlist_table.md` §"Propagation-delay budget" computes
-> against a **30.5 µs** CLKIN period. That is 1/32.768 kHz, left over from the superseded
-> 32.768 kHz plan. The design runs **32.000 kHz → 31.25 µs**. The conclusion does not change
-> (the margin is enormous either way), but the number is wrong.
+The CLKIN period is **31.25 µs** (32.000 kHz); `05_netlist_table.md` §9 computes the
+propagation-delay budget against it.
 
 ---
 
-## 7. What this unblocks, and what it does not
+## 7. Consequences for the net list
 
-**Unblocked, and DONE, same day.** `U3`, `U4`, `U6`, `U7`, `U8` and `D1`-`D5` are filled in
-at pin level in `05_netlist_table.md`; the *"FUNCTIONAL ONLY"* note is superseded. `U8` (IMU)
-went in too, its datasheet was already on disk.
+These parts set four things in `05_netlist_table.md`:
 
-**The transcription was not mechanical.** Four things it surfaced:
+- **The LDO feedback dividers.** TPS7A4901 is adjustable with no fixed-voltage option, so
+  each rail needs a divider: `R53`/`R54` = 324 k/100 k → **5.024 V** and `R55`/`R56` =
+  178 k/100 k → **3.294 V** (TI Eq. 5, V_FB(nom) = 1.185 V; Eq. 4's 5 µA floor met at
+  11.85 µA). Plus `C52`/`C53` = 10 nF on `NR/SS`, the noise-reduction capacitor;
+  t_SS = 1.4 ms/nF × 10 nF = 14 ms (calculation). `R53`/`R54` are 0.1 % parts,
+  `R55`/`R56` 1 %.
+- **`R51` is the `PWR_GOOD` pull-up**, and the CLKIN edge resistor is **`R52`**. The full
+  designator list is in `05_netlist_table.md` §13.
+- **The IMU has one ground.** The LGA-14 has a single `GND` (pin 6); pin 7 is `RESV`, which
+  DS-000347 §4.1 says to connect to GND (unlike pins 2/3/10/11, *"No Connect or Connect to
+  GND"*). All of them are on `GND_HOST`.
+- **`V_ISO_IN` must be at least 6.6 V for optimal LDO performance**, well above the nominal
+  5 V: SBVS121E (p. 16) states the dropout headroom `VIN − VOUT − VDO(max)` *"for optimal
+  performance must be at least 1 V"*. It is a condition for optimal performance, not an
+  operating limit. The REM1-0512S output (about 11.3 V to 12.4 V, see §5) clears it by more
+  than 4.5 V.
 
-- **The LDO feedback divider did not exist.** TPS7A4901 is adjustable with no fixed-voltage
-  option, so `U3`/`U4` had no defined output at all. Added `R53`/`R54` = 324 k/100 k →
-  **5.024 V** and `R55`/`R56` = 178 k/100 k → **3.294 V** (TI Eq. 5, V_FB(nom) = 1.185 V;
-  Eq. 4's 5 µA floor met at 11.85 µA). Plus `C52`/`C53` = 10 nF on `NR/SS`, the capacitor
-  that buys the 15.4 µV_RMS figure. t_SS = 14 ms, inside `U10`'s ≥ 200 ms window.
-- **`R51` was already the `PWR_GOOD` pulldown**, so the CLKIN edge resistor is **`R52`**.
-  Allocation is now **R1-R56, C1-C53**.
-- **The IMU has one ground, not two.** `U8.‹gnd›`/`U8.‹gnd-io›` assumed separate GND and
-  IO-ground pins. The LGA-14 has a single `GND` (pin 6); pin 7 is `RESV` which DS-000347
-  §4.1 requires be tied to GND, **mandatory**, unlike the optional wording on pins
-  2/3/10/11. Both placeholders land on `GND_HOST`, for different reasons.
-- **`V_ISO_IN` has a hard floor of 6.6 V**, well above the nominal 5 V, from TI's own headroom
-  rule `VIN − VOUT − VDO(max) ≥ 1 V`. Confirms the 9 V target in §5 with 2.4 V spare.
-
-Two stale 32.768 kHz leftovers were corrected in passing: the propagation-delay budget
-computed against 30.5 µs (now **31.25 µs**), and the net named `CLK_32K768_H` (now
-`CLK_32K_H`).
-
-**Still blocking KiCad Option 2.** `U2`, the isolated DC-DC, decision **D4**, above. One
-part, one datasheet, one decision.
-
-**Unchanged.** The ADS1299 core, AFE, bias, reference and clock blocks. Nothing in this
-document touches a verified analog value.
-
-### Open items after this pass
-
-| Was | Now |
-|---|---|
-| 4. Isolator / DC-DC / LDO / TVS selection | **¾ closed.** Only the DC-DC remains → **D4** |
-| C5 residual overdrive *"cannot be evaluated"* | **Evaluated** - 1.15 mA, 8.7× margin (§3) |
-| - | **NEW:** CLKIN edge rate → fix in §6 |
-| - | **NEW:** D4, isolated DC-DC selection |
+The CLKIN period used throughout is **31.25 µs** (32.000 kHz), and the host-side clock net is
+`CLK_32K_H`.

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // ADS1299 driver (TI SBAS499C). Register values follow CONVEY's bring-up plan
-// (hardware/docs/10_bringup_plan.md) and acquisition contract (08_stage2_contract.md).
+// (hardware/docs/10_bringup_plan.md) and acquisition contract (hardware/docs/08_acquisition_contract.md).
 // REFERENCE FIRMWARE: compiles, NOT tested on hardware.
 #pragma once
 #include <Arduino.h>
@@ -26,7 +26,7 @@ enum : uint8_t {
 constexpr uint8_t CONFIG1_4KSPS   = 0x92;  // DR=010 -> fMOD/256 = 4000 SPS, daisy off, CLK out off
 constexpr uint8_t CONFIG1_250SPS  = 0x96;  // DR=110 -> 250 SPS (EEG)
 constexpr uint8_t CONFIG2_TEST_OFF= 0xC0;  // internal test signal off
-constexpr uint8_t CONFIG2_TEST_ON = 0xD0;  // INT_CAL=1: internal test signal, ±1 mV (VREF/2.4 MV), 1 Hz
+constexpr uint8_t CONFIG2_TEST_ON = 0xD0;  // INT_CAL=1: internal test signal, ±1.875 mV ((VREFP - VREFN) / 2400), 0.977 Hz (f_CLK / 2^21)
 constexpr uint8_t CONFIG3_REF_BIAS= 0xEC;  // PD_REFBUF=1, BIASREF_INT=1, PD_BIAS=1 (bias amp on, ref on)
 constexpr uint8_t CONFIG3_REF_ONLY= 0xE0;  // reference on, bias amp off (noise-floor test)
 constexpr uint8_t CHSET_G12_NORMAL= 0x50;  // PD=0, GAIN=101 (12), SRB2=0, MUX=000 normal electrode input
@@ -37,7 +37,10 @@ constexpr uint8_t CHSET_MUX_MASK  = 0x07;  // MUX != 000: the channel does not l
 constexpr uint8_t MISC1_SRB1      = 0x20;  // SRB1=1: route SRB1 to all negative inputs (EEG reference)
 constexpr uint8_t BIAS_SENS_ALL   = 0xFF;  // all channels into the bias derivation
 
-// --- bits the safety rules depend on (output/20_rev51_firmware_requirements.md) ---
+// --- bits the safety rules depend on ---
+// Rule numbers in the comments of this firmware: 1 power-up order, 2 clock contention,
+// 3 IMU interface, 4 bias cutoff, 5 lead-off current, 6 unpowered isolated side and watchdogs,
+// 9 DRDY hold-off and SCLK drive. firmware/README.md, "Safety behaviour", describes them.
 constexpr uint8_t CONFIG1_CLK_EN        = 0x20;  // §9.6.1.2 bit 5. Must stay 0 on this board (rule 2).
 constexpr uint8_t CONFIG3_BIASREF_INT   = 0x08;  // §9.6.1.4 bit 3
 constexpr uint8_t CONFIG3_PD_BIAS       = 0x04;  // bit 2: 1 = bias amplifier ON, 0 = OFF (rule 4)

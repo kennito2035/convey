@@ -1,16 +1,15 @@
 # CONVEY Canonical Net List
 
-> **Historical design document.** Written during the sEMG-first phase of the project, so it speaks of
-> facial electrode sites as the use case. The acquisition chain it specifies is modality-agnostic -
-> CONVEY records EEG, surface EMG or ECG by configuration and montage. Component counts, board
-> dimensions and a few part values quoted here belong to that phase; the shipped design is described in
-> `docs/TECH_REPORT.md` and `DESIGN_REVIEW.md`, and the KiCad files are the authority. Cross-references to
-> documents not included in this repository point to internal working notes.
+> **Design document.** It uses facial sEMG as its worked use case, so it speaks of facial
+> electrode sites. The acquisition chain it specifies is modality-agnostic: CONVEY records EEG, surface EMG or ECG by configuration and montage. The net tables, part values
+> and footprints below agree with `hardware/kicad/CONVEY.net`. The design is described in
+> `docs/TECH_REPORT.md` and `DESIGN_REVIEW.md`, and the KiCad files are the authority.
 
 **This is the canonical artifact.** Every other document renders from it. It is what a
-human checks with the ADS1299 datasheet open.
+human checks with the ADS1299 datasheet open. §13 lists every component with its value,
+footprint and fitted state.
 
-Board revision: **CONVEY-S1-A** · Date: 2026-07-25 · AFE: **ADS1299IPAG** (TQFP-64 PAG)
+Board: **CONVEY**, hardware **Rev 52** (KiCad title block) · AFE: **ADS1299IPAG** (TQFP-64 PAG)
 
 Net class: `A` analog · `D` digital · `P` power · **`PC` patient-contact**
 
@@ -22,20 +21,17 @@ Net class: `A` analog · `D` digital · `P` power · **`PC` patient-contact**
 |---|---|---|
 | ADS1299 core (U1), all 64 pins | **COMPLETE - verified** | Pin table extracted from datasheet §6 and independently diffed 64/64 against the KiCad 10 stock symbol |
 | Analog front end, bias, reference, clock | **COMPLETE** | All values traceable to datasheet or reference designs |
-| ~~Isolation barrier (U6/U7), isolated DC-DC (U2), LDOs (U3/U4), IMU (U8)~~ | ~~FUNCTIONAL ONLY~~ | *Superseded 2026-07-25 - see the two rows below.* |
-| **Isolation barrier `U6`/`U7`, LDOs `U3`/`U4`, TVS `D1`-`D5`, IMU `U8`** | **COMPLETE - pins read from the datasheet** | Parts selected 2026-07-25 (`11_part_selection.md`). Pins read from TI **SLLSER1H** Rev H, **SBVS121E** Rev E, **SLVSBQ8E** Rev E and TDK **DS-000347** version 1.6 §4.1 - all four in `datasheets/`, hashed in `downloads/provenance.md`. |
-| ~~Isolated DC-DC `U2`, host regulator `U9`, supervisor `U10`, oscillator `Y1`~~ | ~~FUNCTIONAL ONLY~~ | *Superseded 2026-07-26 - see the row below.* |
-| ~~74HC4040 `U5`~~ | ~~PRESENT BUT ASSUMED~~ | *Superseded 2026-07-25/26 - see the row below.* |
-| **Isolated DC-DC `U2`, counter `U5`, host regulator `U9`, supervisor `U10`, oscillator `Y1`** | **COMPLETE - pins read from the datasheet and independently re-verified** | Parts selected 2026-07-25/26; pins **re-read against the manufacturer's own document 2026-07-26** and confirmed correct in every case. Sources, all now in `datasheets/` and hashed in `downloads/provenance.md`: RECOM **REM1** current/2024 (`U2`), TI **SCLS160E** Rev E (`U5`), TI **SLVSAG6D** Rev D (`U9`), TI **SBVS050M** Rev M (`U10`), Abracon **ASEM** Rev P (`Y1`). Full verification table: `12_late_verification.md`. |
+| **Isolation barrier `U6`/`U7`, LDOs `U3`/`U4`, TVS `D1`-`D5`, IMU `U8`** | **COMPLETE - pins read from the datasheet** | Part selection: `11_part_selection.md`. Pins read from TI **SLLSER1H** Rev H, **SBVS121E** Rev E, **SLVSBQ8E** Rev E and TDK **DS-000347** version 1.6 §4.1, all four listed with their SHA-256 in `DATASHEETS.md`. |
+| **Isolated DC-DC `U2`, counter `U5`, host regulator `U9`, supervisor `U10`, oscillator `Y1`** | **COMPLETE - pins read from the datasheet** | Every pin read from the manufacturer's own document. Sources, all listed with their SHA-256 in `DATASHEETS.md`: RECOM **REM1** 6/2024 (`U2`), TI **SCLS160E** Rev E (`U5`), TI **SLVSAG6D** Rev D (`U9`), TI **SBVS050M** Rev M (`U10`), Abracon **ASEM** Rev P (`Y1`). |
+| **eFuse `U11`, input chain, indicator LEDs, `JP3`, test pad `TP4`** | **COMPLETE - pins read from the datasheet and the netlist** | `U11` = TPS259631DDAR, pins read from TI **SLVSET8A** Rev A (`DATASHEETS.md`). §1 and §1b. |
 
-**Every pin in this net list is now read from a manufacturer datasheet held on disk.** No
-`‹pin TBD›` remains. Where the phrase survives in prose below, it is describing the state at
-the time that passage was written and is superseded by this table.
+**Every pin in this net list is read from a manufacturer datasheet listed in `DATASHEETS.md`.**
+No pin is assumed.
 
-> WARNING: **`U10` is a live defect, not a pin error.** All of `U10`'s pin *numbers* are confirmed,
-> but the **TPS3808G33 threshold option is wrong**, worst-case margin against this board's
-> own `DVDD_3V3` is **−22.7 mV**, a potential no-boot. **Change to TPS3808G30.** See
-> `12_late_verification.md` **D1**. The net list is unaffected: same package, same pinout.
+> **`U10` is the TPS3808G30** (2.79 V threshold, SBVS050M). Its pins are the same in every
+> threshold option; the option matters because the G33 part (3.07 V threshold, before
+> tolerance and hysteresis) leaves too little margin below the lowest `DVDD_3V3` the LDO and
+> divider tolerances allow (design calculation), which could hold the oscillator off.
 
 ---
 
@@ -43,44 +39,71 @@ the time that passage was written and is superseded by this table.
 
 | Net | Class | Connected pins (refdes.pin) | Notes |
 |---|---|---|---|
-| `V_IN` | P | J5.1, **F1.1** | 5 V from AC-DC adaptor **or** battery pack. Host side, **non-isolated**. **Unfused** - this net is upstream of `F1` and is the only unprotected copper on the board. Keep it as short as the connector allows. |
-| `V_FUSED` | P | **F1.2**, **D6.A** (pin 2) | **NEW 2026-07-26.** Between the fuse and the reverse-protection diode. `F1` = **T1A slow-blow**, per REM1 datasheet Note 5. |
-| `V_IN_F` | P | **D6.K** (pin 1), **U9.1** (IN), **U2.1** (+Vin), C46.1 | Fused **and** reverse-protected input - everything downstream sees this. |
+| `V_IN` | P | J5.1, **D6.2** (A) | 5 V input through `J5` (JST PH, 2.0 mm pitch, 2-pin) from a USB power bank or a 5 V adaptor. Host side, **non-isolated**. The only copper ahead of the reverse-polarity diode; keep it as short as the connector allows. |
+| `V_IN_D` | P | **D6.1** (K), **U11.4** (IN), R60.1, C68.1 | Reverse-protected input, ahead of the eFuse. `C68` (0.1 µF) is the `U11` input bypass; `R60` is the top of the UVLO/OVLO divider (§1b). |
+| `V_IN_F` | P | **U11.5** (OUT), **U9.1** (IN), **U9.3** (EN, tied to IN), **U2.1** (+Vin), C46.1, C66.1, R58.1 | Protected input: reverse-protected by `D6` and switched by the `U11` eFuse. Everything downstream sees this. `R58` feeds the POWER LED `D7`. |
+| `GND_HOST` | P | J5.2, J1.2, J1.15, **U11.1** (GND), **U11.9** (PowerPAD), **U9.2** (GND), **U2.2** (−Vin), **U6.8**, **U7.8**, **U7.4**, **U7.5**, **U8.6**, **U8.7**, **U8.2**, **U8.3**, **U8.10**, **U8.11**, C46.2, C47.2, **C51.2**, **C57.2, C58.2, C61.2, C62.2, C63.2**, C66.2, C67.2, C68.2, R62.2, R63.2, D7.1 | Host-side 0 V. **Never bonded to AVSS/DGND.** `U7.4`/`U7.5` are the two spare isolator inputs, tied low (§9). `U8.7` is `RESV` - DS-000347 §4.1 says *"Connect to GND"* (mandatory, unlike pins 2/3/10/11 which are *"No Connect or Connect to GND"*; this board grounds those four as well). See the `U8` note below. |
+| `V3V3_HOST` | P | **U9.5** (OUT), **U6.1**, **U7.1**, **U8.8**, **U8.5**, **JP3.2**, **R65.2**, C47.1, **C57.1, C58.1, C61.1, C62.1, C63.1** | Host-side 3.3 V from `U9`. `U8.8` = `VDD`, `U8.5` = `VDDIO`. `R65` (10 kΩ) pulls `nCS_IMU` up to this rail. **Not wired to `J1`**: see `J1_3V3`. |
+| `J1_3V3` | P | **J1.1**, **JP3.1** | `J1` pin 1. Joined to `V3V3_HOST` only through the solder jumper `JP3`, which is **open by default**, so a host 3.3 V output cannot be tied onto the `U9` regulator output. The board is powered from `J5`; leave `J1` pin 1 unconnected unless `JP3` is bridged on purpose. |
+| `V_ISO_IN` | P | **U2.7** (+Vout), **U3.8**, **U3.5**, **U4.8**, **U4.5**, C48.1, C64.1, C65.1 | Isolated raw rail out of the DC-DC: 12 V nominal, unregulated; **about 12.3 to 12.4 V at this board's load** (read from the REM1 deviation-versus-load curve), rising toward +24 % (about 14.9 V) at no load; about 11.3 V with 4.65 V at the REM1 input (calculation). `U3.8`/`U4.8` = `IN`, `U3.5`/`U4.5` = `EN` (tied to `IN`). `C64`/`C65` (10 µF, 25 V, 0805) are the LDO input capacitors; `C48` (10 µF, 25 V, 1206) sits at the `U2` output. |
+| `AVDD_5V` | P | **U3.1**, U1.19, U1.21, U1.22, U1.56, U1.59, FB1.1, C1.1-C7.1, C69.1, R53.1 | **5.0 V ±5 %** analog. §7.3 range 4.75-5.25 V. `U3.1` = `OUT`. `R53`/`C69` are the upper feedback resistor and the feed-forward capacitor of `U3` (§9B). *(There are no unused-input ties (`R26`-`R41`): CONVEY uses all 8 channels.)* |
+| `AVDD1_5V` | P | U1.54, FB1.2, C8.1, C9.1 | Charge-pump supply. See the FB1 note below. |
+| `AVSS` | P | **U2.6** (−Vout), **U3.4**, **U3.9** (PowerPAD), **U4.4**, **U4.9** (PowerPAD), **NB1.1**, U1.20, U1.23, U1.32, U1.53, U1.57, U1.58, U1.25, C1.2-C9.2, **C11.2**, C13.2-C19.2, C29.2-C44.2, C45.2 (DNP), C48.2, C52.2, C53.2, C64.2, C65.2, C72.2 (DNP), C73.2 (DNP), D1.2-D5.2, R54.2, R56.2 | Analog 0 V. **U1.25 (VREFN) tied here** per §9.3.1.3.4 Fig 25. `C11` is the `U4` output capacitor and returns to `U4`'s own ground here, not to `DGND`. `D1.2`-`D5.2` are the TVS ground pins. *(There are no SRB tie-offs (`R42`/`R43`): both SRB pins are wired to electrodes. `C45`, `C72` and `C73` **are** on the board as footprints, flagged with the `(dnp yes)` attribute and not fitted.)* |
+| `DVDD_3V3` | P | **U4.1**, U1.48, U1.50, C10.1, C11.1, C12.1, **Y1.4**, U5.16, **U10.6** (VDD), **U10.5** (SENSE), **U10.3** (MR), **R51.2**, **U6.16**, **U7.16**, C49.1, C50.1, **C55.1**, **C56.1**, **C59.1, C60.1**, C70.1, R55.1, R59.1 | 3.3 V isolated digital. §7.3 DVDD range **1.8-3.6 V** ⇒ 3.3 V valid. `U4.1` = `OUT`; `U6.16`/`U7.16` = `VCC2`. `R55`/`C70` are the upper feedback resistor and feed-forward capacitor of `U4` (§9B); `R59` feeds the STATUS LED `D8`. |
+| `DGND` | P | **NB1.2**, U1.31, U1.33, U1.41, U1.49, U1.51, U5.8, **U5.11**, **Y1.2**, **U10.2**, R21.2, R22.2-R25.2, **R44.2-R49.2**, R57.2, R64.2, C10.2, C12.2, C49.2, C50.2, **U6.9**, **U7.9**, **C54.2**, **C55.2**, **C56.2**, **C59.2, C60.2**, C74.2 (DNP), D8.1 | Isolated digital 0 V. `U6.9`/`U7.9` = `GND2`. **`U5.11` = `CLR`, tied low (see §7).** `U10.2` = TPS3808 GND; `Y1.2` = oscillator GND; `D8.1` = STATUS LED cathode. |
 
 > ### WARNING: `D6` orientation, read this before touching the input chain
 >
 > **KiCad's `Device:D_Schottky` puts `K` (cathode) on pin 1 and `A` (anode) on pin 2**, not
 > the intuitive anode-first order. Correct series reverse protection is therefore
 > **input → `A` = pin 2 → `K` = pin 1 → load**, which is what the table above specifies.
+> Assembly: the cathode band of `D6` faces `U11`.
 >
-> The emitted schematic had this **backwards** until 2026-07-26 (`D6.1` on the input side),
-> which made the diode block forward current, **no power would have reached the board at
-> all, on every unit.** This table was correct throughout; the generator was not. Fixed in
-> both, and in the schematic generator with a comment so it cannot recur. See
-> `12_late_verification.md` **D5**.
+> The full input chain is:
+> `J5.1 → [V_IN] → D6.A → D6.K → [V_IN_D] → U11 IN (pin 4) → U11 OUT (pin 5) → [V_IN_F] → U9, U2, C46, C66, R58`
 >
-> The full input chain is now:
-> `J5.1 → [V_IN] → F1 → [V_FUSED] → D6.A → D6.K → [V_IN_F] → U9, U2, C46`
-| `GND_HOST` | P | J5.2, **U9.2** (GND), **U2.2** (−Vin), **U6.8**, **U7.8**, **U8.6**, **U8.7**, J1.2, J1.20, C46.2, C47.2, **C51.2**, **C57.2, C58.2, C61.2, C62.2, C63.2** | Host-side 0 V. **Never bonded to AVSS/DGND.** `U8.7` is `RESV` - DS-000347 §4.1 says *"Connect to GND"* (mandatory, unlike pins 2/3/10/11 which are *"No Connect or Connect to GND"*). See the `U8` note below. |
-| `V3V3_HOST` | P | **U9.5** (OUT), **U9.3** (EN, tied to IN-side logic high - see note), **U6.1**, **U7.1**, **U8.8**, **U8.5**, J1.1, C47.1, **C57.1, C58.1, C61.1, C62.1, C63.1** | Host-side 3.3 V. `U8.8` = `VDD`, `U8.5` = `VDDIO` |
-| `V_ISO_IN` | P | **U2.7** (+Vout), **U3.8**, **U4.8**, C48.1 | Isolated raw rail out of the DC-DC, **≈ 12.6 V typ**. `U3.8`/`U4.8` = `IN` |
-| `AVDD_5V` | P | **U3.1**, U1.19, U1.21, U1.22, U1.56, U1.59, FB1.1, C1.1-C5.1, C6.1, C7.1 | **5.0 V ±5 %** analog. §7.3 range 4.75-5.25 V. `U3.1` = `OUT`. *(`R26`-`R41` removed 2026-07-26 - unused-input ties that were never emitted and have no function: CONVEY uses all 8 channels.)* |
-| `AVDD1_5V` | P | U1.54, FB1.2, C8.1, C9.1 | Charge-pump supply. See the FB1 note below. |
-| `AVSS` | P | **U2.6** (−Vout), **U3.4**, **U4.4**, **NB1.1**, U1.20, U1.23, U1.32, U1.53, U1.57, U1.58, U1.25, C1.2-C9.2, C13.2, C14.2, C15.2, C16.2, C17.2, C18.2, C19.2, C29-C44.2, C45.2 (DNP), C48.2 | Analog 0 V. **U1.25 (VREFN) tied here** per §9.3.1.3.4 Fig 25. *(`R42`/`R43` removed 2026-07-26 - SRB tie-offs that were never emitted; both SRB pins are wired to electrodes, so neither is unused. `C45` **is** on the board - value `100n`, flagged with the `(dnp yes)` attribute since the 2026-07-26 DNP-convention fix.)* |
-| `DVDD_3V3` | P | **U4.1**, U1.48, U1.50, C10.1, C11.1, C12.1, **Y1.4**, U5.16, **U10.6** (VDD), **U10.5** (SENSE), **U10.3** (MR), **R51.2**, **U6.16**, **U7.16**, C49.1, C50.1, **C55.1**, **C56.1**, **C59.1, C60.1** | 3.3 V isolated digital. §7.3 DVDD range **1.8-3.6 V** ⇒ 3.3 V valid. `U4.1` = `OUT`; `U6.16`/`U7.16` = `VCC2` |
-| `DGND` | P | **NB1.2**, U1.31, U1.33, U1.41, U1.49, U1.51, U5.8, **U5.11**, **Y1.2**, **U10.2**, R21.2, R22-R25.2, **R44-R49.2**, C10.2, C11.2, C12.2, C49.2, C50.2, **U6.9**, **U7.9**, **C54.2**, **C55.2**, **C59.2, C60.2** | Isolated digital 0 V. `U6.9`/`U7.9` = `GND2`. **`U5.11` = `CLR`, tied low - was missing (see §7).** `U10.2` = TPS3808 GND; `Y1.2` = oscillator GND |
+> `D6` sits ahead of the eFuse because the TPS2596 has no reverse-polarity protection of its own.
 
-> **`AVSS` ↔ `DGND` bond, `NB1`.** Single star point directly under U1, per §12.1 *"the
+### 1b. Input protection - `U11` eFuse and the indicator LEDs
+
+`U11` is a TI **TPS259631DDAR** eFuse (HSOIC-8 PowerPAD, pins from SLVSET8A). There is no fuse on
+the board: `U11` limits current, locks out over- and under-voltage, and controls the inrush
+slope.
+
+| Net | Class | Connected pins | Note |
+|---|---|---|---|
+| `U11_EN` | P | **U11.3** (EN/UVLO), R60.2, R61.1 | Middle of the three-resistor divider `R60`/`R61`/`R62` (51 kΩ / 5.6 kΩ / 15 kΩ, all 0.1 %) |
+| `U11_OVLO` | P | **U11.8** (OVLO), R61.2, R62.1 | Bottom tap of the same divider |
+| `U11_ILM` | P | **U11.7** (ILM), R63.1 | `R63` = 2 kΩ to `GND_HOST` sets the current limit |
+| `U11_DVDT` | P | **U11.2** (dVdt), C67.1 | `C67` = 10 nF to `GND_HOST` sets the output slew rate |
+| - | - | **U11.6** (`FLT`) | open-drain fault output, not used, no net |
+| `Net-(D7-A)` | P | D7.2 (A), R58.2 | POWER LED (red): `V_IN_F` → `R58` 1.5 kΩ → `D7` → `GND_HOST` |
+| `Net-(D8-A)` | P | D8.2 (A), R59.2 | STATUS LED (blue): `DVDD_3V3` → `R59` 330 Ω → `D8` → `DGND`, lit only when the whole isolated chain is up |
+
+Design values from the SLVSET8A equations (thresholds 1.2 V typ, 1.17 V to 1.22 V over
+temperature; calculation, not measured):
+
+```
+UVLO rising   1.2 V × (51k + 5.6k + 15k) / (5.6k + 15k) = 4.17 V
+OVLO rising   1.2 V × (51k + 5.6k + 15k) / 15k          = 5.73 V   (5.58 V to 5.83 V over the threshold range)
+I_LIM         903 / R_ILM + 0.0112 A = 903 / 2000 + 0.0112 = 0.46 A
+dV/dt         42000 / C_dVdt(pF) = 42000 / 10000          = 4.2 mV/µs
+```
+
+A 9 V or 12 V adaptor plugged into `J5` therefore locks out instead of reaching `U9` or `U2`.
+
+> **`AVSS` ↔ `DGND` bond, `NB1`.** Single star point beside `U1`, at x 139.3, y 74.4: about
+> 5 mm off the right edge of the package body, near its upper-right corner. Per §12.1 *"the
 > split between the analog and digital grounds must be connected together at the ADC."*
-> `NB1` is a 0 Ω 0805 and **now appears on both nets above.** In the first issue of this
-> document it was described in prose and omitted from the tables, leaving the §7.1
-> AVSS-to-DGND window (−3 V … +0.2 V) with nothing enforcing it. Caught cold by the
-> independent verifier, `06_verification.md` **IV-3**.
+> `NB1` is a 0 Ω 0805 and **appears on both nets above.** It is what holds the §7.1
+> AVSS-to-DGND window (−3 V … +0.2 V); without it nothing would enforce that limit.
 
 ### 1a. Supply decoupling - values
 
-The datasheet gives **three different prescriptions** for the supply pins. Logged as
-conflict **C14**; §11 adopted.
+The datasheet gives **three different prescriptions** for the supply pins; §11 is adopted,
+with the §6 1 µF per supply pin added on the AVDD and DVDD rails. The Placement column gives
+the distance on the board from the capacitor's supply pad to the nearest same-net pin of the
+part it serves, pad centre to pad centre.
 
 | Source | Prescription |
 |---|---|
@@ -90,25 +113,38 @@ conflict **C14**; §11 adopted.
 
 | Ref | Value | Rail | Placement |
 |---|---|---|---|
-| C1-C5 | **0.1 µF** X7R 0402 ×5 | `AVDD_5V` | one per AVDD pin (19, 21, 22, 56, 59), ≤2 mm |
-| C6, C7 | **10 µF** X5R 0805 ×2 | `AVDD_5V` | bulk |
-| C8 / C9 | **0.1 µF** / **10 µF** | `AVDD1_5V` | at pin 54 |
-| C10, C11 / C12 | **0.1 µF** ×2 / **10 µF** | `DVDD_3V3` | one per DVDD pin (48, 50) / bulk |
-| C46, C47 | 10 µF / 1 µF | host rails | at U9 - satisfies TLV702's *"1-µF ceramic at IN and OUT"* |
-| C48 | 10 µF | `V_ISO_IN` | at U2 output |
-| C49, C50 | 0.1 µF / 10 µF | `DVDD_3V3` | at U10 and Y1 |
-| **C57** | **0.1 µF** | `V3V3_HOST` | **at `U6.1` (VCC1)** - TI SLLSER1H Table 8-1 |
-| **C58** | **0.1 µF** | `V3V3_HOST` | **at `U7.1` (VCC1)** - TI SLLSER1H Table 8-1 |
-| **C59** | **0.1 µF** | `DVDD_3V3` | **at `U6.16` (VCC2)** - TI SLLSER1H Table 8-1 |
-| **C60** | **0.1 µF** | `DVDD_3V3` | **at `U7.16` (VCC2)** - TI SLLSER1H Table 8-1 |
-| **C61 / C62** | **0.1 µF / 2.2 µF** | `V3V3_HOST` | **at `U8.8` (VDD)** - TDK DS-000347 §4.3 Table 11 |
-| **C63** | **10 nF** | `V3V3_HOST` | **at `U8.5` (VDDIO)** - TDK DS-000347 §4.3 Table 11 |
+| C1-C3 | **0.1 µF** X7R 0402 ×3 | `AVDD_5V` | `U1` AVDD pins 22, 19, 56: about 1.5 mm each |
+| C4, C5, C7 | **1 µF** X5R 0402 ×3 | `AVDD_5V` | `C5` 1.5 mm from pin 59, `C4` 1.9 mm and `C7` 2.7 mm from pin 19 - the §6 *"1-µF capacitor"* per supply pin |
+| C6 | **10 µF** X5R 0805 | `AVDD_5V` | `U3` output capacitor, 2.1 mm from `U3.1` |
+| C8 / C9 | **0.1 µF** / **10 µF** | `AVDD1_5V` | 1.5 mm / 4.2 mm from pin 54 |
+| C10 / C12 | **0.1 µF** / **1 µF** | `DVDD_3V3` | `C10` 1.9 mm from pin 48; **`C12` 5.5 mm from pin 50** |
+| C11 | **10 µF** X5R 0805 | `DVDD_3V3` to **`AVSS`** | `U4` output capacitor, 1.9 mm from `U4.1`, returned to `U4`'s ground |
+| C46, C47 | 10 µF / 1 µF | `V_IN_F` / `V3V3_HOST` | 2.6 mm from `U9.3` / 2.9 mm from `U9.5` - satisfies TLV702's *"1-µF ceramic at IN and OUT"* |
+| C66 | 10 µF | `V_IN_F` | `U2` input, 3.9 mm from `U2.1` |
+| C68 | 0.1 µF | `V_IN_D` | `U11` input bypass, 2.0 mm from `U11.4` |
+| C48 | 10 µF, 25 V, 1206 | `V_ISO_IN` | 3.0 mm from `U2.7` (+Vout) |
+| C64, C65 | **10 µF, 25 V**, X5R 0805 | `V_ISO_IN` | `C64` 2.0 mm from `U3.8`, `C65` 1.9 mm from `U4.8` - TPS7A49 needs ≥ 2.2 µF at `IN` (SBVS121E), and a 10 µF part keeps enough of it under the 11 to 12.5 V DC bias (see note below) |
+| C49, C50 | 0.1 µF / 10 µF | `DVDD_3V3` | `C49` 1.9 mm from `U10.3`; `C50` 4.9 mm from `Y1.4` |
+| **C57** | **0.1 µF** | `V3V3_HOST` | **`U7.1` (VCC1), 1.8 mm** - TI SLLSER1H Table 8-1 |
+| **C58** | **0.1 µF** | `V3V3_HOST` | **`U6.1` (VCC1), 2.7 mm** - TI SLLSER1H Table 8-1 |
+| **C59** | **0.1 µF** | `DVDD_3V3` | **`U7.16` (VCC2), 2.2 mm** - TI SLLSER1H Table 8-1 |
+| **C60** | **0.1 µF** | `DVDD_3V3` | **`U6.16` (VCC2), 2.6 mm** - TI SLLSER1H Table 8-1 |
+| **C61 / C62** | **0.1 µF / 2.2 µF** | `V3V3_HOST` | **`U8.8` (VDD), 2.8 mm / 4.7 mm** - TDK DS-000347 §4.3 Table 11 (p. 22, which specifies X7R; the BOM `C62` is X5R, an item to choose at order time, see `13_footprint_assignment.md` §3) |
+| **C63** | **10 nF** | `V3V3_HOST` | **`U8.5` (VDDIO), 1.1 mm** - TDK DS-000347 §4.3 Table 11 |
 
-> ### `C57`-`C63` added at the 2026-07-26 pre-layout audit, **manufacturer-required, and missing**
+> **`C64`/`C65` are 10 µF, 25 V, 0805 because of DC bias.** The TPS7A49 needs at least
+> 2.2 µF at `IN` (SBVS121E). A 4.7 µF, 25 V, X5R 0603 part loses about 80 % of its
+> capacitance at 12.6 V on the manufacturer's typical curve (Murata GRM188R61E475KE11,
+> listed in `DATASHEETS.md`), close to the 12.3 to 12.4 V the rail sits at, which leaves
+> under 1 µF. The fitted part is a Samsung CL21A106KAYNNNE (10 µF, 25 V, X5R, 0805); its own
+> DC-bias curve is not on file, so the effective capacitance at the rail voltage is an
+> estimate (3 to 4 µF) and is one of the items to confirm before ordering.
+
+> ### `C57`-`C63`: **manufacturer-required** decoupling on the isolators and the IMU
 >
-> **The host-side 3.3 V rail carried one 1 µF capacitor for four ICs.** An earlier check
-> cross-referenced `C46`-`C50` against **TLV702 and REM1 only**, it never checked the two
-> parts that actually sit on `V3V3_HOST`, and both specify decoupling explicitly:
+> The TLV702 and REM1 requirements (`C46`-`C50`, `C66`) do not cover the parts that sit on
+> `V3V3_HOST` and on the isolated side of the isolators, and both of those specify
+> decoupling explicitly:
 >
 > - **TI SLLSER1H Table 8-1** *(Design Parameters)*: *"Decoupling capacitor between VCC1 and
 >   GND1, **0.1 µF**"*, *"Decoupling capacitor from VCC2 and GND2, **0.1 µF**"*, and the
@@ -117,25 +153,17 @@ conflict **C14**; §11 adopted.
 > - **TDK DS-000347 §4.3 Table 11** *(Bill of Materials for External Components)*: VDD bypass
 >   **0.1 µF + 2.2 µF X7R**, VDDIO bypass **10 nF X7R** ⇒ `C61`, `C62`, `C63`.
 >
-> `C47` (1 µF) remains, it is the TLV702 output capacitor and does not substitute for these.
->
-> **Purely additive: 7 capacitors onto existing nets, no new nets, no connectivity changed.**
-> ERC re-run **0 violations**; barrier audit re-run **PASS**. Counts moved 122 → **129**
-> components. Rollback: `CONVEY.kicad_sch.snapshot-pre-decoupling`.
->
-> **This was the last moment to catch it.** After layout, missing decoupling is a respin or a
-> bodge wire.
+> `C47` (1 µF) is the TLV702 output capacitor and does not substitute for these.
 
 X5R/X7R is acceptable **here and only here**, §11's ferroelectric warning is specific to
-`VCAP1` and the reference node. Signal-path and VCAP capacitors are C0G (§6).
+`VCAP1` and the reference node. Signal-path capacitors are C0G; `VCAP1` (`C15`) is a polymer
+tantalum and `VCAP2`-`VCAP4` (`C16`-`C19`) are X5R/X7R, for which §6 names no dielectric.
 
-> **`FB1` demoted to an option.** The first issue called it *"star-fed through FB1 per
-> §11"*. That citation was wrong: §11 says *"star connect AVDD1 to the AVDD pins and AVSS1
-> to the AVSS pins"*, a star is a layout topology, not a series impedance, and §11 warns
+> **`FB1` is an option, fitted as 0 Ω.** §11 says *"star connect AVDD1 to the AVDD pins and
+> AVSS1 to the AVSS pins"*: a star is a layout topology, not a series impedance, and §11 warns
 > AVDD1 *"has transients at fCLK"* which would develop a voltage across a bead. **FB1 is
-> now 0 Ω by default, ferrite optional.** `AVSS1` (pin 53) stays merged into `AVSS`, so
-> the star is a layout rule that **no netlist check can verify**, stated plainly rather
-> than implied. Verifier **IV-10**.
+> 0 Ω by default, ferrite optional.** `AVSS1` (pin 53) is merged into `AVSS`, so the star is
+> a layout rule that **no netlist check can verify**.
 
 ---
 
@@ -179,7 +207,7 @@ X5R/X7R is acceptable **here and only here**, §11's ferroelectric warning is sp
 | 34 | DIN | `SPI_DIN_ISO` | D | §6 |
 | 35 | PWDN | `nPWDN_ISO` | D | §6 |
 | 36 | RESET | `nRESET_ISO` | D | §6 |
-| 37 | CLK | `CLK_2M048` | D | §6 *(net renamed from `CLK_2M097` 2026-07-25 - the 2.097152 MHz name was superseded)* |
+| 37 | CLK | `CLK_2M048` | D | §6 |
 | 38 | START | `START_ISO` | D | §6 |
 | 39 | CS | `nCS_ISO` | D | §6 |
 | 40 | SCLK | `SPI_SCLK_ISO` | D | §6 |
@@ -208,7 +236,7 @@ X5R/X7R is acceptable **here and only here**, §11's ferroelectric warning is sp
 | 63 | BIASOUT | `BIASOUT` | A | §6 |
 | 64 | RESERVED | **unconnected (intentional)** | - | §6 *"Reserved for future use, leave as open circuit"* |
 
-**Check 6A, pin completeness: 64/64 accounted for, each appearing exactly once.**
+**Pin completeness: 64/64 accounted for, each appearing exactly once.**
 Three pins (27, 29, 64) are intentionally unconnected with the datasheet quotation
 justifying each. No pin is unaccounted for.
 
@@ -221,17 +249,26 @@ Identical topology on all sixteen inputs. `n` = 1…8; `x` ∈ {P, N}.
 ```
   J2.pin ──┬── D[1-4].ch ──┬── R[1-16] 5.11k ──┬────────── U1.IN‹n›‹x›
   electrode│   TVS to AVSS  │  (0.1%, 0805)    │
-           │                │                  ├── C[29-44] 560pF C0G ── AVSS
+           │                │                  ├── C[29-44] 470pF C0G ── AVSS
            │                │                  │        (common-mode)
-           │                │                  └── C[21-28] 10nF C0G ── IN‹n›N
+           │                │                  └── C[21-28] 4.7nF C0G ── IN‹n›N
            │                │                            (differential, P→N)
-           └── R[26-41] 0Ω DNP ── AVDD_5V   ← fit ONLY if channel unused
 ```
 
 | Net | Class | Connected pins | Value / note |
 |---|---|---|---|
-| `IN1P` … `IN8P`, `IN1N` … `IN8N` | **PC** | `U1.‹1-16›`, `R‹1-16›.2`, `C‹29-44›.1`, `C‹21-28›.1 or .2`, `R‹26-41›.2` | ADC-side node |
+| `IN1P` … `IN8P`, `IN1N` … `IN8N` | **PC** | `U1.‹1-16›`, `R‹1-16›.2`, `C‹29-44›.1`, `C‹21-28›.1 or .2` | ADC-side node |
 | `ELEC_1P` … `ELEC_8N` | **PC** | `J2.‹1-16›`, TVS pin per the map below, `R‹1-16›.1` | Electrode-side node, before series R |
+
+Per channel `n`: `IN‹n›P` carries `C‹27+2n›`.1 and `C‹20+n›`.1, `IN‹n›N` carries `C‹28+2n›`.1
+and `C‹20+n›`.2 (so `C21` and `C29`/`C30` belong to channel 1, `C28` and `C43`/`C44` to channel
+8). Per-net pin lists are in §13b.
+
+**Layout order on every patient line.** The copper of each of the 19 patient lines (16 inputs,
+`BIAS_ELEC`, `SRB1_ELEC`, `SRB2_ELEC`) runs from the connector pin through its TVS pad and only
+then to the series resistor, so a surge meets the clamp before anything else on the board. The
+board check `hardware/kicad/check_tvs_inline.py` confirms this for all 19 lines; the netlist alone cannot,
+because the TVS pin and the resistor are on the same net.
 
 ### TVS channel map - `D1`-`D5`, TPD4E1B06 in **DRL (SOT-6)**
 
@@ -275,17 +312,15 @@ total = √(0.44² + 0.291²) = √(0.1936 + 0.0847) = 0.528 µV_RMS   → +20 %
 ```
 Comparison: 2.2 kΩ → 0.48 µV (+9 %) · **5.11 kΩ → 0.53 µV (+20 %)** · 32.1 kΩ → 0.85 µV (+93 %).
 
-### Fault current - corrected analysis
+### Fault current
 
-> **The first issue of this document got the fault model wrong**, and the independent
-> verifier caught it (**IV-6**). It claimed *"a hard short from an electrode to either
-> rail gives 5 V / 5.11 kΩ = 0.98 mA, 10× inside the absolute-maximum limit."* The
-> arithmetic is right and the conclusion does not follow: §7.1 note (2) bounds current for
-> **overdrive beyond the rail**, not for a node shorted to a rail, a node held at AVDD or
-> AVSS sits inside the clamp window and draws essentially nothing.
+> **A short from an electrode to a rail is not the fault case.** §7.1 note (2) bounds
+> current for **overdrive beyond the rail**, not for a node shorted to a rail: a node held at
+> AVDD or AVSS sits inside the clamp window and draws essentially nothing. The case that
+> matters is a source beyond the rails.
 
-Correct analysis. §7.1 note (2): *"Limit the input current to 10 mA or less if the analog
-input voltage exceeds AVDD + 0.3 V or is less than AVSS − 0.3 V."*
+§7.1 note (2): *"Limit the input current to 10 mA or less if the analog input voltage
+exceeds AVDD + 0.3 V or is less than AVSS − 0.3 V."*
 
 ```
 5.11 kΩ holds the clamp to 10 mA only while the fault source stays within
@@ -301,55 +336,63 @@ if it were.** What actually protects the part is, in order:
 1. **The isolation barrier**, the patient domain has no galvanic path to mains at all.
    This is the primary protection and the reason it is populated by default.
 2. **The TVS array (`D1`-`D5` = TPD4E1B06-DRL)**, which clamps before the series resistance
-   sees full voltage. ~~Its standoff and clamping voltage are not yet specified.~~
-   **SPECIFIED 2026-07-25:** V_RWM ±5.5 V, V_BR 7 V min, **V_CLAMP 10.9 V at 1 A**
-   (SLVSBQ8E Rev E). Residual overdrive is now computed rather than deferred:
+   sees full voltage: V_RWM ±5.5 V, V_BR 7 V min, **V_CLAMP 10.9 V typ at 1 A**
+   (SLVSBQ8E Rev E; no maximum is given). Residual overdrive (calculation, at the typical
+   clamp voltage):
 
    ```
    5.9 V beyond the rail / 5.11 kΩ = 1.15 mA     vs 10 mA abs-max  →  8.7× margin
    ```
 
-   **Verifier IV-20 is CLOSED** (`06_verification.md` §6B). Note V_CLAMP is specified for
-   8/20 µs surge, not DC, the margin is against ESD-class events, which is the TVS's job.
+   Note V_CLAMP is specified for 8/20 µs surge, not DC: the margin is against ESD-class
+   events, which is the TVS's job.
 3. **The 5.11 kΩ itself**, which handles the residual and limits ordinary
    ESD/motion-artifact excursions.
 
 `5.11 kΩ` is adopted on the noise/protection trade above, not on a mains-fault margin it
 does not provide.
 
-### Antialiasing - corrected
+### Antialiasing
 
-> The first issue asserted *"Antialiasing is not this network's job"*, citing §9.3.1.3.3.
-> That is contradicted by **§9.3.2.1.1** (verifier **IV-12**): *"The input R-C antialiasing
-> filters in the system should be chosen such that any interference in frequencies around
-> multiples of fMOD are attenuated sufficiently."* The input RC **does** have an
-> antialiasing role, for interference folded down from around `f_MOD`.
+> **The input RC has an antialiasing role**, for interference folded down from around
+> `f_MOD`. §9.3.2.1.1: *"The input R-C antialiasing filters in the system should be chosen
+> such that any interference in frequencies around multiples of fMOD are attenuated
+> sufficiently."*
 
-`f_MOD = 1.024 MHz`. First-order attenuation at that frequency:
+`f_MOD = 1.024 MHz`. First-order attenuation at that frequency (calculation):
 
 ```
-differential (corner 1557 Hz):   20·log₁₀(1 048 576 / 1557)  = 56.6 dB
-common-mode  (corner 55.6 kHz):  20·log₁₀(1 048 576 / 55 632) = 25.5 dB
+differential (corner 3.16 kHz):  20·log₁₀(1 024 000 / 3156)   = 50.2 dB
+             (4.7 nF alone, 3.31 kHz: 20·log₁₀(1 024 000 / 3313) = 49.8 dB)
+common-mode  (corner 66.3 kHz):  20·log₁₀(1 024 000 / 66 268) = 23.8 dB
 ```
 
-The differential path is well attenuated. **The common-mode path is only 24 dB down at
-`f_MOD`**, adequate for a first-order network but worth stating rather than glossing.
+The differential path is well attenuated. **The common-mode path is only about 24 dB down
+at `f_MOD`**, adequate for a first-order network but worth stating rather than glossing.
 Increasing `C_cm` would improve it and simultaneously worsen CMRR by tightening the
-matching requirement, so 560 pF is held and the residual is recorded.
+matching requirement, so 470 pF is held and the residual is recorded.
 
 ### Filter corners
 
+`C21`-`C28` = **4.7 nF** C0G (0603), the input capacitor of TI's Figure 74 and of the
+ADS1299EEG-FE EVM (SLAU443B), and `C29`-`C44` = **470 pF** C0G (0402), set by the §10.2 ratio
+rule below. Calculation:
+
 ```
-differential:  f = 1/(2π · (R_P+R_N) · C_diff) = 1/(2π · 10.22 kΩ · 10 nF)  = 1557 Hz
-common-mode :  f = 1/(2π · R · C_cm)           = 1/(2π · 5.11 kΩ · 560 pF)  = 55.6 kHz
+differential:  f = 1/(2π · (R_P+R_N) · (C_diff + C_cm/2))
+                 = 1/(2π · 10.22 kΩ · (4.7 nF + 235 pF))                    = 3.16 kHz
+               4.7 nF alone, without the two 470 pF in series across the pair:  3.31 kHz
+common-mode :  f = 1/(2π · R · C_cm)           = 1/(2π · 5.11 kΩ · 470 pF)  = 66.3 kHz
 ```
-`C_cm` is **17.9× smaller** than `C_diff`, inside §10.2: *"the capacitors should be
+**3.16 kHz is the differential corner of the network as built**; 3.31 kHz is the figure for
+`C_diff` on its own.
+`C_cm` is **10× smaller** than `C_diff`, the lower edge of §10.2: *"the capacitors should be
 10 or 20 times smaller than the differential capacitor to ensure their effect of CMRR
 is minimized."* Both C0G/NP0, X5R/X7R are ferroelectric and piezoelectric, and this
 board is worn on a moving face.
 
-Antialiasing is **not** this network's job: §9.3.1.3.3 states the on-chip decimation
-filters *"also provide antialias filtering."* The RC is for RF/EMI rejection.
+The on-chip decimation filters *"also provide antialias filtering"* (§9.3.1.3.3); the
+input RC adds RF/EMI rejection and the attenuation around `f_MOD` computed above.
 
 ---
 
@@ -357,69 +400,48 @@ filters *"also provide antialias filtering."* The RC is for RF/EMI rejection.
 
 | Net | Class | Connected pins | Note |
 |---|---|---|---|
-| `BIASOUT` | A | `U1.63`, `R17.1`, `C20.1`, `R18.1`, `JP2.1` | Amplifier output |
-| `BIASINV` | A | `U1.61`, `R17.2`, `C20.2` | Inverting input; feedback node |
-| `BIASIN` | A | `U1.62`, `JP2.2` | Loop closed through JP2 per §9.3.2.4.1 |
-| `BIASREF` | A | `U1.60`, `TP4`, `C45.1` **(DNP)** | Unused when `BIASREF_INT = 1`; §10.1.1 permits float or AVSS. `C45`'s footprint is kept as an option |
+| `BIASOUT` | A | `U1.63`, `R17.1`, `C20.1`, `C71.1` **(DNP)**, `R18.1`, `JP2.1` | Amplifier output |
+| `BIASINV` | A | `U1.61`, `R17.2`, `C20.2`, `C71.2` **(DNP)** | Inverting input; feedback node. `C71` is an unfitted 0402 footprint in parallel with `C20`, for tuning the loop at bring-up |
+| `BIASIN` | A | `U1.62`, `JP2.2` | `JP2` joins `BIASOUT` to `BIASIN` for the §9.3.2.4.1 options: rerouting the bias drive to an input through the multiplexer, or measuring it (`BIAS_MEAS`). The loop itself is closed by `R17`/`C20` and the electrodes, not by `JP2`. `BIASIN` may float when unused (SBAS499C §10.1.1, p. 61), and the reference firmware never sets `BIAS_MEAS` or selects a `BIASIN` multiplexer setting, so the shunt position has no effect on normal acquisition. Fit the shunt only to use those options |
+| `BIASREF` | A | `U1.60`, `TP4.1`, `C45.1` **(DNP)** | Unused when `BIASREF_INT = 1`; §10.1.1 permits float or AVSS. `TP4` is a 1.5 mm test pad about 6 mm left of the `U1` body (5.9 mm from pin 60); `C45`'s footprint is kept as an option |
+| `BIAS_ELEC` | **PC** | `R18.2`, **`D5.1`** (IO1), `J3.1` | To the bias electrode. `J3.2` is not connected |
 
-> ### DNP convention, **fixed 2026-07-26**
+> ### DNP convention
 >
-> **DNP is a KiCad attribute, not a value-string decoration.**
+> **DNP is a KiCad attribute, not a value-string decoration.** Five footprints carry
+> `(dnp yes)` with a plain part value: `C45` (100n, `BIASREF`), `C71` (1n, `BIASOUT` to
+> `BIASINV`), `C72` and `C73` (470p, `SRB1`/`SRB2` to `AVSS`) and `C74` (10p, `CLK_2M048` to
+> `DGND`). They are in the netlist and on the board, are absent from the BOM and the placement
+> file, and have no solder-paste opening, so an assembler cannot populate them by accident.
+> `C71` to `C74` are bench-tuning positions: they exist because bias-loop stability with real
+> electrodes, the input noise floor and clock-edge behaviour can only be confirmed on hardware.
 >
-> `C45` previously carried value **`100n_DNP`** with the symbol flagged **`(dnp no)`**. That
-> is backwards: KiCad's own DNP mechanism was unused (**zero** `(dnp yes)` in the whole
-> schematic), so the exported BOM read `"C45","100n_DNP","1"`, **telling an assembler to fit
-> one capacitor whose part value is the string "100n\_DNP".** A PCBA house working from that
-> BOM would have populated it.
->
-> Now: **value `100n`, attribute `(dnp yes)`**, and the BOM export carries a **`DNP` column**
-> grouped by `Value,${DNP}` so a DNP part can never merge into a fitted group:
->
-> ```
-> "C1-C5,C7,C8,C10,C12,C14,C18,C49,C55","100n","13",""      <- fitted
-> "C45","100n","1","DNP"                                     <- not fitted
-> ```
->
-> **The BOM now distinguishes 121 parts to fit from 1 DNP**, where before it claimed 122 to
-> fit. `kicad-cli sch export bom --exclude-dnp` produces a stuffing-only BOM if the assembler
-> wants one.
->
-> **Rule for anything added later:** put build attributes in the attribute (`dnp`,
-> `exclude_from_bom`, `on_board`); keep the Value field for the part value. *(`C15`'s
-> `100u_X5R` is not an exception, a dielectric is part of the part value, and specifying the
-> wrong one there is a real ordering error. DNP is not a value.)*
->
-> Fixed in the schematic and in the schematic generator, which hardcoded `(dnp no)` for every
-> part and now threads a real `dnp=` flag.
-| `BIAS_ELEC` | **PC** | `R18.2`, **`D5.ch1`**, `J3.1` | To mastoid electrode |
+> **Convention:** build attributes live in the attribute (`dnp`, `exclude_from_bom`,
+> `on_board`); the Value field holds the part value. `C15`'s
+> `100u_TANT` is not an exception: the part type is part of the value, and the wrong one there
+> is a real ordering error (the BOM line spells out the polymer tantalum and its polarity).
 
-**Feedback network: `R17 = 1 MΩ`, `C20 = 1.5 nF`.** Three sources agree -
-TI Figures 33/34/68, OpenHardwareExG (`R33`/`C33`), and ads1298-breakout (`R65`/`C59`).
-
-> WARNING: **CONTESTED 2026-07-25, conflict C18, decision D1.** TI's own ADS1299EEG-FE EVM uses
-> **392 kΩ ∥ 0.01 µF** here (SLAU443B Fig. 58, `R8` ∥ `C20` between pins 61 and 63), giving a
-> **40.6 Hz** pole instead of 106.1 Hz. The three sources above are **not** as independent as
-> "three" suggests, both community boards trace to the same datasheet figure; the EVM is a
-> genuinely separate TI implementation.
->
-> **DECIDED 2026-07-25 (D1): the BOM default is now `R17` = 392 kΩ, `C20` = 0.01 µF.**
-> 1 MΩ ∥ 1.5 nF is retained as the documented alternate on the same 3-pad footprint, and
-> **Step 8B** of `10_bringup_plan.md` decides between them by measurement. The arithmetic
-> below is left as written for the 1 MΩ case, recompute for 392 kΩ before using it:
-> pole **40.6 Hz**, and DC gain `392 kΩ · N / R_sum` (N = 16 → 19.0 at 330 kΩ, 28.5 at
-> 220 kΩ), i.e. **the loop gain falls by 2.55×**, which is the conservative direction for
-> stability and the reason the 220 kΩ worst case remains covered.
+**Feedback network: `R17 = 1 MΩ` (0402), `C20 = 1 nF` C0G (0603).** Pole 159 Hz
+(calculation): a bandwidth that keeps two or three mains harmonics (50/60 Hz and their
+multiples up to about 150 Hz) inside the loop. The data-sheet example (TI Figures
+33/34/68, followed by OpenHardwareExG `R33`/`C33` and ads1298-breakout `R65`/`C59`) is
+1 MΩ ∥ 1.5 nF, pole 106.1 Hz; TI's ADS1299EEG-FE EVM uses **392 kΩ ∥ 0.01 µF** (SLAU443B
+Fig. 58), pole 40.6 Hz. Both stay possible without a new board: `C20` is a 0603 position and
+the unfitted `C71` (0402) sits in parallel with it, so the pole can be lowered at bring-up
+(`C71` = 1 nF gives 79.6 Hz), and `R17` can be swapped.
 
 ```
-pole      f = 1/(2π · 1 MΩ · 1.5 nF) = 106.1 Hz
+pole      f = 1/(2π · 1 MΩ · 1 nF) = 159.2 Hz
 DC gain   |Vout/Vin| = Rf · N / 330 kΩ          (§10.2, Equation 11)
           N = 12 sensed inputs (6 channels × 2 sides) → 1 MΩ · 12 / 330 kΩ = 36.4
           N = 16 sensed inputs (8 channels × 2 sides) → 1 MΩ · 16 / 330 kΩ = 48.5
 ```
 
-> **Conflict logged, and the evidence is 3-to-2 against the value I first adopted.**
-> The first issue presented this as "§10.2/Eq. 11 says 330 kΩ; Figure 38 draws 220 kΩ",
-> i.e. one-vs-one. The independent verifier searched exhaustively and found (**IV-8**):
+**Loop stability with real electrodes is not established.** It depends on electrode
+impedance and cable capacitance, which no file on this board can supply; it is a bring-up
+measurement, and `C71` is there for it.
+
+> **The datasheet contradicts itself on the internal summing resistance:**
 >
 > | Value | Where |
 > |---|---|
@@ -427,15 +449,12 @@ DC gain   |Vout/Vin| = Rf · N / 330 kΩ          (§10.2, Equation 11)
 > | **330 kΩ** | one sentence of §10.2 (p. 68) + Equation 11 |
 >
 > So it is **three figures against one sentence and one equation**, with §10.2 internally
-> contradicting itself. I adopted the value that appears once. That was not wrong, Eq. 11
-> is the only stated *gain expression*, but presenting it as a 1-vs-1 conflict understated
-> the case for 220 kΩ.
+> contradicting itself. Eq. 11 is the only stated *gain expression*, which is why the gains
+> above use 330 kΩ, but the figures favour 220 kΩ.
 >
 > **Design response: compensate for the worst case, which is 220 kΩ** (highest loop gain,
-> hardest to stabilise): `1 MΩ × 16 / 220 kΩ = 72.7`. `R17`/`C20` sit on a 3-pad footprint
-> so the pole can be retuned at bring-up. Both gain figures are carried forward; neither
-> is silently dropped. **This is a question worth putting to TI**, it is their document
-> that disagrees with itself.
+> hardest to stabilise): `1 MΩ × 16 / 220 kΩ = 72.7`. `R17`, `C20` and the unfitted `C71`
+> let the pole be retuned at bring-up. Both gain figures are kept.
 
 `R18 = 5.11 kΩ` patient-protection resistor in series with the bias electrode, matching
 the input-path series resistance. Neither ads1298-breakout nor Cyton fits one; TI's
@@ -447,18 +466,17 @@ Figure 37 explicitly shows a *"Patient Protection Resistor"* in this position.
 
 | Net | Class | Connected pins | Note |
 |---|---|---|---|
-| `SRB1` | **PC** | `U1.17`, `R19.1` | Global reference bus. *(`R42` removed 2026-07-26 - never emitted, and SRB1 is in use: it goes to an electrode via `J4`.)* |
-| `SRB1_ELEC` | **PC** | `R19.2`, **`D5.ch2`**, `J4.1` | 5.11 kΩ series |
-| `SRB2` | **PC** | `U1.18`, `R20.1` | Per-channel reference. *(`R43` removed 2026-07-26 - same reason as `R42`.)* |
-| `SRB2_ELEC` | **PC** | `R20.2`, **`D5.ch3`**, `J4.2` | 5.11 kΩ series |
+| `SRB1` | **PC** | `U1.17`, `R19.1`, `C72.1` **(DNP)** | Global reference bus. `C72` (470 pF, 0402, unfitted) to `AVSS` is a bench-tuning position beside `R19`. *(No tie-off: SRB1 is in use, it goes to an electrode via `J4`.)* |
+| `SRB1_ELEC` | **PC** | `R19.2`, **`D5.3`** (IO2), `J4.1` | 5.11 kΩ series |
+| `SRB2` | **PC** | `U1.18`, `R20.1`, `C73.1` **(DNP)** | Per-channel reference. `C73` (470 pF, 0402, unfitted) to `AVSS`, as `C72`. *(No tie-off, as for SRB1.)* |
+| `SRB2_ELEC` | **PC** | `R20.2`, **`D5.4`** (IO3), `J4.2` | 5.11 kΩ series |
 
-> **Three separate TVS channels, not one.** The first issue wrote `D5.ch` on all three of
-> `BIAS_ELEC`, `SRB1_ELEC` and `SRB2_ELEC`, which, read literally, as a netlist must be -
-> **shorted the bias and both reference electrodes together.** Verifier **IV-7**. D5 is a
-> quad array; each of the three nets takes its own channel and the fourth is spare.
+> **Three separate TVS channels, not one.** `D5` is a quad array: `BIAS_ELEC`, `SRB1_ELEC`
+> and `SRB2_ELEC` each take their own channel (IO1, IO2, IO3) and IO4 is spare. One shared
+> channel would **short the bias and both reference electrodes together.**
 
-> **The designer's swap report is refuted, do not "fix" it.** SRB1 = pin 17, SRB2 = pin
-> 18, agreed by four independent sources: the ADS1299 datasheet §6 pin diagram; the
+> **SRB1 and SRB2 are not swapped; do not "fix" them.** SRB1 = pin 17, SRB2 = pin 18,
+> agreed by four independent sources: the ADS1299 datasheet §6 pin diagram; the
 > OpenBCI Cyton DesignSpark library (`CGatePinArray` offset 77594 pairing gate-index 19→pad 17
 > and 18→pad 18 against the name list `.RESV1.SRB2.SRB1.VCAP4`); OpenHardwareExG
 > `ads1299.lib` (`X SRB1 17 …` / `X SRB2 18 …`); and the KiCad 10 stock symbol.
@@ -466,10 +484,9 @@ Figure 37 explicitly shows a *"Patient Protection Resistor"* in this position.
 > references, so the Cyton *wire* routing could not be decoded, only its symbol mapping.
 > There is no evidence of a swap anywhere.
 
-~~`R42`/`R43` are DNP 0 Ω pads implementing §10.1.1 *"Tie SRB1 and SRB2 directly to AVSS
-or leave them floating if unused."*~~ **Struck 2026-07-26, they were never emitted, and the
-clause does not apply: both SRB pins go to electrodes at `J4`, so neither is unused.** §10.1.1
-also permits leaving them floating, which is moot here for the same reason.
+**There are no SRB tie-offs (`R42`/`R43` do not exist).** §10.1.1 *"Tie SRB1 and SRB2
+directly to AVSS or leave them floating if unused"* does not apply: both SRB pins go to
+electrodes at `J4`, so neither is unused.
 
 ---
 
@@ -478,83 +495,35 @@ also permits leaving them floating, which is moot here for the same reason.
 | Net | Class | Connected pins | Value | Source |
 |---|---|---|---|---|
 | `VREFP` | A | `U1.24`, `C13.1`, `C14.1` | 10 µF + 0.1 µF to AVSS | §6 *"Connect a minimum 10-µF capacitor to VREFN"* |
-| `VCAP1` | A | `U1.28`, `C15.1` | **100 µF X5R ceramic**, 10 V, 1210. Schematic value is `100u_X5R` | §6 + §11, and decision **D6-C15** |
+| `VCAP1` | A | `U1.28`, `C15.1` (+) | **100 µF polymer tantalum**, 6.3 V, Panasonic POSCAP 6TPE100MAZB (B case, 3.5 × 2.8 mm) on the 1210 land. Schematic value `100u_TANT`, symbol `Device:C_Polarized` | §6 + §11 |
 
-> ### `C15` = **100 µF X5R ceramic**. Not tantalum, not C0G. · decided 2026-07-26
+> ### `C15` = **100 µF polymer tantalum**, polarised, pad 1 (+) = `VCAP1`
 >
-> **Designer decision. This reverses the earlier C0G/tantalum call**, which is why the
-> reasoning is recorded rather than quietly replaced.
+> ADS1299 §11, verbatim: *"in systems where the board is subjected to high- or low-frequency
+> vibration, install a nonferroelectric capacitor, such as a tantalum or class 1 capacitor (C0G
+> or NPO). EIA class 2 and class 3 dielectrics such as (X7R, X5R, X8R, and so forth) are
+> ferroelectric. The piezoelectric property of these capacitors can appear as electrical noise
+> coming from the capacitor. **When using internal reference, noise on the VCAP1 node results
+> in performance degradation.**"*
 >
-> **The dielectric is now specified in the schematic itself**, `C15`'s Value is `100u_X5R`,
-> not `100u`, so it reaches the BOM and the assembler. `C15` is the only capacitor carrying
-> its dielectric in the Value field, deliberately: it is the only one where the wrong choice
-> is either dangerous (a reversed tantalum under a non-polarised symbol) or a measurable
-> performance loss.
+> **CONVEY does use the internal reference** (`CONFIG3` bit 7, `PD_REFBUF` = 1), and a
+> face-worn board is subject to movement, so `VCAP1` gets the nonferroelectric part §11 names.
+> **100 µF in C0G is not a real part**, so the choice is a tantalum; a polymer tantalum is
+> used. TI's own EVM fits a 100 µF X5R ceramic here (SLAU443B `C9`); CONVEY follows §11
+> instead.
 >
-> **What this buys.** The polarity trap is gone. `Device:C` is a **non-polarised** symbol and
-> now correctly describes a non-polarised part; nothing about anode orientation has to reach
-> the footprint or the silkscreen, because there is no anode. TI's own EVM populates exactly
-> this part (SLAU443B `C9`: *CAP CER 100UF 10V X5R 1210*), and **100 µF in C0G is not a real
-> part**, so "C0G or tantalum" in practice only ever meant tantalum.
+> **Polarity is load-bearing.** The schematic symbol is `Device:C_Polarized`, the silkscreen
+> carries a `+` beside pad 1 (`VCAP1`), pad 2 is `AVSS`, and the BOM line states the
+> polarity. Check it in the assembly preview. The 1210 land accepts the B-case part.
 >
-> **What it costs, stated honestly.** ADS1299 §11, verbatim: *"in systems where the board is
-> subjected to high- or low-frequency vibration, install a nonferroelectric capacitor, such as
-> a tantalum or class 1 capacitor (C0G or NPO). EIA class 2 and class 3 dielectrics such as
-> (X7R, X5R, X8R, and so forth) are ferroelectric. The piezoelectric property of these
-> capacitors can appear as electrical noise coming from the capacitor. **When using internal
-> reference, noise on the VCAP1 node results in performance degradation.**"*
->
-> **CONVEY does use the internal reference** (`CONFIG3 = 0xE0`, `PD_REFBUF = 1`), so that last
-> sentence applies. The residual risk is that mechanical excitation of a face-worn board
-> injects piezoelectric noise into VCAP1 **in the 20-500 Hz sEMG band**, and an artifact
-> driven by jaw and laryngeal movement would be **correlated with the very activity being
-> decoded**, which is the failure mode that matters for a movement-correlated sEMG front end.
->
-> **This is settled by measurement, not by argument**, see `10_bringup_plan.md` **Step 2b**,
-> which is a two-minute test. If it fails, the fix is a drop-in tantalum **plus a symbol
-> change to `Device:C_Polarized`**; do not fit one without that change.
->
-> ###  LAYOUT CONSTRAINT, mark `C15` polarity on the silkscreen anyway
->
-> **1210 MLCC and 1210 tantalum share the same land pattern.** Draw the `C15` footprint with a
-> **polarity marker in silkscreen, pad 1 = positive (`VCAP1`), pad 2 = `AVSS`**, even though
-> the part fitted is a non-polarised ceramic and the symbol is `Device:C`.
->
-> **Why, when the fitted part has no polarity.** It makes the Step 2b fallback a **drop-in
-> rework instead of a respin**, and it means a tantalum can never be fitted blind by someone
-> who did not read this file. Costs nothing now; cannot be retrofitted without a new board.
->
-> **Why the design is confident in X5R regardless** (recorded so this is not re-litigated):
-> VCAP1 feeds *"To ADC Reference Inputs"*, it is in the **reference** chain, so its noise is
-> **multiplicative on VREF, not additive to a channel**. At VREF = 4.5 V and gain 12, a
-> piezoelectric artifact reaching even **1 µV** on a 500 µV signal would need
-> ΔVREF/VREF ≈ 2 × 10⁻³ ≈ **9 mV** on VCAP1, orders of magnitude beyond a plausible MLCC
-> piezo EMF, which is itself loaded by this same 100 µF and the internal regulator's low
-> output impedance. **First-principles estimate, not a measurement**, which is exactly why
-> Step 2b still runs.
+> The residual question, whether movement still couples into `VCAP1`, is a two-minute
+> bring-up check, `10_bringup_plan.md` **Step 2b**, run as a confirmation.
 
 | Net | Class | Connected pins | Value | Source |
 |---|---|---|---|---|
 | `VCAP2` | A | `U1.30`, `C16.1` | 1 µF | §6 |
 | `VCAP3` | A | `U1.55`, `C17.1`, `C18.1` | 1 µF ∥ 0.1 µF | §6 |
 | `VCAP4` | A | `U1.26`, `C19.1` | 1 µF | §6 |
-
-**~~C15 dielectric is not optional here.~~ Superseded 2026-07-26, kept as the record of the
-argument, because it is the argument the decision overrode.** §11: *"in systems where the
-board is subjected to high- or low-frequency vibration, install a nonferroelectric capacitor,
-such as a tantalum or class 1 capacitor (C0G or NPO) … The piezoelectric property of these
-capacitors can appear as electrical noise coming from the capacitor. When using internal
-reference, noise on the VCAP1 node results in performance degradation."* The reasoning was:
-*a device worn on a talking face is subjected to vibration by definition.*
-
-**That reasoning is not withdrawn, it is deferred to measurement.** `C15` is now **X5R**
-(designer decision, see the box above), which removes the polarity hazard and matches TI's
-own EVM. The vibration concern is real and untested either way, so it is now a **bring-up
-check (Step 2b)** rather than a component choice made on argument. Two outcomes:
-
-- **Test clean** → X5R stands, and the §11 clause did not apply at this scale of movement.
-- **Test shows movement-correlated noise on VCAP1** → fit a 100 µF tantalum **and change the
-  symbol to `Device:C_Polarized`**, because `Device:C` carries no polarity to the silkscreen.
 
 Both reference designs get this wrong and are **not** followed: ads1298-breakout fits
 22 µF (not 100 µF) and ties VCAP3 straight to the 5 V rail with no capacitor at all;
@@ -568,13 +537,14 @@ match datasheet. (But seem to work fine for us.)"*
 | Net | Class | Connected pins | Note |
 |---|---|---|---|
 | `CLK_OSC` | D | **`Y1.3`** (OUT), `R50.1` | Oscillator output |
-| `CLK_2M048` | D | `R50.2`, `U1.37`, **`U5.10`** (CLK) | **2.048 MHz** master, via `R50 = 100 Ω` series. *(Net was named `CLK_2M097` - a leftover from the superseded 2.097152 MHz clock. Renamed 2026-07-25.)* |
+| `CLK_2M048` | D | `R50.2`, `U1.37`, **`U5.10`** (CLK), `R64.1`, `C74.1` **(DNP)** | **2.048 MHz** master, via `R50 = 330 Ω` series. `R64` = 100 kΩ to `DGND` holds the clock inputs low while `Y1` is in Hi-Z; `C74` (unfitted, 0402) to `DGND` is a bench-tuning position for the clock edge: 2.2 pF to 22 pF C0G, starting with the smallest value, only if the clock at `U1` pin 37 rings (10 pF is the footprint's nominal value). The oscillator is rated for a 15 pF load at its output pin (ASEM1 data sheet); `C74` sits behind `R50`, which limits the edge current to 3.3 V / 330 Ω = 10 mA (calculation). After fitting it, check the levels and edges at `U1` pin 37 as in `10_bringup_plan.md` Step 3 (`04_schematic_spec.md` [5]). |
 | `CLK_32K` | D | **`U5.2`** (Q_F, ÷64), **`U7.11`** (ISO7762 ch E input) | Crosses the barrier to `U7.6` → `R52` → `U8.9` (IMU CLKIN). **`R52`/`C51` are mandatory** - see §9 edge rate |
+| `CLKSEL` | D | `U1.52`, `R21.1`, **`U7.14`** (`OUTB`) | 10 kΩ to DGND ⇒ **CLKSEL = 0 = external clock**, and host-drivable across the barrier |
+| `PWR_GOOD` | D | **`U10.1`** (RESET, open-drain), **`Y1.1`** (tri-state/OE), `R51.1` | Gates the oscillator until DVDD is stable. **`R51` is a pull-UP** - see §7a |
 
-> ### WARNING: **DEFECT FOUND AND FIXED 2026-07-25, the ÷64 tap was on the wrong pin**
+> ### WARNING: **The ÷64 tap is pin 2 (`Q_F`), not pin 7**
 >
-> This row previously read `U5.7 (Q6, ÷64)`. **Pin 7 is `Q_B`, the ÷4 output.** Verified
-> against TI **SCLS160E** Rev E (SN74HC4040), Figure 4-1, rendered at 450 dpi:
+> **Pin 7 is `Q_B`, the ÷4 output.** From TI **SCLS160E** Rev E (SN74HC4040), Figure 4-1:
 >
 > | Pin | 9 | 7 | 6 | 5 | 3 | **2** | 4 |
 > |---|---|---|---|---|---|---|---|
@@ -582,30 +552,21 @@ match datasheet. (But seem to work fine for us.)"*
 > | Divisor | ÷2 | ÷4 | ÷8 | ÷16 | ÷32 | **÷64** | ÷128 |
 > | From 2.048 MHz | 1.024 M | **512 k** | 256 k | 128 k | 64 k | **32.000 k** | 16 k |
 >
-> Taking the clock from pin 7 would have delivered **512 kHz** to the IMU's CLKIN, **16×
-> too fast, and an order of magnitude outside the 31-50 kHz `F_RTC` window**. The IMU would
-> not have locked, and the whole ADC/IMU synchronisation mechanism, the reason this divider
-> exists, would have silently failed at bring-up.
->
-> The pin numbers the design *did* get right from memory were `CLK = 10`, `VCC = 16`,
-> `GND = 8`, all three confirmed. It was the output tap that was wrong, and the "Q6" label
-> masked it: TI letters these outputs `Q_A`-`Q_L`, so there is no pin called "Q6" to check
-> against. **Open item 5 is closed, and it was not a false alarm.**
+> Taking the clock from pin 7 would deliver **512 kHz** to the IMU's CLKIN, **16× too fast,
+> and an order of magnitude outside the 31-50 kHz `F_RTC` window**. The IMU would not lock,
+> and the ADC/IMU synchronisation mechanism, the reason this divider exists, would fail.
+> `CLK = 10`, `VCC = 16`, `GND = 8`. TI letters the outputs `Q_A`-`Q_L`; the KiCad symbol
+> numbers them `Q0`-`Q11`, so pin 2 is `Q5` there. Count divider stages, not labels.
 
-> ### WARNING: **Second defect, `CLR` (pin 11) was not connected**
+> ### **`CLR` (pin 11) is tied to `DGND`**
 >
-> `U5.11` appeared nowhere in this net list. On the SN74HC4040 `CLR` is **active-HIGH**: left
-> floating it is undefined, and if it drifts high the counter is held cleared and never
-> counts. **`U5.11` is now tied to `DGND`.** Added to the `DGND` net above.
-| `CLKSEL` | D | `U1.52`, `R21.1`, **`U7.14`** (`OUTB`) | 10 kΩ to DGND ⇒ **CLKSEL = 0 = external clock**, and host-drivable across the barrier |
+> On the SN74HC4040 `CLR` is **active-HIGH**: left floating it is undefined, and if it
+> drifts high the counter is held cleared and never counts. `U5.11` is on the `DGND` net
+> above.
 
-> ### `JP1` struck 2026-07-26, a second phantom, alongside `J6`
+> ### **There is no CLKSEL jumper (`JP1` does not exist)**
 >
-> This row previously listed **`JP1.2`**. **`JP1` does not exist** in `CONVEY.kicad_sch`, the
-> exported netlist or the BOM, the same class of error as `J6`, found in the same sweep.
->
-> **What the board actually does is better than the documented jumper**, which is why this is
-> struck rather than added:
+> **What the board does instead:**
 >
 > ```
 > CLKSEL   ← R21 10 kΩ to DGND   (defined LOW at power-up, before anything runs)
@@ -615,72 +576,65 @@ match datasheet. (But seem to work fine for us.)"*
 > A jumper would be **redundant against a host-driven line**, and the §11.1 requirement, a
 > defined level at power-up before firmware runs, is already met **twice over**: by `R21`,
 > and by the **F-suffix isolator defaulting its outputs LOW on power loss**. That silicon
-> behaviour was a stated reason for choosing the `F` variant.
->
-> Likely history: `JP1.1` appears in the §11 audit's list of eleven dangling pins that were
-> *"placed, or deleted if they had no function"* (verifier IV-9). **`JP1` was deleted; the
-> surrounding prose was never updated.**
-| `PWR_GOOD` | D | **`U10.1`** (RESET, open-drain), **`Y1.1`** (tri-state/OE), `R51.1` | Gates the oscillator until DVDD is stable. **`R51` is now a pull-UP** - see the note below |
+> behaviour is one reason for the `F` variant.
 
-### 7a. Power-up state - required by §11.1, absent from the first issue
+### 7a. Power-up state - required by §11.1
 
-> **Verifier finding IV-4, and it is a real design gap.** §11.1 (p. 70): *"Before device
-> power up, all digital and analog inputs must be low. At the time of power up, keep all
-> of these signals low until the power supplies have stabilized"* and *"Allow time for the
-> supply voltages to reach their final value, and then begin supplying the master clock
-> signal to the CLK pin."* In the first issue, U1 pins 34-40 were driven **only** by
-> isolator outputs of unspecified default state with no pull-downs, and `Y1` ran the
-> instant DVDD came up. Neither clause was satisfied.
+> §11.1 (p. 70): *"Before device power up, all digital and analog inputs must be low. At the
+> time of power up, keep all of these signals low until the power supplies have stabilized"*
+> and *"Allow time for the supply voltages to reach their final value, and then begin
+> supplying the master clock signal to the CLK pin."* Isolator outputs alone do not hold
+> U1 pins 34-40 in a defined state while the isolated supply comes up, and a free-running
+> `Y1` would supply CLK the instant DVDD rises. The parts below satisfy both clauses.
 
 | Ref | Value | Function |
 |---|---|---|
 | **R44-R49** | 10 kΩ ×6 to `DGND` | Pull-downs on the ISO side of `SPI_DIN_ISO`, `nPWDN_ISO`, `nRESET_ISO`, `START_ISO`, `nCS_ISO`, `SPI_SCLK_ISO` - guarantees all digital inputs are **low** through power-up regardless of isolator default state |
-| **U10** | **TPS3808G33DBV** - fixed 3.3 V threshold, SOT-23-6 | Asserts `PWR_GOOD` only after `DVDD_3V3` is stable. Pins: `RESET` 1, `GND` 2, `MR` 3, `CT` 4, `SENSE` 5, `VDD` 6 (SBVS050M Rev M) |
+| **U10** | **TPS3808G30DBV** - fixed threshold, 2.79 V (3.0 V option), SOT-23-6 | Asserts `PWR_GOOD` only after `DVDD_3V3` is stable. Pins: `RESET` 1, `GND` 2, `MR` 3, `CT` 4, `SENSE` 5, `VDD` 6 (SBVS050M Rev M) |
 | **Y1.1** | tri-state input, driven by `PWR_GOOD` | **CLK is not supplied until the supplies have settled**, per §11.1. ASEM: logic `1` or open = output active; logic `0` = Hi-Z |
-| **R51** | **100 kΩ `PWR_GOOD` → `DVDD_3V3` (PULL-UP)** | **CHANGED 2026-07-25.** Was a 100 kΩ pull-down to `DGND`, which is wrong for the selected part |
-| **C54** | 100 pF, `U10.4` (`CT`) → `DGND` | Sets the reset delay: **1.25 s typ, 0.75 s min** (SBVS050M electrical table) |
+| **R51** | **100 kΩ `PWR_GOOD` → `DVDD_3V3` (PULL-UP)** | Pull-up for the open-drain `RESET` output; a pull-down here would be wrong for this part |
+| **C54** | 100 pF, `U10.4` (`CT`) → `DGND` | Sets the reset delay: **1.25 ms typ, 0.75 ms min, 1.75 ms max** (SBVS050M electrical table, `CT` = 100 pF row) |
 | **C55** | 0.1 µF, `U10.6` (`VDD`) → `DGND` | Supervisor decoupling, per the datasheet's pin note |
 | **C56** | 0.01 µF, `Y1.4` → `DGND` | Oscillator bypass - Abracon specifies this **between pins 2 and 4** |
 
-> ### WARNING: **`R51` polarity was wrong for an open-drain supervisor, corrected**
+> ### WARNING: **`R51` must be a pull-up**
 >
-> TPS3808's `RESET` is an **open-drain output** requiring a pull-up of 10 kΩ-1 MΩ. The
-> original `R51` was a 100 kΩ **pull-down to `DGND`**, which would have fought the pull-up
-> and held `PWR_GOOD` low permanently, **the oscillator would never have been enabled.**
+> TPS3808's `RESET` is an **open-drain output** requiring a pull-up of 10 kΩ-1 MΩ. A
+> pull-down to `DGND` there would hold `PWR_GOOD` low permanently: **the oscillator would
+> never be enabled.**
 >
-> Correct behaviour with a pull-up: during start-up `RESET` is actively driven **low**, so
+> Behaviour with the pull-up: during start-up `RESET` is actively driven **low**, so
 > `PWR_GOOD` is low and `Y1` is in Hi-Z, the §11.1 requirement is still met, and met more
 > robustly than by a passive pull-down. After the delay expires `RESET` releases and `R51`
 > pulls `PWR_GOOD` high, enabling the oscillator.
 >
-> **Delay budget.** `C54` = 100 pF gives **1.25 s typ / 0.75 s min**, comfortably over the
-> ≥ 200 ms the design requires for `VCAP1` (100 µF) to charge past 1.1 V. Tying `CT` to
-> `VDD` instead would give 300 ms typ but only **180 ms min**, below the 200 ms target, so
-> the capacitor is the deliberate choice. The cost is ~1 s of start-up delay, which is
-> irrelevant for a research harness.
+> **Delay budget.** `C54` = 100 pF gives **1.25 ms typ (0.75 ms to 1.75 ms)**. That delay
+> only lets `DVDD_3V3` settle before the oscillator starts; it does **not** cover the
+> `V(VCAP1) > 1.1 V` precondition or `t_POR` (= 2¹⁸ `t_CLK` = 128.0 ms at 2.048 MHz). `VCAP1`
+> (100 µF) charges only after `nPWDN` is released, which takes of the order of a second
+> (estimate). The host firmware covers it: it releases `nPWDN` and `nRESET`, waits **4 s**
+> with no SPI traffic, and only then sends the reset pulse (`firmware/README.md`).
 >
 > `MR` (pin 3) is tied to `DVDD_3V3` (it has an internal 90 kΩ pull-up, but tying it is
 > explicit); `SENSE` (pin 5) monitors `DVDD_3V3` directly, no divider needed on the fixed
-> 3.3 V variant.
-
-The ≥200 ms supervisor delay also covers the `V(VCAP1) > 1.1 V` precondition, which with a
-100 µF VCAP1 dominates `t_POR` (= 2¹⁸ `t_CLK` = 128.0 ms at 2.048 MHz).
+> threshold variant.
 
 > Note the `nPWDN_ISO` / `nRESET_ISO` pull-downs hold the device **in** power-down and
-> reset at start-up, which is the wanted state. Firmware releases them after the
-> supervisor deasserts.
+> reset at start-up, which is the wanted state. Firmware releases them, then waits as
+> above.
 
 ### 7b. CLK contention on the internal-oscillator strap
 
-> **Verifier finding IV-16.** §9.3.2.2 Table 6: with `CLKSEL = 1` and `CONFIG1.CLK_EN = 1`,
-> the CLK pin status is *"Output: internal clock oscillator"*. With `Y1` hard-wired to pin
-> 37, that strap would have the ADS1299 driving into the oscillator's output.
+> §9.3.2.2 Table 6: with `CLKSEL = 1` and `CONFIG1.CLK_EN = 1`, the CLK pin status is
+> *"Output: internal clock oscillator"*. With `Y1` wired to pin 37, that setting would have
+> the ADS1299 driving into the oscillator's output.
 
 Two mitigations, both applied:
-1. **`R50 = 100 Ω`** in series between `Y1` and pin 37 limits contention current to
-   ≈33 mA worst case rather than a hard short.
-2. ~~**`JP1` is documented as a bring-up/debug strap only.**~~ **Updated 2026-07-26, `JP1`
-   does not exist; the mitigation is stronger without it.** CONVEY's operating configuration
+1. **`R50 = 330 Ω`** in series between `Y1` and pin 37 limits contention current to
+   about 10 mA (3.3 V / 330 Ω, estimate) rather than a hard short. The host firmware also
+   refuses any `CONFIG1` value with `CLK_EN` (bit 5) set and keeps `CLKSEL_H` low
+   (`firmware/README.md`).
+2. **There is no CLKSEL strap.** CONVEY's operating configuration
    is **always `CLKSEL = 0`**, because the IMU synchronisation scheme depends on the shared
    external clock. With no strap, `CLKSEL` is held low by `R21` and can only be raised
    **deliberately, by the host driving `J1.11` through the isolator**, there is no jumper a
@@ -703,15 +657,12 @@ characterization point (*"All specifications are at … external fCLK = 2.048 MH
 (min 31 / **typ 32** / max 50 kHz). Both parts run at their nominal clock; nothing is
 off-characterization.
 
-> **This reverses an interim decision, and the reason is worth recording.** An earlier
-> issue of this document specified **2.097152 MHz** so that ÷64 would give exactly
-> 32.768 kHz, because **version 1.2** of the IMU datasheet states the FIFO timestamp scaling
-> as a *fixed* `32.768/30`. **version 1.6 §12.7 replaces that with `32.768 / RTC Frequency`** -
-> parameterised, and works its example at **32 kHz**. The constant that motivated the
-> change does not exist in current silicon documentation. Reverting fixes verifier finding
-> **IV-15** (off the characterization point), removes an oscillator sourcing risk
-> (2.048 MHz is a common part; 2.097152 MHz is not), and puts the ADS1299 exactly on the
-> tabulated 4000 SPS noise row with no √f scaling.
+> **Why not 2.097152 MHz.** That clock would give exactly 32.768 kHz after ÷64, which
+> matters only for a *fixed* `32.768/30` FIFO timestamp scaling. DS-000347 version 1.6 §12.7
+> gives the scaling as `32.768 / RTC Frequency`, parameterised, and works its example at
+> **32 kHz**. 2.048 MHz keeps the ADS1299 on its characterization point and exactly on the
+> tabulated 4000 SPS noise row with no √f scaling, and it is a common oscillator frequency
+> (2.097152 MHz is not).
 
 **Firmware note.** version 1.6 §12.7 also documents `TMST_RES`. With `TMST_RES = 1` the
 timestamp resolution becomes one RTC clock period, so at ODR 1 kHz the FIFO value is
@@ -720,11 +671,11 @@ all.** Prefer this mode.
 
 `R21` implements the datasheet's own instruction for two-state mode pins: §6 footnote (1)
 *"Set the two-state mode setting pins high to DVDD or low to DGND through 10-kΩ
-resistors."* ~~JP1 allows strapping to DVDD for internal-oscillator mode.~~ **`JP1` does not
-exist (struck 2026-07-26).** `R21` alone implements the footnote; the host can drive the pin
-high through `U7.14` if internal-oscillator mode is ever wanted.
+resistors."* There is no strap to DVDD (`JP1` does not exist): `R21` alone implements the
+footnote, and the host can drive the pin high through `U7.14` if internal-oscillator mode is
+ever wanted.
 
-> **Defect not inherited from OpenHardwareExG:** that design leaves CLKSEL with *no* pull
+> **OpenHardwareExG is not followed here:** that design leaves CLKSEL with *no* pull
 > resistor on either side of its barrier, so the pin is undefined from power-up until
 > firmware runs `digitalWrite(PIN_CLKSEL, HIGH)`. CONVEY straps it in hardware.
 
@@ -739,47 +690,29 @@ high through `U7.14` if internal-oscillator mode is ever wanted.
 | `GPIO3` | D | `U1.45`, `R24.1` | 10 kΩ to DGND |
 | `GPIO4` | D | `U1.46`, `R25.1` | 10 kΩ to DGND |
 
-> ### `J6` struck 2026-07-26, it was specified here but **never existed on the board**
+> ### **There is no GPIO / mode-select header (`J6` does not exist)**
 >
-> This table previously listed `J6.1`-`J6.4` on these four nets, and `04_schematic_spec.md`
-> named `J6` as the mode-select header. **`J6` appears nowhere in `CONVEY.kicad_sch`, the
-> exported netlist or the BOM**, the shipped design has only `J1`-`J5`. The exported netlist
-> confirms each GPIO net carries exactly two nodes: the ADS1299 pin and its pull-down.
->
-> **Struck from the documents rather than added to the board**, on the designer's decision.
-> CONVEY is a single-purpose sEMG harness with electrodes at fixed facial sites; a
-> mode-select jumper has no use here, the 58 × 38 mm board is tight, and the design's own
-> hardware-vs-firmware analysis (`04_schematic_spec.md`) already concludes that mode
-> selection is a **register write, not a jumper**.
->
-> **This makes the design *more* datasheet-conformant, not less**, see the note below.
+> The board's connectors are `J1`-`J5`. Each GPIO net carries exactly two nodes: the ADS1299
+> pin and its pull-down. CONVEY's electrodes sit at fixed sites, so a mode-select jumper has
+> no use, and the hardware-vs-firmware analysis (`04_schematic_spec.md` [10]) concludes that
+> mode selection is a **register write, not a jumper**.
 
-> **Citation corrected (verifier IV-11 and IV-14).** The first issue attributed the GPIO
-> termination sentence to **§10.1.1**. It is not there, §10.1.1 covers analog inputs, the
-> bias amplifier, BIASREF, SRB1/SRB2, unused digital inputs, DRDY and DAISY_IN, and does
-> **not** mention GPIO. The sentence is from the **§6 Pin Functions table**, GPIO1-4 rows.
-> The first issue also quoted *"10-kΩ"* where the datasheet reads **"≥10-kΩ"**.
-
-Correct citations:
+Citations for the GPIO termination (it is in the §6 table, not §10.1.1, which does not
+mention GPIO):
 - **§6 Pin Functions** (GPIO1-4 rows): *"General-purpose input/output pin n. Connect to
   DGND with a ≥10-kΩ resistor if unused."*
 - **§9.3.2.3**: *"If configured as inputs, these pins must be driven (do not float). The
   GPIO pins are set as inputs after power-on or after a reset."* and *"The pins should be
   shorted to DGND if not used."*
 
-**Updated 2026-07-26, after `J6` was struck.** The datasheet conditions the pull-downs on
-*"if unused"*, and with `J6` gone, **GPIO1-4 are unambiguously unused.** Both citations now
-apply directly and unconditionally:
+The datasheet conditions the pull-downs on *"if unused"*, and **GPIO1-4 are unused.** Both
+citations apply directly and unconditionally:
 
 - §6 makes the ≥10 kΩ pull-down the plain datasheet case for an unused GPIO.
 - §9.3.2.3 independently requires it regardless, because **the default state after every
   reset is *input*** and an input must be driven, not floated.
 
-`R22`-`R25` are therefore **mandatory on two independent grounds**, with no conditional
-attached. *(The earlier wording said `J6` "makes these pins potentially used", which softened
-the first issue's blanket "mandatory, not optional" claim. With `J6` struck, that softening no
-longer applies, the first issue's stronger reading turns out to be the correct one here, and
-nothing about the fitted hardware changes.)*
+`R22`-`R25` are therefore **mandatory on two independent grounds**.
 
 ---
 
@@ -795,16 +728,16 @@ Signals crossing, with direction relative to the patient-isolated domain:
 | Reset | `nRESET_ISO` | `nRESET` | HOST → ISO |
 | Power-down | `nPWDN_ISO` | `nPWDN` | HOST → ISO |
 | Start | `START_ISO` | `START` | HOST → ISO |
-| Clock select | `CLKSEL_HOST` | `CLKSEL_H` | HOST → ISO - **the only way to raise `CLKSEL`.** `R21` holds it low by default *(was "optional; JP1 straps by default" - `JP1` does not exist, struck 2026-07-26)* |
+| Clock select | `CLKSEL` | `CLKSEL_H` | HOST → ISO - **the only way to raise `CLKSEL`.** `R21` holds it low by default, and the host firmware keeps `CLKSEL_H` low |
 | SPI data out | `SPI_DOUT_ISO` | `SPI_MISO` | ISO → HOST - **must NOT be shared with the IMU, see below** |
 | Data ready | `nDRDY_ISO` | `nDRDY` | ISO → HOST |
 | **32.000 kHz clock** | `CLK_32K` | `CLK_32K_H` | **ISO → HOST** |
 
 **Requirement: ≥7 forward + ≥3 reverse channels, 3.3 V both sides, reinforced rating.**
 
-**SELECTED 2026-07-25: `U6` = ISO7761F-DW (5F/1R), `U7` = ISO7762F-DW (4F/2R) = 9F/3R**,
+**Selected: `U6` = ISO7761F-DW (5F/1R), `U7` = ISO7762F-DW (4F/2R) = 9F/3R**,
 two spare forward channels. Reinforced per DIN EN IEC 60747-17, 5000 V_RMS in **DW**.
-Pins below are read from TI **SLLSER1H** Rev H, Table 4-1 (`datasheets/`).
+Pins below are read from TI **SLLSER1H** Rev H, Table 4-1 (`DATASHEETS.md`).
 
 > WARNING: **DW, not DBQ.** The SSOP (DBQ-16) variant of the same die is rated **3000 V_RMS** and
 > is not a drop-in substitute for a patient-connected barrier. Specify `ISO7761FDW` /
@@ -835,7 +768,7 @@ Pins below are read from TI **SLLSER1H** Rev H, Table 4-1 (`datasheets/`).
 | Ch | Host-side pin | Net (host) | ISO-side pin | Net (ISO) | Direction |
 |---|---|---|---|---|---|
 | A | **2** IN | `START` | **15** OUT | `START_ISO` | → |
-| B | **3** IN | `CLKSEL_H` | **14** OUT | `CLKSEL_HOST` | → |
+| B | **3** IN | `CLKSEL_H` | **14** OUT | `CLKSEL` | → |
 | C | **4** IN | **tie to `GND_HOST`** | **13** OUT | *(spare, leave open)* | → |
 | D | **5** IN | **tie to `GND_HOST`** | **12** OUT | *(spare, leave open)* | → |
 | E | **6** OUT | `CLK_32K_H` → `R52` | **11** IN | `CLK_32K` | ← |
@@ -850,14 +783,10 @@ Pins below are read from TI **SLLSER1H** Rev H, Table 4-1 (`datasheets/`).
 
 **Propagation-delay budget for the clock channel.** The 32.000 kHz CLKIN crosses one
 isolator channel. Isolator propagation delay is a *fixed* offset, not jitter, so it
-shifts the IMU sampling phase by a constant that calibrates out. **Now checked against the
-selected part rather than bounded:** t_PD max **18.5 ns** at 3.3 V against the
+shifts the IMU sampling phase by a constant that calibrates out. For the selected part,
+t_PD max is **18.5 ns** at 3.3 V against the
 **31.25 µs** CLKIN period = **0.059 % of one cycle**. Pulse-width distortion, the number
 that actually matters, is **5.9 ns max** → duty shifts 50 % → 50.019 %.
-
-> **Corrected 2026-07-25.** This paragraph previously computed against a **30.5 µs** period,
-> which is 1/32.768 kHz, left over from the superseded 32.768 kHz clock plan. The design
-> runs 2.048 MHz ÷ 64 = **32.000 kHz → 31.25 µs**. The conclusion was unaffected.
 
 ### WARNING: Edge rate - `R52`/`C51` are mandatory, not optional
 
@@ -875,27 +804,26 @@ U7.6 ──[ R52 1 kΩ ]──┬── U8.9  (IMU CLKIN)
 
 τ = 22 ns → 10-90 % rise ≈ **48 ns**, an order of magnitude inside the 5-500 ns window at
 both ends. Duty-cycle error 0.31 %, so `tHIGHRTC` stays at ~15.6 µs against a 1 µs minimum.
-**Place `R52`/`C51` at the IMU, not at the isolator.** Full derivation:
-`11_part_selection.md` §6.
+**Place `R52`/`C51` at the IMU, not at the isolator.** On the board `C51` is 1.1 mm from
+`U8.9`, and `R52` sits between the two parts, 7.5 mm from `U8.9` and 9.3 mm from `U7.6` (pad
+centre to pad centre). Full derivation: `11_part_selection.md` §6.
 
 ---
 
 ## 9B. Isolated LDOs `U3`, `U4` - TPS7A4901-DGN
 
-Pins read from TI **SBVS121E** Rev E (`datasheets/`). 8-pin HVSSOP PowerPAD:
+Pins read from TI **SBVS121E** Rev E (`DATASHEETS.md`). 8-pin HVSSOP PowerPAD:
 
 `OUT` = 1 · `FB` = 2 · `NC` = 3 · `GND` = 4 · `EN` = 5 · `NR/SS` = 6 · **`DNC` = 7** · `IN` = 8
 
 > WARNING: **Pin 7 is DNC and TI means it literally:** *"Do not connect. Do not route this pin to
 > any electrical net, not even GND or IN."* This is **not** the same as pin 3 (`NC`), which
-> may be left open **or** tied to GND. A layout that grounds pin 7 out of habit is a defect.
+> may be left open **or** tied to GND. A layout that grounds pin 7 out of habit is wrong.
 > **PowerPAD** solders to the plane for thermal.
 
 ### The part is adjustable - a feedback divider is required
 
-**This was missing from the design.** `U3`/`U4` were specified functionally, so no feedback
-network existed in the BOM. TPS7A4901 has no fixed-voltage option; without the divider the
-output is undefined. Added here.
+TPS7A4901 has no fixed-voltage option; without the divider the output is undefined.
 
 TI's Equation 5: `R1 = R2 × (VOUT / VFB(nom) − 1)`, **VFB(nom) = 1.185 V**.
 TI's Equation 4 constrains the lower resistor: `VREF(max) / R2 > 5 µA` → **R2 < 242.4 kΩ**.
@@ -903,45 +831,62 @@ TI's Equation 4 constrains the lower resistor: `VREF(max) / R2 > 5 µA` → **R2
 
 | LDO | Rail | R1 (OUT→FB) | R2 (FB→GND) | V_OUT achieved | Error |
 |---|---|---|---|---|---|
-| `U3` | `AVDD_5V` | **`R53` = 324 kΩ 1 %** | **`R54` = 100 kΩ 1 %** | **5.024 V** | +0.49 % |
+| `U3` | `AVDD_5V` | **`R53` = 324 kΩ 0.1 %** | **`R54` = 100 kΩ 0.1 %** | **5.024 V** | +0.49 % |
 | `U4` | `DVDD_3V3` | **`R55` = 178 kΩ 1 %** | **`R56` = 100 kΩ 1 %** | **3.294 V** | −0.17 % |
 
 Both inside spec: AVDD §7.3 range is 4.75-5.25 V; DVDD range is 1.8-3.6 V. Divider current
-is 11.85 µA, comfortably above the 5 µA stability floor.
+is 11.85 µA, comfortably above the 5 µA stability floor. `R53`/`R54` are 0.1 % parts so the
+AVDD window, with the 1.176 V to 1.212 V reference range of SBVS121E and its 100 nA maximum
+feedback current (32 mV through `R53`), is 4.95 V to 5.18 V, inside 4.75 V to 5.25 V
+(calculation); `R55`/`R56` must be 1 % or better because the `U10` threshold margin
+assumes it. If the 0.1 % `R53` is out of stock, a 1 % part is the accepted fallback, with a
+wider AVDD window.
+
+**Feed-forward capacitors.** `C69` (10 nF, across `R53`, `AVDD_5V` to `U3_FB`) and `C70`
+(10 nF, across `R55`, `DVDD_3V3` to `U4_FB`) are the C_FF of SBVS121E §9.1.4 and Figure 29.
+They improve power-supply rejection below 200 kHz and lower the output noise at output
+voltages above the reference. They also change the loop, so LDO stability with them fitted
+is a bring-up check; a different value or an open position can be fitted without a new
+board.
 
 | Net | Connected pins | Note |
 |---|---|---|
-| `AVDD_5V` | `U3.1`, `R53.1` | plus the rail connections in §1 |
-| `U3_FB` | `U3.2`, `R53.2`, `R54.1` | keep this node small - high impedance |
-| `AVSS` | `U3.4`, `R54.2`, `C52.2` | |
+| `AVDD_5V` | `U3.1`, `R53.1`, `C69.1` | plus the rail connections in §1 |
+| `U3_FB` | `U3.2`, `R53.2`, `R54.1`, `C69.2` | keep this node small - high impedance. On the top layer, no via |
+| `AVSS` | `U3.4`, `U3.9`, `R54.2`, `C52.2` | `U3.9` = PowerPAD |
 | `U3_NRSS` | `U3.6`, `C52.1` | **`C52` = 10 nF** |
-| `V_ISO_IN` | `U3.8`, `U3.5` (`EN` tied to `IN`) | `EN` may tie to `IN` if unused, per Table 4-1 |
-| `DVDD_3V3` | `U4.1`, `R55.1` | plus §1 |
-| `U4_FB` | `U4.2`, `R55.2`, `R56.1` | |
-| `AVSS` | `U4.4`, `R56.2`, `C53.2` | |
+| `V_ISO_IN` | `U3.8`, `U3.5` (`EN` tied to `IN`), `C64.1` | `EN` may tie to `IN` if unused, per Table 4-1 |
+| `DVDD_3V3` | `U4.1`, `R55.1`, `C70.1` | plus §1 |
+| `U4_FB` | `U4.2`, `R55.2`, `R56.1`, `C70.2` | On the top layer, no via |
+| `AVSS` | `U4.4`, `U4.9`, `R56.2`, `C53.2` | `U4.9` = PowerPAD |
 | `U4_NRSS` | `U4.6`, `C53.1` | **`C53` = 10 nF** |
-| `V_ISO_IN` | `U4.8`, `U4.5` | |
+| `V_ISO_IN` | `U4.8`, `U4.5`, `C65.1` | |
 | - | `U3.3`, `U4.3` (`NC`) | open or GND |
 | - | **`U3.7`, `U4.7` (`DNC`)** | **no net, no copper** |
 
-> **`C52`/`C53` = 10 nF is what buys the 15.4 µV_RMS noise figure**, the NR/SS capacitor
-> bypasses the internal band-gap. Fit it on **both** LDOs, the digital one included: DVDD
-> noise reaches the analog domain through the ADC's own supply rejection. It also sets
-> soft-start, t_SS = 1.4 × C_NR/SS = **14 ms**, which sits comfortably inside the ≥ 200 ms
-> `U10` supervisor window that gates `Y1`, no interaction.
+> **`C52`/`C53` = 10 nF is the noise-reduction capacitor**: it bypasses the internal
+> band-gap. Fit it on **both** LDOs, the digital one included: DVDD noise reaches the analog
+> domain through the ADC's own supply rejection. Data sheet figures (SBVS121E, 10 Hz to
+> 100 kHz): **15.4 µV_RMS** with C_NR/SS = 10 nF at V_OUT = V_REF, and **21.15 µV_RMS** at
+> V_OUT = 5 V with C_NR/SS = C_FF = 10 nF (V_IN 6.2 V), the data-sheet condition closest to
+> `U3` on this board. The board's own rail noise is not known until it is built. `C52`/`C53` also set soft-start,
+> t_SS = 1.4 × C_NR/SS = **14 ms**.
 
-### Consequence for D4 - the DC-DC output voltage now has a hard floor
+### The DC-DC output voltage has a floor for optimal LDO performance
 
-TI's rule: `VIN − VOUT − VDO(max) ≥ 1 V` for optimal performance, with VDO(max) = 600 mV at
-150 mA. For `AVDD_5V`:
+SBVS121E (p. 16) states dropout headroom `VIN − VOUT − VDO(max)` *"for optimal performance
+must be at least 1 V"*, with VDO(max) = 600 mV at 150 mA. It is a condition for optimal
+performance, not an operating limit. For `AVDD_5V`:
 
 ```
 VIN ≥ 5.0 + 0.6 + 1.0 = 6.6 V     ← the isolated rail must clear this
 ```
 
-**So `V_ISO_IN` ≥ 6.6 V, and the 9 V target in `11_part_selection.md` §5 is correct with
-2.4 V to spare.** A 5 V→5 V isolated module is inadequate here; it is
-unworkable.
+**So `V_ISO_IN` ≥ 6.6 V for optimal performance.** `U2` is the REM1-0512S, 5 V in and 12 V out
+(nominal, unregulated; about 12.3 to 12.4 V at this board's load, read from the REM1
+deviation-versus-load curve, rising toward +24 % (about 14.9 V) at no load),
+which clears the floor with room to spare; the LDOs accept up to 36 V. A
+5 V→5 V isolated module would not work here.
 
 ---
 
@@ -949,131 +894,315 @@ unworkable.
 
 | Block | Nets | Note |
 |---|---|---|
-| MCU header `J1` | `SPI_SCLK`, `SPI_MOSI`, `SPI_MISO`, `nCS`, `nDRDY`, `nRESET`, `nPWDN`, `START`, `V3V3_HOST`, `GND_HOST` | 2.54 mm, MCU-agnostic. **Not wired to any specific dev-board footprint.** 3.3 V logic confirmed from §7.3: DVDD range **1.8-3.6 V**, so 3.3 V sits inside it. |
-| IMU `U8` | `SPI_*` (own `nCS_IMU`), `IMU_INT1`, **`CLK_32K_H`**, `V3V3_HOST` | ICM-42688-P. Shares the host SPI bus with its own chip select. Placed **host-side** so its switching activity is outside the microvolt analog domain and its traffic never crosses the barrier. **Pin map below.** *(Net was written `CLK_32K768_H` - a leftover from the superseded 32.768 kHz plan. Corrected 2026-07-25.)* |
+| MCU header `J1` (1×15) | pin 1 `J1_3V3`, 2 `GND_HOST`, 3 `SPI_SCLK`, 4 `SPI_MOSI`, 5 `SPI_MISO`, 6 `nCS`, 7 `nDRDY`, 8 `nRESET`, 9 `nPWDN`, 10 `START`, 11 `CLKSEL_H`, 12 `nCS_IMU`, 13 `IMU_INT1`, 14 `SPI_MISO_IMU`, 15 `GND_HOST` | 2.54 mm, MCU-agnostic. **Not wired to any specific dev-board footprint.** 3.3 V logic confirmed from §7.3: DVDD range **1.8-3.6 V**, so 3.3 V sits inside it. Pin 1 reaches `V3V3_HOST` only through `JP3` (open by default, §1): the board is powered from `J5`, and only signals and ground are shared with the host. |
+| IMU `U8` | `SPI_SCLK`, `SPI_MOSI`, `SPI_MISO_IMU`, `nCS_IMU` (pulled up by `R65`), `IMU_INT1`, **`IMU_CLKIN`** (from `CLK_32K_H` via `R52`), `V3V3_HOST` | ICM-42688-P. Shares `SPI_SCLK`/`SPI_MOSI` with the ADS1299 and has its own chip select and its own data-out line. Placed **host-side**, so its supply and ground currents stay outside the microvolt analog domain. Its SPI clock and data-in are the same host lines that feed `U6`, so IMU transfers do toggle two isolator channels and the isolated `SPI_SCLK_ISO`/`SPI_DIN_ISO` nets (with the ADS1299 deselected); only `nCS_IMU`, `IMU_INT1` and the IMU data-out stay host-side. `R65` (10 kΩ to `V3V3_HOST`) keeps the IMU deselected while the host is not driving `nCS_IMU`. **Pin map below.** |
+| Power `J5`, `D6`, `U11`, `U9` | `V_IN`, `V_IN_D`, `V_IN_F`, `V3V3_HOST`, `GND_HOST` | 5 V from a USB power bank or a 5 V adaptor; the eFuse locks out anything above 5.73 V (design value; 5.83 V at the worst-case threshold, §1b). The isolation barrier is what makes a mains adaptor acceptable for the patient side. |
 
 ### `U8` - ICM-42688-P, LGA-14
 
-Pins read from TDK **DS-000347 version 1.6 §4.1**, Table 10 (`datasheets/`).
+Pins read from TDK **DS-000347 version 1.6 §4.1**, Table 10 (`DATASHEETS.md`).
 VDD and VDDIO ranges are both **1.71-3.6 V** (§ *Features*), so 3.3 V is valid on both.
 
 | Pin | Name | Net | Note |
 |---|---|---|---|
-| 1 | `AP_SDO / AP_AD0` | **`SPI_MISO_IMU`** | 4-wire SPI data out. **Its own net - see the bus-contention defect below** |
-| 2 | `RESV` | open **or** `GND_HOST` | *"No Connect or Connect to GND"* |
-| 3 | `RESV` | open **or** `GND_HOST` | as above |
+| 1 | `AP_SDO / AP_AD0` | **`SPI_MISO_IMU`** | 4-wire SPI data out. **Its own net - see the bus-contention note below** |
+| 2 | `RESV` | `GND_HOST` | *"No Connect or Connect to GND"*; grounded on this board |
+| 3 | `RESV` | `GND_HOST` | as above |
 | 4 | `INT1 / INT` | `IMU_INT1` | push-pull or open drain |
 | 5 | `VDDIO` | `V3V3_HOST` | |
 | 6 | `GND` | `GND_HOST` | **the only true ground pin** |
 | **7** | `RESV` | **`GND_HOST` - mandatory** | §4.1 says *"Connect to GND"*, **not** the optional wording used for 2/3/10/11 |
 | 8 | `VDD` | `V3V3_HOST` | |
-| **9** | `INT2 / FSYNC / CLKIN` | **`CLK_32K_H` via `R52`** | see the edge-rate note in §9 |
-| 10 | `RESV` | open **or** `GND_HOST` | |
-| 11 | `RESV` | open **or** `GND_HOST` | |
+| **9** | `INT2 / FSYNC / CLKIN` | **`IMU_CLKIN`** (`CLK_32K_H` via `R52`, `C51` to `GND_HOST`) | see the edge-rate note in §9 |
+| 10 | `RESV` | `GND_HOST` | grounded on this board |
+| 11 | `RESV` | `GND_HOST` | grounded on this board |
 | 12 | `AP_CS` | `nCS_IMU` | dedicated chip select |
 | 13 | `AP_SCL / AP_SCLK` | `SPI_SCLK` | |
 | 14 | `AP_SDA / AP_SDIO / AP_SDI` | `SPI_MOSI` | 4-wire SPI data in |
 
-> **The design assumed two grounds; the part has one.** `U8.‹gnd›` and `U8.‹gnd-io›` in §1
-> were placeholders for separate GND and IO-ground pins. The ICM-42688-P has a **single**
-> `GND` (pin 6). Pin 7 is a reserved pin that TI/InvenSense require be tied to GND, so both
-> placeholders resolve onto `GND_HOST`, but for different reasons, and pin 7 is not an
-> optional tie.
+> **The part has one ground.** The ICM-42688-P has a **single** `GND` (pin 6). Pin 7 is a
+> reserved pin that DS-000347 §4.1 says to connect to GND; unlike pins 2/3/10/11 (*"No
+> Connect or Connect to GND"*), it is not an optional tie. All of them are on `GND_HOST`.
 >
 > **Pin 9 is multiplexed.** Using it as `CLKIN` consumes `INT2` and `FSYNC`. The design uses
 > `INT1` (pin 4) for the data-ready interrupt, so nothing is lost, but a later request for
 > a second interrupt or frame-sync input has nowhere to go.
 
-> ### WARNING: **DEFECT FOUND BY ERC 2026-07-25, the IMU could not share the MISO line**
+> ### WARNING: **The IMU cannot share the ADS1299's MISO line**
 >
-> The design placed `U8.1` (`AP_SDO`) and `U7.7` (ISO7762 channel F output) on the **same
-> `SPI_MISO` net**, on the stated basis that the IMU *"shares the host SPI bus with its own
-> chip select."* **KiCad ERC flagged it: `Pins of type Output and Output are connected`.**
+> Bus sharing works because a de-selected slave tri-states its MISO. The ADS1299 does
+> exactly that, but its `DOUT` reaches the host *through the isolator*, and **ISO776x has no
+> output enable**: its pin table carries only `INx`, `OUTx`, `VCC1/2` and `GND1/2`. Its output
+> is push-pull and **always driving**. On a shared line, whenever the host selected the IMU,
+> the isolator would fight the IMU's `AP_SDO` driver: two push-pull outputs shorted together
+> (KiCad ERC reports it as `Pins of type Output and Output are connected`), corrupting every
+> IMU transaction and stressing both parts.
 >
-> **The reasoning was sound for a normal SPI slave and wrong for this one.** Bus sharing
-> works because a de-selected slave tri-states its MISO. The ADS1299 does exactly that. But
-> its `DOUT` reaches the host *through the isolator*, and **ISO776x has no output enable** -
-> confirmed from its pin table, which carries only `INx`, `OUTx`, `VCC1/2` and `GND1/2`.
-> Its output is push-pull and **always driving**. So whenever the host selected the IMU, the
-> isolator would have been fighting the IMU's `AP_SDO` driver: two push-pull outputs shorted
-> together, corrupting every IMU transaction and stressing both parts.
+> **So the IMU has its own return line, `SPI_MISO_IMU`, on `J1.14`.** No extra components;
+> the host header carries one more pin. `SPI_MISO` has exactly two endpoints (`U7.7` →
+> `J1.5`) and `SPI_MISO_IMU` two (`U8.1` → `J1.14`).
 >
-> **Fix applied:** the IMU gets its own return line, **`SPI_MISO_IMU`**, on `J1.14`. Zero
-> extra components, the host header simply carries one more pin. `SPI_MISO` now has exactly
-> two endpoints (`U7.7` → `J1.5`) and `SPI_MISO_IMU` two (`U8.1` → `J1.14`).
+> **The host software consequence:** the host cannot read both devices on one SPI peripheral's MISO.
+> Either use two SPI peripherals, or mux in firmware. `08_acquisition_contract.md` §17 spells
+> this out for the host.
 >
-> **the host software consequence:** the host cannot read both devices on one SPI peripheral's MISO.
-> Either use two SPI peripherals, or mux in firmware. Recorded here because
-> `08_stage2_contract.md` describes a shared bus.
->
-> **Second, related defect, `SPI_DOUT_ISO` floated.** `R44`-`R49` pull down the six
-> *forward* isolator inputs, but nothing held `SPI_DOUT_ISO`, the isolator input fed by the
-> ADS1299's `DOUT`. When the ADS1299 is de-selected that pin goes Hi-Z and the isolator
-> input floats, undefined logic, and a CMOS input at mid-rail draws crossbar current.
-> **`R57` = 10 kΩ to `DGND`** added.
-| Power `U9`, `J5` | `V_IN`, `V3V3_HOST`, `GND_HOST` | Accepts AC-DC adaptor **or** battery - the barrier is what makes that safe. |
+> **`SPI_DOUT_ISO` must not float.** `R44`-`R49` pull down the six *forward* isolator
+> outputs on the isolated side; `SPI_DOUT_ISO` is the isolator input fed by the ADS1299's
+> `DOUT`. When the ADS1299 is de-selected that pin goes Hi-Z, and a floating CMOS input at
+> mid-rail is undefined logic and draws crossbar current.
+> **`R57` = 10 kΩ to `DGND`** holds it.
 
 ---
 
-## 11. Check 6J - net sanity (performed by hand; ERC does not apply under a partial netlist)
+## 11. Net sanity
 
-**Issue 1 of this document reported PASS on four of these six checks and was wrong on
-three of them.** An independent verifier, given only the datasheet and this table and none
-of my reasoning, found the errors. Results below are post-correction; the full record is in
-`06_verification.md`.
+| Check | Result |
+|---|---|
+| Every net has ≥2 endpoints | **PASS.** All 100 connected nets have at least two pins. The 29 single-pin blocks are intentional no-connects, listed in §13b. `BIASREF` is used only through `TP4` and the unfitted `C45` (§10.1.1 permits floating it). |
+| **KiCad ERC** | **PASS - 0 errors**, run as part of `hardware/kicad/verify_board.py --gate`. The exported `CONVEY.net` holds **155 components** and **129 net blocks: 100 connected nets** (98 named, plus the two LED anode nets KiCad names `Net-(D7-A)` and `Net-(D8-A)`) and **29 single-pin `unconnected-*` blocks**, each an intentional no-connect (listed in §13b). The two cases ERC is most likely to catch on this board, output-vs-output contention on `SPI_MISO` and a floating `SPI_DOUT_ISO`, are designed out (§10). |
+| No duplicate refdes | **PASS.** The 155 designators are **C1-C74, R1-R25, R44-R65, D1-D8, U1-U11, Y1, J1-J5, JP2, JP3, FB1, NB1, TP4, H1-H4**. Five capacitors are unfitted footprints (`C45`, `C71`-`C74`); `H1`-`H4` are unplated mounting holes with no pad and no net; `JP3` is a solder jumper made of copper only. **`R26`-`R43`, `J6` and `JP1` do not exist** (no unused input or SRB pin to tie off, no mode header, no CLKSEL jumper). The three fiducials `FID1`-`FID3` exist only on the board, not in the schematic. |
+| Every pin on exactly one net, or explicitly unconnected | **PASS for every part.** `U1` 64/64 against the datasheet pin table; every other part by the pad-net parity check of `verify_board.py --gate`, which compares each board pad with this netlist. The open pins are the 29 `unconnected-*` blocks of §13b. |
+| Net names used consistently | **PASS.** Every ISO-side digital net carries `_ISO`; no two nets differ only by case or separator. |
+| **Power/ground nets terminate at a source** | **PASS.** `V_IN_F` is fed by `U11.5`, `V3V3_HOST` by `U9.5`, `V_ISO_IN` by `U2.7` with its isolated return `U2.6` on `AVSS`, `AVDD_5V` by `U3.1` and `DVDD_3V3` by `U4.1` (§1). |
+| **Power-up input state (§11.1)** | **PASS** - see §7a. |
 
-| Check | Issue 1 | **Issue 2 (now)** |
-|---|---|---|
-| Every net has ≥2 endpoints | claimed PASS | **PASS.** Issue 1 had **eleven** zero- or single-endpoint items: `NB1` (prose only), `JP3`, `TP1/2/3/5/6`, `Y1.gnd`, `D6.K`, `JP1.1`, `U6/U7.vdd2`, `R42.2`, `R43.2`, `C45.2`. All now placed, or deleted if they had no function. `BIASREF` remains a deliberate single electrical endpoint (§10.1.1 permits floating). **Which was which - clarified 2026-07-26, because the ambiguity is what produced two phantoms.** **PLACED:** `NB1`, `Y1.gnd`, `D6.K`, `U6/U7.vdd2`, `C45` (as `100n_DNP`). **DELETED:** `JP3`, `TP1/2/3/5/6`, **`JP1`**, **`R42`/`R43`**. The deletions were correct, but this document went on citing `JP1`, `R42` and `R43` for another day - see the `CLKSEL` and `SRB1`/`SRB2` rows. `J6` was never emitted at all and is struck separately. |
-| **KiCad ERC** | not previously runnable | **PASS - 0 violations, 2026-07-25.** `kicad-cli 10.0.1`, `--severity-all`. Schematic emitted to `hardware/kicad/CONVEY.kicad_sch` from this table; netlist exported to `CONVEY.net` (**at that first emission: 120 net blocks, 126 symbols**. *Current, re-counted at the 2026-07-26 pre-layout audit: **121 net blocks = 93 real + 28 `unconnected-*`**, **134 symbols = 129 real components = 128 fitted + 1 DNP**. The growth is `F1`; the "126" was a symbol count, not a component count - see `12_late_verification.md` for the authoritative definitions.*). Every single-node net in the export is an intentional `no_connect`. **ERC found two real defects that this table's hand checks had missed** - the `SPI_MISO` output-vs-output contention and the floating `SPI_DOUT_ISO`; both fixed above. Two further ERC hits were artefacts of the first emission (`JP2`, `TP4`, `C45` omitted from the generator, not from the design). |
-| No duplicate refdes | claimed PASS | **PASS - re-confirmed 2026-07-26 after the fuse addition.** Now **R1-R25, R44-R57, C1-C63**, U1-U10, plus Y1, D1-D6, **F1**, FB1, NB1, **J1-J5**, **JP2**, TP4. *(`C57`-`C63` added at the pre-layout audit - manufacturer-required host-side decoupling, see §5.)* `F1` is the only new designator since 2026-07-25 and collides with nothing (`FB1` is a distinct prefix). **Corrected 2026-07-26 - this line asserted three things that are not on the board.** It read *"J1-J6"* and *"JP1-JP2"*: **`J6` and `JP1` were specified in this document but never emitted** to the schematic, netlist or BOM. Both are now struck - the design has **five connectors and one jumper**. The resistor range also read "R1-R57" continuously, but **`R26`-`R43` do not exist either** (unused-input and SRB tie-off DNPs - CONVEY uses all 8 channels and both SRB pins, so they have no function). Verified by diffing every claimed refdes against the exported netlist. Added: `R52` (1 kΩ CLKIN edge), `R53`-`R56` (LDO feedback dividers), `C51` (22 pF CLKIN edge), `C52`/`C53` (10 nF LDO NR/SS), `C54` (100 pF supervisor delay), `C55` (0.1 µF supervisor decoupling), `C56` (0.01 µF oscillator bypass). **`R51` kept its number but changed function** - 100 kΩ pull-**up**, not pull-down. No overlap. |
-| Every pin on exactly one net, or explicitly unconnected | claimed PASS for U1 | **PASS for U1 (64/64, verified twice - by me and cold by the verifier).** Still **NOT ESTABLISHED** for U2-U10: pin tables unread, by design (§0). |
-| Net names used consistently | claimed PASS | **PASS - independently confirmed.** Every ISO-side digital net carries `_ISO`; no two nets differ only by case or separator. |
-| **Power/ground nets terminate at a source** | claimed PASS | **Issue 1 FAILED this and reported PASS.** `AVDD_5V` listed no LDO output at all, while §1 put "U3/U4 out" on `DVDD_3V3` - the document contradicted itself. Worse, `U2`'s **isolated return was on no net**, so the entire patient-side ground had no path back to the DC-DC. Both fixed in §1. |
-| Refdes collisions vs the prior document | PASS | **PASS.** The prior document's `R17`/`R18`-vs-`R13-R16` and `C36`-vs-`C37/C38` collisions are not reproduced. |
-| **Power-up input state (§11.1)** | not checked | **Now checked and implemented** - see §7a. Issue 1 satisfied neither §11.1 clause. |
+### Full-scale and LSB
 
-### Full-scale and LSB - added (verifier IV-19)
-
-Issue 1 fixed gain-12 operation and cited the Table 3 noise figure without ever stating
-the full-scale range or the LSB in this document. From §9.3.1.3.2 Equation 5, VREF = 4.5 V:
+At gain 12, from §9.3.1.3.2 Equation 5 with VREF = 4.5 V:
 
 | Gain | Full scale | Span | LSB |
 |---|---|---|---|
 | **12** (sEMG default) | **±375 mV** | 750 mV | **44.703 nV** |
 | 24 | ±187.5 mV | 375 mV | 22.352 nV |
 
-Complete table for all seven gains is in `08_stage2_contract.md` §2.
+Complete table for all seven gains is in `08_acquisition_contract.md` §2.
 
 ---
 
 ## 12. What is not yet in this net list
 
-*Updated 2026-07-25 after the pin-fill pass.*
+**Nothing.** Every pin is read from its manufacturer's datasheet (§0, `DATASHEETS.md`):
 
-1. ~~Pin numbers for U2, U3, U4, U5, U6, U7, U8, U9~~ → **CLOSED 2026-07-26. Nothing is
-   outstanding.** `U3`, `U4`, `U6`, `U7`, `U8` were filled 2026-07-25; `U2`, `U5`, `U9`,
-   `U10`, `Y1` were filled 2026-07-25/26 and then **re-verified against their own
-   datasheets on 2026-07-26**, all five now held in `datasheets/`. Every pin was correct.
-   See `12_late_verification.md`.
-2. ~~`U5` (74HC4040) pin numbers are quoted from memory~~ → **CLOSED. Verified twice.**
-   First against TI **SCLS160E** Rev E on 2026-07-25, which found the ÷64 tap on the wrong
-   pin (`Q_B` pin 7 = ÷4 instead of `Q_F` pin 2 = ÷64) and `CLR` floating; both fixed in §7.
-   Re-confirmed 2026-07-26 from Figure 4-1 rendered at 400 dpi, and cross-checked against
-   the exported KiCad netlist (`U5` pin 2 → `CLK_32K`). **There is no from-memory pinout
-   left in this document.**
-3. ~~TVS array channel-to-pin mapping for D1-D5~~ → **done, §3.** Note the map is
-   **DRL-package-specific**.
-4. Electrode connector J2 pin order, ~~depends on the channel-map decision~~ **the map is
-   decided (CONVEY-MAP-1.0)**, so J2's order can now be assigned; it has not been done here
-   because it is a mechanical/harness question, not an electrical one.
-5. ~~`Y1`'s pinout is inherited from TI's EVM convention and its own datasheet is not
-   held~~ → **CLOSED 2026-07-26.** `Y1` = **ASEM1-2.048MHZ**; Abracon **ASEM** Rev P is in
-   `datasheets/`. Its p. 4 pin table, rendered at 400 dpi, reads **1 = Standby, 2 = GND,
-   3 = Output, 4 = Vdd**, the 4-pad convention was right, and it is now *read* rather than
-   *inherited*. The datasheet also confirms `C56` (0.01 µF between pins 2 and 4) verbatim,
-   and the tri-state polarity used at `Y1.1`. **`ASEM1` is not a series name: the `1` is the
-   supply-voltage code for 3.3 V**, which closes checklist item 3 outright, see
-   `12_late_verification.md`.
+1. **All IC pins** are read from the datasheets, including `U2`, `U5`, `U9`, `U10` and `Y1`.
+2. **`U5` (74HC4040)**: TI **SCLS160E** Rev E Figure 4-1, ÷64 = `Q_F` pin 2, `CLR` (pin 11)
+   tied to `DGND` (§7). The exported KiCad netlist agrees (`U5` pin 2 → `CLK_32K`).
+3. **TVS array channel-to-pin mapping for D1-D5**: §3. The map is **DRL-package-specific**.
+4. **Electrode connector J2 pin order**: `ELEC_1P` = pin 1, `ELEC_1N` = pin 2, … `ELEC_8N` =
+   pin 16. `J2` is a 2×08 right-angle header, so odd pins form one row and even pins the
+   other, and each channel's P and N sit opposite each other.
+5. **`Y1` = ASEM1-2.048MHZ**: Abracon **ASEM** Rev P, p. 4 pin table, **1 = Standby,
+   2 = GND, 3 = Output, 4 = Vdd**. The datasheet also specifies `C56` (0.01 µF between pins 2
+   and 4) and the tri-state polarity used at `Y1.1`. **`ASEM1` is not a series name: the `1`
+   is the supply-voltage code for 3.3 V**.
 
-**Nothing on this list is open except item 4 (J2 pin order), which is a harness question.**
+What remains open lies outside the net list: electrode positions on a real face, the items
+to settle before ordering (`../fab/README_ORDERING.md`), and the bring-up measurements
+(`10_bringup_plan.md`).
+
+---
+
+## 13. Component list - every part in `CONVEY.net`
+
+Values and footprints exactly as in the netlist (KiCad value strings, KiCad footprint
+names). 155 components: **144 fitted parts** (137 SMD parts for the assembler's placement
+file and 7 through-hole parts fitted by hand; together the 144 designators of the BOM),
+**5 unfitted footprints**, and **6 board features with no part** (`H1`-`H4`, `JP3`, the test
+pad `TP4`). The three fiducials `FID1`-`FID3` exist only on the board.
+
+| Refs | Qty | Value | Footprint | State | Role |
+|---|---|---|---|---|---|
+| C1-C3, C8, C10, C14, C18, C49, C55, C57-C61, C68 | 15 | `100n` | `Capacitor_SMD:C_0402_1005Metric` | fitted | supply decoupling (§1a); `C14` VREFP, `C18` VCAP3, `C55` U10 |
+| C4, C5, C7, C12, C16, C17, C19, C47 | 8 | `1u` | `Capacitor_SMD:C_0402_1005Metric` | fitted | AVDD/DVDD pin capacitors, VCAP2-VCAP4, `U9` output |
+| C6, C9, C11, C13, C46, C50, C64-C66 | 9 | `10u` | `Capacitor_SMD:C_0805_2012Metric` | fitted | LDO outputs (`C6`, `C11`), AVDD1, VREFP, inputs of `U9`, `U2`, `U3`, `U4` |
+| C15 | 1 | `100u_TANT` | `Capacitor_SMD:C_1210_3225Metric` | fitted | VCAP1, polymer tantalum, polarised (§6) |
+| C20 | 1 | `1n` | `Capacitor_SMD:C_0603_1608Metric` | fitted | bias-loop feedback, C0G (§4) |
+| C21-C28 | 8 | `4n7` | `Capacitor_SMD:C_0603_1608Metric` | fitted | differential input filter, C0G (§3) |
+| C29-C44 | 16 | `470p` | `Capacitor_SMD:C_0402_1005Metric` | fitted | common-mode input filter, C0G (§3) |
+| C45 | 1 | `100n` | `Capacitor_SMD:C_0402_1005Metric` | not fitted (DNP) | BIASREF option |
+| C48 | 1 | `10u` | `Capacitor_SMD:C_1206_3216Metric` | fitted | `V_ISO_IN` at the `U2` output, 25 V |
+| C51 | 1 | `22p` | `Capacitor_SMD:C_0402_1005Metric` | fitted | IMU CLKIN edge (§9) |
+| C52, C53, C56, C63, C67, C69, C70 | 7 | `10n` | `Capacitor_SMD:C_0402_1005Metric` | fitted | LDO NR/SS (`C52`, `C53`), oscillator bypass, IMU VDDIO, eFuse dV/dt, LDO feed-forward (`C69`, `C70`) |
+| C54 | 1 | `100p` | `Capacitor_SMD:C_0402_1005Metric` | fitted | `U10` reset delay |
+| C62 | 1 | `2u2` | `Capacitor_SMD:C_0603_1608Metric` | fitted | IMU VDD |
+| C71 | 1 | `1n` | `Capacitor_SMD:C_0402_1005Metric` | not fitted (DNP) | bias-loop tuning position, in parallel with `C20` |
+| C72, C73 | 2 | `470p` | `Capacitor_SMD:C_0402_1005Metric` | not fitted (DNP) | SRB1/SRB2 to AVSS tuning positions |
+| C74 | 1 | `10p` | `Capacitor_SMD:C_0402_1005Metric` | not fitted (DNP) | clock-edge tuning position, `CLK_2M048` to DGND |
+| D1-D5 | 5 | `TPD4E1B06` | `Package_TO_SOT_SMD:SOT-563` | fitted | electrode TVS arrays, DRL package |
+| D6 | 1 | `reverse-prot_B5819W` | `Diode_SMD:D_SOD-123` | fitted | reverse-polarity Schottky, cathode toward `U11` |
+| D7 | 1 | `RED` | `LED_SMD:LED_0603_1608Metric` | fitted | POWER LED |
+| D8 | 1 | `BLUE` | `LED_SMD:LED_0603_1608Metric` | fitted | STATUS LED (isolated side) |
+| FB1 | 1 | `0R` | `Resistor_SMD:R_0805_2012Metric` | fitted | AVDD1 link, ferrite optional |
+| H1-H4 | 4 | `MountingHole_M3` | `MountingHole:MountingHole_3.2mm_M3` | unplated hole, no part | M3 mounting holes; nylon hardware at least at `H3`/`H4` |
+| J1 | 1 | `MCU_HDR` | `Connector_PinHeader_2.54mm:PinHeader_1x15_P2.54mm_Vertical` | fitted | host header |
+| J2 | 1 | `ELECTRODES` | `Connector_PinHeader_2.54mm:PinHeader_2x08_P2.54mm_Horizontal` | fitted | electrode header, right-angle |
+| J3 | 1 | `JST_ZH_BIAS` | `CONVEY:JST_ZH_B2B-ZR_1x02_P1.50mm_Vertical` | fitted | bias electrode, 3.4 mm solder-tail ZH header |
+| J4 | 1 | `JST_ZH_SRB` | `CONVEY:JST_ZH_B2B-ZR_1x02_P1.50mm_Vertical` | fitted | SRB1/SRB2 electrodes, 3.4 mm solder-tail ZH header |
+| J5 | 1 | `JST_PH_PWR_IN` | `Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical` | fitted | 5 V power input; a ZH plug does not mate |
+| JP2 | 1 | `BIAS_LOOP` | `Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical` | fitted | BIASOUT to BIASIN link, header + shunt; the shunt is needed only for the §9.3.2.4.1 options (§4) |
+| JP3 | 1 | `3V3_LINK` | `Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm` | solder jumper, open, no part | `J1` pin 1 to `V3V3_HOST`, open by default |
+| NB1 | 1 | `0R_star` | `Resistor_SMD:R_0805_2012Metric` | fitted | AVSS-DGND star bond |
+| R1-R16, R18-R20 | 19 | `5.11k` | `Resistor_SMD:R_0805_2012Metric` | fitted | series resistors, 0.1 % thin film |
+| R17 | 1 | `1M` | `Resistor_SMD:R_0402_1005Metric` | fitted | bias-loop feedback |
+| R21-R25, R44-R49, R57, R65 | 13 | `10k` | `Resistor_SMD:R_0402_1005Metric` | fitted | CLKSEL, GPIO, isolated-side pull-downs, `SPI_DOUT_ISO` pull-down, `nCS_IMU` pull-up (`R65`) |
+| R50 | 1 | `330` | `Resistor_SMD:R_0402_1005Metric` | fitted | clock series resistor |
+| R51, R56, R64 | 3 | `100k` | `Resistor_SMD:R_0402_1005Metric` | fitted | `PWR_GOOD` pull-up, `U4` feedback bottom, clock pull-down |
+| R52 | 1 | `1k` | `Resistor_SMD:R_0402_1005Metric` | fitted | IMU CLKIN edge |
+| R53 | 1 | `324k_0.1%` | `Resistor_SMD:R_0402_1005Metric` | fitted | `U3` feedback top, 0.1 % |
+| R54 | 1 | `100k_0.1%` | `Resistor_SMD:R_0402_1005Metric` | fitted | `U3` feedback bottom, 0.1 % |
+| R55 | 1 | `178k` | `Resistor_SMD:R_0402_1005Metric` | fitted | `U4` feedback top, 1 % |
+| R58 | 1 | `1.5k` | `Resistor_SMD:R_0603_1608Metric` | fitted | POWER LED |
+| R59 | 1 | `330` | `Resistor_SMD:R_0603_1608Metric` | fitted | STATUS LED |
+| R60 | 1 | `51k_0.1%` | `Resistor_SMD:R_0402_1005Metric` | fitted | eFuse divider top, 0.1 % |
+| R61 | 1 | `5.6k_0.1%` | `Resistor_SMD:R_0402_1005Metric` | fitted | eFuse divider middle, 0.1 % |
+| R62 | 1 | `15k_0.1%` | `Resistor_SMD:R_0402_1005Metric` | fitted | eFuse divider bottom, 0.1 % |
+| R63 | 1 | `2k` | `Resistor_SMD:R_0402_1005Metric` | fitted | eFuse current limit |
+| TP4 | 1 | `TP_BIASREF` | `TestPoint:TestPoint_Pad_D1.5mm` | bare test pad, no part | BIASREF test pad, about 6 mm left of the `U1` body |
+| U1 | 1 | `ADS1299IPAG` | `Package_QFP:TQFP-64_10x10mm_P0.5mm` | fitted | ADS1299 |
+| U2 | 1 | `REM1-0512S` | `CONVEY:REM1-0512S_SIP7` | fitted | isolated DC-DC, 5 V to 12 V |
+| U3, U4 | 2 | `TPS7A4901` | `CONVEY:TPS7A4901_HVSSOP-8-1EP_3x3mm_P0.65mm_ThermalVias` | fitted | isolated LDOs, AVDD 5 V and DVDD 3.3 V |
+| U5 | 1 | `SN74HC4040` | `Package_SO:TSSOP-16_4.4x5mm_P0.65mm` | fitted | ÷64 counter |
+| U6 | 1 | `ISO7761FDW` | `CONVEY:SOIC-16W_7.5x10.3mm_P1.27mm_8mmCreepage` | fitted | isolator, 5 forward / 1 reverse |
+| U7 | 1 | `ISO7762FDW` | `CONVEY:SOIC-16W_7.5x10.3mm_P1.27mm_8mmCreepage` | fitted | isolator, 4 forward / 2 reverse |
+| U8 | 1 | `ICM-42688-P` | `CONVEY:ICM-42688-P_LGA-14_3x2.5mm_P0.5mm` | fitted | IMU |
+| U9 | 1 | `TLV70233` | `Package_TO_SOT_SMD:SOT-23-5` | fitted | host 3.3 V LDO |
+| U10 | 1 | `TPS3808G30` | `Package_TO_SOT_SMD:SOT-23-6` | fitted | DVDD supervisor |
+| U11 | 1 | `TPS259631DDAR` | `CONVEY:Texas_HTSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.4x3.1mm_ThermalVias` | fitted | eFuse |
+| Y1 | 1 | `ASEM1-2.048MHZ` | `CONVEY:ASEM1-2.048MHZ_3.2x2.5mm` | fitted | 2.048 MHz oscillator |
+
+### 13b. Net index - every net block in `CONVEY.net`
+
+Pins in `refdes.pin` form. The 29 `unconnected-*` blocks at the end are single pins left open
+on purpose (spare TVS and isolator channels, unused counter outputs, `NC`/`DNC`/`RESERVED`
+pins, `J3.2`, the eFuse fault output).
+
+| Net | Pins | Connected pins |
+|---|---|---|
+| `AVDD1_5V` | 4 | C8.1, C9.1, FB1.2, U1.54 |
+| `AVDD_5V` | 16 | C1.1, C2.1, C3.1, C4.1, C5.1, C6.1, C7.1, C69.1, FB1.1, R53.1, U1.19, U1.21, U1.22, U1.56, U1.59, U3.1 |
+| `AVSS` | 61 | C1.2, C2.2, C3.2, C4.2, C5.2, C6.2, C7.2, C8.2, C9.2, C11.2, C13.2, C14.2, C15.2, C16.2, C17.2, C18.2, C19.2, C29.2, C30.2, C31.2, C32.2, C33.2, C34.2, C35.2, C36.2, C37.2, C38.2, C39.2, C40.2, C41.2, C42.2, C43.2, C44.2, C45.2, C48.2, C52.2, C53.2, C64.2, C65.2, C72.2, C73.2, D1.2, D2.2, D3.2, D4.2, D5.2, NB1.1, R54.2, R56.2, U1.20, U1.23, U1.25, U1.32, U1.53, U1.57, U1.58, U2.6, U3.4, U3.9, U4.4, U4.9 |
+| `BIASIN` | 2 | JP2.2, U1.62 |
+| `BIASINV` | 4 | C20.2, C71.2, R17.2, U1.61 |
+| `BIASOUT` | 6 | C20.1, C71.1, JP2.1, R17.1, R18.1, U1.63 |
+| `BIASREF` | 3 | C45.1, TP4.1, U1.60 |
+| `BIAS_ELEC` | 3 | D5.1, J3.1, R18.2 |
+| `CLKSEL` | 3 | R21.1, U1.52, U7.14 |
+| `CLKSEL_H` | 2 | J1.11, U7.3 |
+| `CLK_2M048` | 5 | C74.1, R50.2, R64.1, U1.37, U5.10 |
+| `CLK_32K` | 2 | U5.2, U7.11 |
+| `CLK_32K_H` | 2 | R52.1, U7.6 |
+| `CLK_OSC` | 2 | R50.1, Y1.3 |
+| `DGND` | 36 | C10.2, C12.2, C49.2, C50.2, C54.2, C55.2, C56.2, C59.2, C60.2, C74.2, D8.1, NB1.2, R21.2, R22.2, R23.2, R24.2, R25.2, R44.2, R45.2, R46.2, R47.2, R48.2, R49.2, R57.2, R64.2, U1.31, U1.33, U1.41, U1.49, U1.51, U5.8, U5.11, U6.9, U7.9, U10.2, Y1.2 |
+| `DVDD_3V3` | 23 | C10.1, C11.1, C12.1, C49.1, C50.1, C55.1, C56.1, C59.1, C60.1, C70.1, R51.2, R55.1, R59.1, U1.48, U1.50, U4.1, U5.16, U6.16, U7.16, U10.3, U10.5, U10.6, Y1.4 |
+| `ELEC_1N` | 3 | D1.3, J2.2, R2.1 |
+| `ELEC_1P` | 3 | D1.1, J2.1, R1.1 |
+| `ELEC_2N` | 3 | D1.6, J2.4, R4.1 |
+| `ELEC_2P` | 3 | D1.4, J2.3, R3.1 |
+| `ELEC_3N` | 3 | D2.3, J2.6, R6.1 |
+| `ELEC_3P` | 3 | D2.1, J2.5, R5.1 |
+| `ELEC_4N` | 3 | D2.6, J2.8, R8.1 |
+| `ELEC_4P` | 3 | D2.4, J2.7, R7.1 |
+| `ELEC_5N` | 3 | D3.3, J2.10, R10.1 |
+| `ELEC_5P` | 3 | D3.1, J2.9, R9.1 |
+| `ELEC_6N` | 3 | D3.6, J2.12, R12.1 |
+| `ELEC_6P` | 3 | D3.4, J2.11, R11.1 |
+| `ELEC_7N` | 3 | D4.3, J2.14, R14.1 |
+| `ELEC_7P` | 3 | D4.1, J2.13, R13.1 |
+| `ELEC_8N` | 3 | D4.6, J2.16, R16.1 |
+| `ELEC_8P` | 3 | D4.4, J2.15, R15.1 |
+| `GND_HOST` | 31 | C46.2, C47.2, C51.2, C57.2, C58.2, C61.2, C62.2, C63.2, C66.2, C67.2, C68.2, D7.1, J1.2, J1.15, J5.2, R62.2, R63.2, U2.2, U6.8, U7.4, U7.5, U7.8, U8.2, U8.3, U8.6, U8.7, U8.10, U8.11, U9.2, U11.1, U11.9 |
+| `GPIO1` | 2 | R22.1, U1.42 |
+| `GPIO2` | 2 | R23.1, U1.44 |
+| `GPIO3` | 2 | R24.1, U1.45 |
+| `GPIO4` | 2 | R25.1, U1.46 |
+| `IMU_CLKIN` | 3 | C51.1, R52.2, U8.9 |
+| `IMU_INT1` | 2 | J1.13, U8.4 |
+| `IN1N` | 4 | C21.2, C30.1, R2.2, U1.15 |
+| `IN1P` | 4 | C21.1, C29.1, R1.2, U1.16 |
+| `IN2N` | 4 | C22.2, C32.1, R4.2, U1.13 |
+| `IN2P` | 4 | C22.1, C31.1, R3.2, U1.14 |
+| `IN3N` | 4 | C23.2, C34.1, R6.2, U1.11 |
+| `IN3P` | 4 | C23.1, C33.1, R5.2, U1.12 |
+| `IN4N` | 4 | C24.2, C36.1, R8.2, U1.9 |
+| `IN4P` | 4 | C24.1, C35.1, R7.2, U1.10 |
+| `IN5N` | 4 | C25.2, C38.1, R10.2, U1.7 |
+| `IN5P` | 4 | C25.1, C37.1, R9.2, U1.8 |
+| `IN6N` | 4 | C26.2, C40.1, R12.2, U1.5 |
+| `IN6P` | 4 | C26.1, C39.1, R11.2, U1.6 |
+| `IN7N` | 4 | C27.2, C42.1, R14.2, U1.3 |
+| `IN7P` | 4 | C27.1, C41.1, R13.2, U1.4 |
+| `IN8N` | 4 | C28.2, C44.1, R16.2, U1.1 |
+| `IN8P` | 4 | C28.1, C43.1, R15.2, U1.2 |
+| `J1_3V3` | 2 | J1.1, JP3.1 |
+| `Net-(D7-A)` | 2 | D7.2, R58.2 |
+| `Net-(D8-A)` | 2 | D8.2, R59.2 |
+| `PWR_GOOD` | 3 | R51.1, U10.1, Y1.1 |
+| `SPI_DIN_ISO` | 3 | R45.1, U1.34, U6.14 |
+| `SPI_DOUT_ISO` | 3 | R57.1, U1.43, U7.10 |
+| `SPI_MISO` | 2 | J1.5, U7.7 |
+| `SPI_MISO_IMU` | 2 | J1.14, U8.1 |
+| `SPI_MOSI` | 3 | J1.4, U6.3, U8.14 |
+| `SPI_SCLK` | 3 | J1.3, U6.2, U8.13 |
+| `SPI_SCLK_ISO` | 3 | R44.1, U1.40, U6.15 |
+| `SRB1` | 3 | C72.1, R19.1, U1.17 |
+| `SRB1_ELEC` | 3 | D5.3, J4.1, R19.2 |
+| `SRB2` | 3 | C73.1, R20.1, U1.18 |
+| `SRB2_ELEC` | 3 | D5.4, J4.2, R20.2 |
+| `START` | 2 | J1.10, U7.2 |
+| `START_ISO` | 3 | R49.1, U1.38, U7.15 |
+| `U10_CT` | 2 | C54.1, U10.4 |
+| `U11_DVDT` | 2 | C67.1, U11.2 |
+| `U11_EN` | 3 | R60.2, R61.1, U11.3 |
+| `U11_ILM` | 2 | R63.1, U11.7 |
+| `U11_OVLO` | 3 | R61.2, R62.1, U11.8 |
+| `U3_FB` | 4 | C69.2, R53.2, R54.1, U3.2 |
+| `U3_NRSS` | 2 | C52.1, U3.6 |
+| `U4_FB` | 4 | C70.2, R55.2, R56.1, U4.2 |
+| `U4_NRSS` | 2 | C53.1, U4.6 |
+| `V3V3_HOST` | 13 | C47.1, C57.1, C58.1, C61.1, C62.1, C63.1, JP3.2, R65.2, U6.1, U7.1, U8.5, U8.8, U9.5 |
+| `VCAP1` | 2 | C15.1, U1.28 |
+| `VCAP2` | 2 | C16.1, U1.30 |
+| `VCAP3` | 3 | C17.1, C18.1, U1.55 |
+| `VCAP4` | 2 | C19.1, U1.26 |
+| `VREFP` | 3 | C13.1, C14.1, U1.24 |
+| `V_IN` | 2 | D6.2, J5.1 |
+| `V_IN_D` | 4 | C68.1, D6.1, R60.1, U11.4 |
+| `V_IN_F` | 7 | C46.1, C66.1, R58.1, U2.1, U9.1, U9.3, U11.5 |
+| `V_ISO_IN` | 8 | C48.1, C64.1, C65.1, U2.7, U3.5, U3.8, U4.5, U4.8 |
+| `nCS` | 2 | J1.6, U6.4 |
+| `nCS_IMU` | 3 | J1.12, R65.1, U8.12 |
+| `nCS_ISO` | 3 | R46.1, U1.39, U6.13 |
+| `nDRDY` | 2 | J1.7, U6.7 |
+| `nDRDY_ISO` | 2 | U1.47, U6.10 |
+| `nPWDN` | 2 | J1.9, U6.6 |
+| `nPWDN_ISO` | 3 | R48.1, U1.35, U6.11 |
+| `nRESET` | 2 | J1.8, U6.5 |
+| `nRESET_ISO` | 3 | R47.1, U1.36, U6.12 |
+| `unconnected-(D1-NC-Pad5)` | 1 | D1.5 |
+| `unconnected-(D2-NC-Pad5)` | 1 | D2.5 |
+| `unconnected-(D3-NC-Pad5)` | 1 | D3.5 |
+| `unconnected-(D4-NC-Pad5)` | 1 | D4.5 |
+| `unconnected-(D5-IO4-Pad6)` | 1 | D5.6 |
+| `unconnected-(D5-NC-Pad5)` | 1 | D5.5 |
+| `unconnected-(J3-Pin_2-Pad2)` | 1 | J3.2 |
+| `unconnected-(U1-NC-Pad27)` | 1 | U1.27 |
+| `unconnected-(U1-NC-Pad29)` | 1 | U1.29 |
+| `unconnected-(U1-RESERVED-Pad64)` | 1 | U1.64 |
+| `unconnected-(U11-~{FLT}-Pad6)` | 1 | U11.6 |
+| `unconnected-(U3-DNC-Pad7)` | 1 | U3.7 |
+| `unconnected-(U3-NC-Pad3)` | 1 | U3.3 |
+| `unconnected-(U4-DNC-Pad7)` | 1 | U4.7 |
+| `unconnected-(U4-NC-Pad3)` | 1 | U4.3 |
+| `unconnected-(U5-Q0-Pad9)` | 1 | U5.9 |
+| `unconnected-(U5-Q1-Pad7)` | 1 | U5.7 |
+| `unconnected-(U5-Q10-Pad15)` | 1 | U5.15 |
+| `unconnected-(U5-Q11-Pad1)` | 1 | U5.1 |
+| `unconnected-(U5-Q2-Pad6)` | 1 | U5.6 |
+| `unconnected-(U5-Q3-Pad5)` | 1 | U5.5 |
+| `unconnected-(U5-Q4-Pad3)` | 1 | U5.3 |
+| `unconnected-(U5-Q6-Pad4)` | 1 | U5.4 |
+| `unconnected-(U5-Q7-Pad13)` | 1 | U5.13 |
+| `unconnected-(U5-Q8-Pad12)` | 1 | U5.12 |
+| `unconnected-(U5-Q9-Pad14)` | 1 | U5.14 |
+| `unconnected-(U7-OUTC-Pad13)` | 1 | U7.13 |
+| `unconnected-(U7-OUTD-Pad12)` | 1 | U7.12 |
+| `unconnected-(U9-NC-Pad4)` | 1 | U9.4 |

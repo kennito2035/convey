@@ -5,7 +5,8 @@
 	(uuid "0d3ece91-dc68-47f5-83a2-7bb3723e9560")
 	(paper "User" 1836.1 929.6)
 	(title_block
-		(date "2026-08-22")
+		(date "2026-12-13")
+		(rev "52")
 	)
 	(lib_symbols
 		(symbol "4xxx:4040"
@@ -6490,12 +6491,12 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Mechanical:MountingHole_Pad"
+		(symbol "Jumper:SolderJumper_2_Open"
 			(pin_numbers
 				(hide yes)
 			)
 			(pin_names
-				(offset 1.016)
+				(offset 0)
 				(hide yes)
 			)
 			(exclude_from_sim no)
@@ -6503,8 +6504,8 @@
 			(on_board yes)
 			(in_pos_files yes)
 			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "H"
-				(at 0 6.35 0)
+			(property "Reference" "JP"
+				(at 0 2.032 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(effects
@@ -6513,8 +6514,182 @@
 					)
 				)
 			)
-			(property "Value" "MountingHole_Pad"
-				(at 0 4.445 0)
+			(property "Value" "SolderJumper_2_Open"
+				(at 0 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 -7.62 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Solder Jumper, 2-pole, open"
+				(at 0 -5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "solder jumper SPST"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "SolderJumper*Open*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "SolderJumper_2_Open_0_1"
+				(polyline
+					(pts
+						(xy -0.254 1.016) (xy -0.254 -1.016)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start -0.254 -1.016)
+					(mid -1.2656 0)
+					(end -0.254 1.016)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(arc
+					(start 0.254 1.016)
+					(mid 1.2656 0)
+					(end 0.254 -1.016)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.254 1.016) (xy 0.254 -1.016)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "SolderJumper_2_Open_1_1"
+				(pin passive line
+					(at -5.08 0 0)
+					(length 3.81)
+					(name "A"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 5.08 0 180)
+					(length 3.81)
+					(name "B"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Mechanical:MountingHole"
+			(pin_names
+				(offset 1.016)
+			)
+			(exclude_from_sim no)
+			(in_bom no)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "H"
+				(at 0 5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "MountingHole"
+				(at 0 3.175 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(effects
@@ -6545,7 +6720,7 @@
 					)
 				)
 			)
-			(property "Description" "Mounting Hole with connection"
+			(property "Description" "Mounting Hole without connection"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -6567,7 +6742,7 @@
 					)
 				)
 			)
-			(property "ki_fp_filters" "MountingHole*Pad*"
+			(property "ki_fp_filters" "MountingHole*"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -6578,9 +6753,9 @@
 					)
 				)
 			)
-			(symbol "MountingHole_Pad_0_1"
+			(symbol "MountingHole_0_1"
 				(circle
-					(center 0 1.27)
+					(center 0 0)
 					(radius 1.27)
 					(stroke
 						(width 1.27)
@@ -6588,26 +6763,6 @@
 					)
 					(fill
 						(type none)
-					)
-				)
-			)
-			(symbol "MountingHole_Pad_1_1"
-				(pin input line
-					(at 0 -2.54 90)
-					(length 2.54)
-					(name "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
 					)
 				)
 			)
@@ -7127,7 +7282,7 @@
 	)
 	(rectangle
 		(start 1271.27 341.63)
-		(end 1365.25 405.13)
+		(end 1384.3 434.34)
 		(stroke
 			(width 0.4)
 			(type dash)
@@ -7140,7 +7295,7 @@
 	)
 	(rectangle
 		(start 335.13 610)
-		(end 554.228 743.44)
+		(end 554.228 800.1)
 		(stroke
 			(width 0.4)
 			(type dash)
@@ -7270,7 +7425,7 @@
 	)
 	(rectangle
 		(start 40.1 424.58)
-		(end 271.78 560.56)
+		(end 271.78 600.71)
 		(stroke
 			(width 0.4)
 			(type dash)
@@ -7281,7 +7436,29 @@
 		)
 		(uuid "ff6a500b-a17b-43c3-a2d7-667a1112b3eb")
 	)
-	(text "6.) HOST SIDE (MCU header, IMU, CLKIN edge shaping)"
+	(text "C69/C70 = 10 nF feed-forward (TPS7A49 data sheet 9.1.4:\nlower output noise; CNR/SS and CFF both 10 nF)"
+		(exclude_from_sim no)
+		(at 756.92 838.2 0)
+		(effects
+			(font
+				(size 2 2)
+			)
+			(justify left bottom)
+		)
+		(uuid "0eda8eb1-ac36-467f-a314-a71797701546")
+	)
+	(text "R65 keeps the IMU chip select high while the host boots."
+		(exclude_from_sim no)
+		(at 445.77 774.7 0)
+		(effects
+			(font
+				(size 2 2)
+			)
+			(justify left bottom)
+		)
+		(uuid "1ffe890d-8448-4cd6-a919-8a5525b3d797")
+	)
+	(text "6.) HOST SIDE (MCU header, IMU, CLKIN shaping)"
 		(exclude_from_sim no)
 		(at 338.582 622.554 0)
 		(effects
@@ -7292,6 +7469,17 @@
 			(justify left bottom)
 		)
 		(uuid "2046fda7-4fd4-4dc5-8f07-6e8d4a0e47c1")
+	)
+	(text "C72/C73 not fitted: fit 470 pF C0G to match\nthe channel inputs when SRB1/SRB2 are used\nas reference inputs."
+		(exclude_from_sim no)
+		(at 44.45 594.69 0)
+		(effects
+			(font
+				(size 2 2)
+			)
+			(justify left bottom)
+		)
+		(uuid "23509fb2-4281-4039-af14-772a58d0b306")
 	)
 	(text "2.) ADS1299 CORE (supplies, reference, VCAP)"
 		(exclude_from_sim no)
@@ -7305,7 +7493,7 @@
 		)
 		(uuid "295a4722-7f27-41e1-b059-e13eff1152cc")
 	)
-	(text "DESIGN NOTE - EMC POSTURE (decided 2026-07-26)\n\nU2 (REM1-0512S) IS DELIBERATELY RUN OUTSIDE ITS CERTIFIED EMC CONFIGURATION.\n\nThe REM1 datasheet's Class B EN55011 / IEC 60601-1-2 (4th Ed.) rating is conditional:\nit requires an external LC filter -  L1  22 uH in series in +Vin,  and\nC2  470 pF / 6 kVDC  from module +Vin to +Vout, i.e. ACROSS THE ISOLATION BARRIER.\nNEITHER IS FITTED, BY DECISION. This is a research harness; no EMC or IEC 60601\ncompliance is claimed. Conducted emissions may exceed EN55011 Class B.\n\nSAFETY ISOLATION IS UNAFFECTED AND UNCONDITIONAL:\nreinforced, 5.2 kVDC / 4 kVAC for 1 min, 2xMOPP at 250 VAC working voltage.\nThe filter was never part of the safety rating.\n\nCONSEQUENCE FOR LAYOUT:  NO component and no copper crosses the isolation barrier.\nThe >= 8 mm creepage/clearance keep-out has NO EXCEPTIONS on any of the 4 layers.\n(8 mm is specified independently by U2 and by the ISO776x DW-16 package.)\n\nDo not fit C2 later without re-opening BOTH the barrier keep-out AND the patient\nleakage question - 470 pF passes ~37 uA at 250 V / 50 Hz across the barrier.\n\nRationale and sources: REM1 datasheet p. 3 (PROTECTIONS); hardware/docs/04_schematic_spec.md, isolation section."
+	(text "DESIGN NOTE - EMC POSTURE\n\nU2 (REM1-0512S) IS DELIBERATELY RUN OUTSIDE ITS CERTIFIED EMC CONFIGURATION.\n\nThe REM1 datasheet's Class B EN55011 / IEC 60601-1-2 (4th Ed.) rating is conditional:\nit requires an external LC filter -  L1  22 uH in series in +Vin,  and\nC2  470 pF / 6 kVDC  from module +Vin to +Vout, i.e. ACROSS THE ISOLATION BARRIER.\nNEITHER IS FITTED, BY DECISION. This is a research harness; no EMC or IEC 60601\ncompliance is claimed. Conducted emissions may exceed EN55011 Class B.\n\nSAFETY ISOLATION IS UNAFFECTED AND UNCONDITIONAL:\nreinforced, 5.2 kVDC / 4 kVAC for 1 min, 2xMOPP at 250 VAC working voltage.\nThe filter was never part of the safety rating.\n\nCONSEQUENCE FOR LAYOUT:  NO component and no copper crosses the isolation barrier.\nThe >= 8 mm creepage/clearance keep-out has NO EXCEPTIONS on any of the 4 layers.\n(8 mm is specified independently by U2 and by the ISO776x DW-16 package.)\n\nDo not fit C2 later without re-opening BOTH the barrier keep-out AND the patient\nleakage question - 470 pF passes ~37 uA at 250 V / 50 Hz across the barrier.\n\nRationale and sources: REM1 datasheet p. 3 (PROTECTIONS); hardware/docs/04_schematic_spec.md, isolation section."
 		(exclude_from_sim no)
 		(at 1422.146 333.502 0)
 		(effects
@@ -7315,6 +7503,31 @@
 			(justify left top)
 		)
 		(uuid "2edf0f84-cce0-446c-a186-20d9f65f0222")
+	)
+	(rectangle
+		(start 1418.59 310.0)
+		(end 1792.0 556.26)
+		(stroke
+			(width 0.4)
+			(type dash)
+			(color 120 120 140 1)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "7d3f0a52-6c1e-4b8a-9f24-5e1b0c9a7d12")
+	)
+	(text "12.) DESIGN NOTES"
+		(exclude_from_sim no)
+		(at 1421.384 321.43 0)
+		(effects
+			(font
+				(size 5 5)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "b84e2c61-0f37-4d59-8a6b-3c2d9e7f1a45")
 	)
 	(text "11.) MOUNTING HOLES"
 		(exclude_from_sim no)
@@ -7327,6 +7540,17 @@
 			(justify left bottom)
 		)
 		(uuid "4a86b794-2f46-4a58-966d-5ef225852960")
+	)
+	(text "C71 not fitted: bias loop compensation option.\nFit 1 nF to 3.3 nF C0G in parallel with C20\nif BIASOUT rings with real electrodes\n(bring-up step 8B)."
+		(exclude_from_sim no)
+		(at 44.45 580.99 0)
+		(effects
+			(font
+				(size 2 2)
+			)
+			(justify left bottom)
+		)
+		(uuid "7f4388d5-8470-45ff-b240-2bb77064a658")
 	)
 	(text "C15 (VCAP1) = 100 uF POLYMER TANTALUM 6.3 V (Panasonic POSCAP 6TPE100MAZB, B2 case) - SBAS499C sec. 11 p.70: vibration + internal reference => non-ferroelectric. Pad 1 = VCAP1 = +."
 		(exclude_from_sim no)
@@ -7374,6 +7598,17 @@
 			(justify left bottom)
 		)
 		(uuid "ba40ae79-957d-4eae-a820-4d510e8c514a")
+	)
+	(text "MOUNTING HOLES H1-H4 ARE NPTH: unplated, no pad, no net.\nUse NYLON screws, standoffs and washers, at least at H3 and H4.\nUnplated holes alone do NOT make metal hardware safe:\nmetal hardware can bridge the barrier creepage.\nNever link a host-side hole and a patient-side hole\nwith any metal path."
+		(exclude_from_sim no)
+		(at 1274.064 428.24 0)
+		(effects
+			(font
+				(size 2 2)
+			)
+			(justify left bottom)
+		)
+		(uuid "ba725ce8-1954-4ac2-8d28-fa59cf72896f")
 	)
 	(text "10.) ISOLATED SIDE"
 		(exclude_from_sim no)
@@ -7435,7 +7670,7 @@
 		)
 		(uuid "e3f1fc2e-ba2f-4610-b0b5-0cef495c35f4")
 	)
-	(text "V_IN -> D6 (reverse polarity) -> U11 eFuse -> V_IN_F\n\nTPS2596 has NO reverse-polarity protection (VIN abs min -0.3 V) so D6 stays upstream.\n\nOVLO: V_OV = 1.2 V x (R60+R61+R62)/R62 = 5.73 V (5.50..5.92 V with 1% R + ref 1.17..1.22 V); UVLO: 1.2 V x Rtot/(R61+R62) = 4.17 V rising / 3.82 V falling.\n\nILIM = 903/R63 + 0.0112 = 0.46 A (R63 = 2k);  dVdt: SR = 42000/C67[pF] = 4.2 mV/us -> 5 V in 1.2 ms, inrush into ~22 uF = 92 mA (SLVSET8A p.22, p.28).\n\nC68 = IN bypass (p.30: 0.001..0.1 uF). FLT open-drain, unused. PAD = GND. EN pin at 19 V in = 5.5 V (< 6 V rec., 7 V abs max).\n\nC64/C65: 1 uF X7R 25 V at the TPS7A4901 IN pins (V_ISO_IN ~12.6 V).  C66: 10 uF at REM1 +Vin."
+	(text "V_IN -> D6 (reverse polarity) -> U11 eFuse -> V_IN_F\n\nTPS2596 has NO reverse-polarity protection (VIN abs min -0.3 V) so D6 stays upstream.\n\nOVLO: V_OV = 1.2 V x (R60+R61+R62)/R62 = 5.73 V (5.58..5.83 V with 0.1 % R + ref 1.17..1.22 V);\nUVLO: 1.2 V x Rtot/(R61+R62) = 4.17 V rising / 3.82 V falling.\n\nILIM = 903/R63 + 0.0112 = 0.46 A (R63 = 2k);  dVdt: SR = 42000/C67[pF] = 4.2 mV/us -> 5 V in 1.2 ms, inrush into 20 uF = 84 mA (SLVSET8A p.22, p.28).\n\nC68 = IN bypass (p.30: 0.001..0.1 uF). FLT open-drain, unused. PAD = GND. EN pin at 19 V in = 5.5 V (< 6 V rec., 7 V abs max).\n\nC64/C65: 10 uF X5R 25 V 0805 at the TPS7A4901 IN pins (V_ISO_IN ~12.4 V); about 3 to 4 uF effective\nat 12.4 V bias, estimate: confirm on the Samsung curve (TPS7A49 needs 2.2 uF minimum).  C66: 10 uF at REM1 +Vin."
 		(exclude_from_sim no)
 		(at 1068.07 871.982 0)
 		(effects
@@ -7446,7 +7681,7 @@
 		)
 		(uuid "e490e89f-c710-4fde-bff1-41535252548f")
 	)
-	(text "CAUTION - BLOCKS 9 AND 10 ARE ON OPPOSITE SIDES OF THE ISOLATION BARRIER.\nC57 / C58  = U6 and U7  VCC1  (pin 1, HOST side). C59 / C60  = U6 and U7  VCC2  (pin 16, ISOLATED side).\n\nThe same two chips. Opposite sides of a reinforced 5.2 kVDC barrier.\nC61 / C62 / C63 = U8 VDD (0.1u + 2.2u) and VDDIO (10n), host side - TDK DS-000347 Table 11.\n\nAT LAYOUT: these two groups must end up >= 8 mm apart with NO copper between them, on any of\nthe 4 layers. Each cap goes hard against its own pin. DO NOT place C57-C63 as one group -\nthe row below is a drawing convenience, NOT a placement hint."
+	(text "CAUTION - BLOCKS 9 AND 10 ARE ON OPPOSITE SIDES OF THE ISOLATION BARRIER.\nC58 = U6 VCC1, C57 = U7 VCC1  (pin 1, HOST side).  C60 = U6 VCC2, C59 = U7 VCC2  (pin 16, ISOLATED side).\n\nThe same two chips. Opposite sides of a reinforced 5.2 kVDC barrier.\nC61 / C62 / C63 = U8 VDD (0.1u + 2.2u) and VDDIO (10n), host side - TDK DS-000347 Table 11.\n\nAT LAYOUT: these two groups must end up >= 8 mm apart with NO copper between them, on any of\nthe 4 layers. Each cap goes hard against its own pin. DO NOT place C57-C63 as one group -\nthe row below is a drawing convenience, NOT a placement hint."
 		(exclude_from_sim no)
 		(at 1422.4 546.354 0)
 		(effects
@@ -7469,13 +7704,31 @@
 		)
 		(uuid "e7b358d4-4b01-4131-b1c9-41cb9f6a56de")
 	)
+	(text "JP3 is OPEN by default: J1 pin 1 is not connected.\nThe host shares ground and signals only.\nNever connect a host 3V3 output to J1 pin 1.\nBridging JP3 makes J1 pin 1 a 3.3 V OUTPUT (50 mA maximum)\nfor a host that has no supply of its own."
+		(exclude_from_sim no)
+		(at 340.36 739.14 0)
+		(effects
+			(font
+				(size 2 2)
+			)
+			(justify left bottom)
+		)
+		(uuid "f2376205-1c7b-4dc5-9fad-d12187198f55")
+	)
+	(text "C74 not fitted: fit 2.2 to 22 pF only\nif the clock at U1 pin 37 rings,\nlowest value first."
+		(exclude_from_sim no)
+		(at 406.4 516.89 0)
+		(effects
+			(font
+				(size 2 2)
+			)
+			(justify left bottom)
+		)
+		(uuid "f689f6e6-ad22-4f5f-9099-86b7c4a83513")
+	)
 	(no_connect
 		(at 411.48 481.33)
 		(uuid "0069a7ec-f769-47d2-a9bb-e4bd49ffa238")
-	)
-	(no_connect
-		(at 1295.4 372.11)
-		(uuid "031df2d8-f2e4-480e-b293-49bd61c175f3")
 	)
 	(no_connect
 		(at 411.48 478.79)
@@ -7522,16 +7775,8 @@
 		(uuid "553684ca-26a2-4be1-a90d-76474a2a6ff5")
 	)
 	(no_connect
-		(at 1295.4 391.16)
-		(uuid "5718f9be-b252-4ba3-9448-ee38e1d5b50a")
-	)
-	(no_connect
 		(at 80.01 515.62)
 		(uuid "5a403751-8f94-4c87-8c75-29386c5943da")
-	)
-	(no_connect
-		(at 1320.8 391.16)
-		(uuid "5c421a89-92dc-4d5f-a792-b7cb39d13c51")
 	)
 	(no_connect
 		(at 1008.38 656.59)
@@ -7576,10 +7821,6 @@
 	(no_connect
 		(at 411.48 471.17)
 		(uuid "d794ddcb-613e-4054-b52e-7bbba2688b2a")
-	)
-	(no_connect
-		(at 1320.8 372.11)
-		(uuid "e5db68c1-baf4-48e9-99a7-a511e38b7841")
 	)
 	(no_connect
 		(at 411.48 473.71)
@@ -7815,6 +8056,16 @@
 	)
 	(wire
 		(pts
+			(xy 381 703.58) (xy 386.08 703.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0e26f865-423b-4162-83ba-519d8eb57f20")
+	)
+	(wire
+		(pts
 			(xy 365.76 654.05) (xy 370.84 654.05)
 		)
 		(stroke
@@ -7852,6 +8103,16 @@
 			(type default)
 		)
 		(uuid "0f49f6b0-e449-4822-86e5-fcd527dd0996")
+	)
+	(wire
+		(pts
+			(xy 154.94 582.93) (xy 154.94 579.12)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1120fcf7-4ab0-4293-bf99-ee90e3b7e3cb")
 	)
 	(wire
 		(pts
@@ -7955,6 +8216,16 @@
 	)
 	(wire
 		(pts
+			(xy 203.2 582.93) (xy 203.2 579.12)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1633b30c-4d1d-4e34-88d3-0aaa5f9fc5b6")
+	)
+	(wire
+		(pts
 			(xy 450.85 673.1) (xy 455.93 673.1)
 		)
 		(stroke
@@ -7992,6 +8263,16 @@
 			(type default)
 		)
 		(uuid "189d9580-1f96-4582-b6e5-8f97b8320ad3")
+	)
+	(wire
+		(pts
+			(xy 243.84 582.93) (xy 243.84 579.12)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "19567c42-fb78-457c-a51c-de2747eba5e8")
 	)
 	(wire
 		(pts
@@ -8595,6 +8876,26 @@
 	)
 	(wire
 		(pts
+			(xy 243.84 571.5) (xy 243.84 567.69)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "37dbce86-f99e-4843-b880-90098ebb4355")
+	)
+	(wire
+		(pts
+			(xy 815.34 811.53) (xy 815.34 815.34)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "38195d3f-d7f9-4492-9e14-02347b11c7b6")
+	)
+	(wire
+		(pts
 			(xy 365.76 666.75) (xy 370.84 666.75)
 		)
 		(stroke
@@ -8722,6 +9023,16 @@
 			(type default)
 		)
 		(uuid "3e1849ea-b9a6-4de2-b5cd-15a9684aacb7")
+	)
+	(wire
+		(pts
+			(xy 815.34 800.1) (xy 815.34 803.91)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3ef19d8c-4aee-49e8-9821-a850358d8022")
 	)
 	(wire
 		(pts
@@ -9225,6 +9536,16 @@
 	)
 	(wire
 		(pts
+			(xy 439.42 781.05) (xy 439.42 777.24)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "58a52016-08ad-4f20-9366-48532693ca33")
+	)
+	(wire
+		(pts
 			(xy 925.83 502.92) (xy 925.83 506.73)
 		)
 		(stroke
@@ -9342,6 +9663,36 @@
 			(type default)
 		)
 		(uuid "5ec5ce75-3b74-496e-a012-6b698b92ab94")
+	)
+	(wire
+		(pts
+			(xy 408.94 551.18) (xy 408.94 547.37)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5fc05a0a-7733-4fb7-95a0-feab6846a831")
+	)
+	(wire
+		(pts
+			(xy 365.76 703.58) (xy 370.84 703.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "60526f10-b67d-4b59-a117-5d9e56f53606")
+	)
+	(wire
+		(pts
+			(xy 154.94 571.5) (xy 154.94 567.69)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "60b60624-b7f5-42ea-9930-47c007d8fa8c")
 	)
 	(wire
 		(pts
@@ -9955,6 +10306,16 @@
 	)
 	(wire
 		(pts
+			(xy 350.52 562.61) (xy 350.52 558.8)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "865fdb17-a0ad-457c-9b72-e5d066efc22b")
+	)
+	(wire
+		(pts
 			(xy 302.26 97.79) (xy 298.45 97.79)
 		)
 		(stroke
@@ -10225,6 +10586,16 @@
 	)
 	(wire
 		(pts
+			(xy 203.2 571.5) (xy 203.2 567.69)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "96bbd15a-5de9-4655-8928-bd23fc7f0837")
+	)
+	(wire
+		(pts
 			(xy 281.94 795.02) (xy 281.94 791.21)
 		)
 		(stroke
@@ -10435,6 +10806,16 @@
 	)
 	(wire
 		(pts
+			(xy 773.43 811.53) (xy 773.43 815.34)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a230d026-3fa5-493a-8314-852c2a492568")
+	)
+	(wire
+		(pts
 			(xy 73.66 246.38) (xy 73.66 250.19)
 		)
 		(stroke
@@ -10472,6 +10853,16 @@
 			(type default)
 		)
 		(uuid "a38e9a65-6488-4ab0-8941-f0f63370ac97")
+	)
+	(wire
+		(pts
+			(xy 350.52 551.18) (xy 350.52 547.37)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a394da7d-8549-4a10-b81d-39f3bd87129a")
 	)
 	(wire
 		(pts
@@ -10632,6 +11023,16 @@
 			(type default)
 		)
 		(uuid "aad55769-7270-4570-b86c-e891d5947a42")
+	)
+	(wire
+		(pts
+			(xy 439.42 769.62) (xy 439.42 765.81)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ab0731f8-9845-4a79-bf53-c7e497bdc565")
 	)
 	(wire
 		(pts
@@ -11675,6 +12076,16 @@
 	)
 	(wire
 		(pts
+			(xy 773.43 800.1) (xy 773.43 803.91)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ee2a45c9-0d45-4774-960a-8f16bafb9fc9")
+	)
+	(wire
+		(pts
 			(xy 218.44 234.95) (xy 218.44 238.76)
 		)
 		(stroke
@@ -11952,6 +12363,16 @@
 			(type default)
 		)
 		(uuid "f9c853da-af6f-4106-801e-3ce3a3314406")
+	)
+	(wire
+		(pts
+			(xy 408.94 562.61) (xy 408.94 558.8)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f9d7d89a-d16a-4480-9fc3-29fdd17e19c0")
 	)
 	(wire
 		(pts
@@ -12317,7 +12738,7 @@
 			)
 		)
 	)
-	(global_label "V3V3_HOST"
+	(global_label "J1_3V3"
 		(shape bidirectional)
 		(at 365.76 638.81 180)
 		(effects
@@ -12505,6 +12926,28 @@
 		(uuid "0d3181b8-5dda-4a31-b88d-33f2e52f23ac")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 142.24 664.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "CLK_2M048"
+		(shape bidirectional)
+		(at 350.52 547.37 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "0d6ee7cf-c753-4e89-b8f4-87519ce3acaa")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 350.52 547.37 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13417,6 +13860,28 @@
 			)
 		)
 	)
+	(global_label "BIASINV"
+		(shape bidirectional)
+		(at 243.84 582.93 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "25444c4e-4a9d-481a-88e8-0aa1ea16ef35")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 243.84 582.93 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
 	(global_label "ELEC_5P"
 		(shape bidirectional)
 		(at 290.83 163.83 90)
@@ -13945,7 +14410,7 @@
 			)
 		)
 	)
-	(global_label "DGND"
+	(global_label "AVSS"
 		(shape bidirectional)
 		(at 924.56 360.68 270)
 		(effects
@@ -14067,6 +14532,28 @@
 		(uuid "324aec44-d984-4c20-933e-b1b492347ad5")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 608.33 800.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "U3_FB"
+		(shape bidirectional)
+		(at 773.43 815.34 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "3277392c-d8e2-429b-a056-0f9f290c3184")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 773.43 815.34 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14915,6 +15402,28 @@
 			)
 		)
 	)
+	(global_label "SRB2"
+		(shape bidirectional)
+		(at 203.2 567.69 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "4a247e84-5ece-4322-ab26-8972e9c6a40a")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 203.2 567.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
 	(global_label "VREFP"
 		(shape bidirectional)
 		(at 815.34 195.58 180)
@@ -15081,6 +15590,28 @@
 		(uuid "52f6f17b-3264-444a-93ca-288a7115e03a")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 351.79 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "CLK_2M048"
+		(shape bidirectional)
+		(at 408.94 547.37 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "533eb1c5-886b-40f7-8335-adaaa3c5d2be")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 408.94 547.37 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15795,6 +16326,28 @@
 			)
 		)
 	)
+	(global_label "AVSS"
+		(shape bidirectional)
+		(at 154.94 582.93 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "67b53f9e-3fe3-4019-9538-277981183ab4")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 154.94 582.93 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
 	(global_label "IN2N"
 		(shape bidirectional)
 		(at 218.44 306.07 90)
@@ -15939,6 +16492,28 @@
 		(uuid "6aab33c6-6d3b-41d6-bb57-5cf4e701d74d")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 914.4 654.05 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "DGND"
+		(shape bidirectional)
+		(at 408.94 562.61 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "6b129a89-7365-4a16-b9e4-b8fcda121355")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 408.94 562.61 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16499,6 +17074,28 @@
 			)
 		)
 	)
+	(global_label "J1_3V3"
+		(shape bidirectional)
+		(at 365.76 703.58 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "79028a5b-4d35-42bf-a11e-32f782c2748e")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 365.76 703.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
 	(global_label "AVDD1_5V"
 		(shape bidirectional)
 		(at 838.2 111.76 90)
@@ -16665,6 +17262,28 @@
 		(uuid "7c2dddb8-9048-4dcd-b977-42de67401ed3")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 68.58 105.41 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "BIASOUT"
+		(shape bidirectional)
+		(at 243.84 567.69 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "7f093b10-3725-47b2-8989-95baa1fee630")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 243.84 567.69 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17555,6 +18174,28 @@
 			)
 		)
 	)
+	(global_label "AVDD_5V"
+		(shape bidirectional)
+		(at 773.43 800.1 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "9c126c5b-02ff-4306-87b1-54cba0120ec6")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 773.43 800.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
 	(global_label "ELEC_1N"
 		(shape bidirectional)
 		(at 508 92.71 90)
@@ -17787,6 +18428,50 @@
 		(uuid "a37a995d-4f94-4da8-9785-479aaa52503b")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 902.97 666.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "V3V3_HOST"
+		(shape bidirectional)
+		(at 439.42 781.05 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "a397a558-1370-4960-8d9d-db539d3ea68a")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 439.42 781.05 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "DVDD_3V3"
+		(shape bidirectional)
+		(at 815.34 800.1 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "a4403d38-0592-478a-9812-e7c04d904bb4")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 815.34 800.1 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18723,6 +19408,28 @@
 	)
 	(global_label "AVSS"
 		(shape bidirectional)
+		(at 203.2 582.93 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "b7ed1309-b475-4da0-a37c-9a512c54b45e")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 203.2 582.93 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "AVSS"
+		(shape bidirectional)
 		(at 1003.3 670.56 270)
 		(effects
 			(font
@@ -19029,6 +19736,28 @@
 			)
 		)
 	)
+	(global_label "nCS_IMU"
+		(shape bidirectional)
+		(at 439.42 765.81 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "c0de9b7e-1879-4efc-b0b3-abc5567da080")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 439.42 765.81 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
 	(global_label "IN8P"
 		(shape bidirectional)
 		(at 292.1 368.3 90)
@@ -19107,6 +19836,28 @@
 		(uuid "c22d1d0d-ccd8-4c5e-b4a8-1d4b448ea8cd")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 925.83 502.92 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "V3V3_HOST"
+		(shape bidirectional)
+		(at 386.08 703.58 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "c27efe93-a1ec-4005-96d1-1493bd40e47d")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 386.08 703.58 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19481,6 +20232,28 @@
 		(uuid "caa38792-cf74-4ab1-b5c2-cd49b614f422")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 146.05 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "DGND"
+		(shape bidirectional)
+		(at 350.52 562.61 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "caec4679-9935-4739-9982-11cf7cf746a5")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 350.52 562.61 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20339,6 +21112,28 @@
 		(uuid "e035cd07-9650-4d04-a0f0-67030f7d648a")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 1109.98 259.08 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "SRB1"
+		(shape bidirectional)
+		(at 154.94 567.69 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "e0f7192c-fbf8-4471-9fd4-7ee7170d9772")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 154.94 567.69 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21625,6 +22420,28 @@
 			)
 		)
 	)
+	(global_label "U4_FB"
+		(shape bidirectional)
+		(at 815.34 815.34 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "fe7060a5-c9cf-47cb-a8fd-b2bcd8d6dea4")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 815.34 815.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
 	(global_label "BIASOUT"
 		(shape bidirectional)
 		(at 189.23 510.54 180)
@@ -21725,27 +22542,30 @@
 		(dnp no)
 		(uuid "01635d5c-b24d-4ded-af04-55a417c7799e")
 		(property "Reference" "C68"
-			(at 1132.84 798.83 0)
+			(at 1131.57 798.83 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "100n"
-			(at 1133.602 800.862 0)
+			(at 1131.57 801.37 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 1127.76 775.97 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -21801,27 +22621,30 @@
 		(dnp no)
 		(uuid "01d29bbc-f4bf-4223-af7b-701fb801e91d")
 		(property "Reference" "C31"
-			(at 141.224 312.42 0)
+			(at 142.24 312.42 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
-		(property "Value" "560p"
-			(at 140.716 314.706 0)
+		(property "Value" "470p"
+			(at 142.24 314.96 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 146.05 291.084 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -21877,27 +22700,30 @@
 		(dnp no)
 		(uuid "0207b76a-512d-4fc2-a742-d235e1638218")
 		(property "Reference" "C32"
-			(at 213.36 312.42 0)
+			(at 214.63 312.42 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
-		(property "Value" "560p"
-			(at 212.852 314.706 0)
+		(property "Value" "470p"
+			(at 214.63 314.96 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 218.44 291.084 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -21953,27 +22779,30 @@
 		(dnp no)
 		(uuid "03f82b07-e0fb-4d1e-8c68-cf2103871379")
 		(property "Reference" "C61"
-			(at 1367.79 212.344 0)
+			(at 1369.06 212.09 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "100n"
-			(at 1367.282 214.376 0)
+			(at 1369.06 214.63 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 1393.19 207.518 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -22050,6 +22879,7 @@
 		)
 		(property "Footprint" "Package_SO:TSSOP-16_4.4x5mm_P0.65mm"
 			(at 398.78 456.184 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -22136,6 +22966,85 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:R")
+		(at 439.42 773.43 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "063177e5-154d-483a-ac1a-bf48b501dec0")
+		(property "Reference" "R65"
+			(at 436.88 772.16 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "10k"
+			(at 436.88 774.7 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+			(at 439.42 745.998 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 439.42 773.43 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 439.42 773.43 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "b6efdf4f-ab46-4eca-8d81-385e7dc68a8f")
+		)
+		(pin "2"
+			(uuid "5cdde048-31f9-48f6-aaea-8c11e257c071")
+		)
+		(instances
+			(project "CONVEY"
+				(path "/0d3ece91-dc68-47f5-83a2-7bb3723e9560"
+					(reference "R65")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:PWR_FLAG")
 		(at 1310.64 116.84 0)
 		(unit 1)
@@ -22168,6 +23077,7 @@
 		)
 		(property "Footprint" ""
 			(at 1310.64 116.84 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -22209,7 +23119,86 @@
 		)
 	)
 	(symbol
-		(lib_id "Mechanical:MountingHole_Pad")
+		(lib_id "Device:C")
+		(at 815.34 807.72 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "08e796ce-e4d4-4ab0-a0de-bcc84b1d6d08")
+		(property "Reference" "C70"
+			(at 819.15 806.45 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10n"
+			(at 819.15 808.99 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 815.34 785.114 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 815.34 807.72 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 815.34 807.72 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "4d78e475-5cee-4c7e-b3ad-66f91ab608e0")
+		)
+		(pin "2"
+			(uuid "914394de-5d69-4b01-8c5e-2d2befd0a376")
+		)
+		(instances
+			(project "CONVEY"
+				(path "/0d3ece91-dc68-47f5-83a2-7bb3723e9560"
+					(reference "C70")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Mechanical:MountingHole")
 		(at 1320.8 388.62 0)
 		(unit 1)
 		(body_style 1)
@@ -22239,7 +23228,7 @@
 				)
 			)
 		)
-		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3_Pad_Via"
+		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
 			(at 1320.8 388.62 0)
 			(hide yes)
 			(show_name no)
@@ -22261,7 +23250,7 @@
 				)
 			)
 		)
-		(property "Description" "M3 mounting hole, plated pad, intentionally NO net - see the barrier note"
+		(property "Description" "M3 mounting hole, NPTH, no copper: use nylon hardware"
 			(at 1320.8 388.62 0)
 			(hide yes)
 			(show_name no)
@@ -22271,9 +23260,6 @@
 					(size 1.27 1.27)
 				)
 			)
-		)
-		(pin "1"
-			(uuid "92b36985-5da4-45a1-83b5-427a26558800")
 		)
 		(instances
 			(project "CONVEY"
@@ -22296,27 +23282,30 @@
 		(dnp no)
 		(uuid "0c6e6931-770c-4de9-bfde-3a98f9083737")
 		(property "Reference" "C65"
-			(at 1239.52 798.83 0)
+			(at 1238.25 798.83 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Value" "1u_25V"
-			(at 1240.282 800.862 0)
+		(property "Value" "10u"
+			(at 1238.25 801.37 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
 			(at 1234.44 775.97 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -22372,27 +23361,30 @@
 		(dnp no)
 		(uuid "0c7b24b1-69a3-47bd-8715-fea4ec2d91b2")
 		(property "Reference" "J5"
-			(at 606.806 658.114 0)
+			(at 605.79 657.86 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Value" "PWR_IN"
-			(at 609.092 660.146 0)
+		(property "Value" "JST_PH_PWR_IN"
+			(at 605.79 660.4 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Footprint" "CONVEY:JST_ZH_B2B-ZR_1x02_P1.50mm_Vertical"
+		(property "Footprint" "Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical"
 			(at 603.25 653.288 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -22411,8 +23403,9 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "5 V input, JST PH 2.0 mm 2-pin vertical, B2B-PH-K-S(LF)(SN). Does not mate with the JST ZH patient plugs of J3/J4."
 			(at 603.25 657.86 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -22437,7 +23430,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Mechanical:MountingHole_Pad")
+		(lib_id "Mechanical:MountingHole")
 		(at 1295.4 388.62 0)
 		(unit 1)
 		(body_style 1)
@@ -22467,7 +23460,7 @@
 				)
 			)
 		)
-		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3_Pad_Via"
+		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
 			(at 1295.4 388.62 0)
 			(hide yes)
 			(show_name no)
@@ -22489,7 +23482,7 @@
 				)
 			)
 		)
-		(property "Description" "M3 mounting hole, plated pad, intentionally NO net - see the barrier note"
+		(property "Description" "M3 mounting hole, NPTH, no copper: use nylon hardware"
 			(at 1295.4 388.62 0)
 			(hide yes)
 			(show_name no)
@@ -22500,13 +23493,89 @@
 				)
 			)
 		)
-		(pin "1"
-			(uuid "8ba0d802-3ff6-4360-8939-aa9d2ebf4483")
-		)
 		(instances
 			(project "CONVEY"
 				(path "/0d3ece91-dc68-47f5-83a2-7bb3723e9560"
 					(reference "H3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 773.43 807.72 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "0d0a51ff-d250-4e80-9897-643e2070d26e")
+		(property "Reference" "C69"
+			(at 777.24 806.45 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10n"
+			(at 777.24 808.99 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 773.43 785.114 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 773.43 807.72 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 773.43 807.72 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "a9783086-5604-4c96-a53d-1ddaca234291")
+		)
+		(pin "2"
+			(uuid "2a45a6a8-6ca1-4dad-9c4f-cd62e2dd42eb")
+		)
+		(instances
+			(project "CONVEY"
+				(path "/0d3ece91-dc68-47f5-83a2-7bb3723e9560"
+					(reference "C69")
 					(unit 1)
 				)
 			)
@@ -22524,27 +23593,30 @@
 		(dnp no)
 		(uuid "0f2f5275-c6b3-4c51-b07f-cd701f75c1a0")
 		(property "Reference" "C60"
-			(at 1336.802 306.324 0)
+			(at 1338.58 306.07 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "100n"
-			(at 1336.294 308.102 0)
+			(at 1338.58 308.61 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 1360.678 301.752 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -22621,6 +23693,7 @@
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-563"
 			(at 72.39 502.92 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -22688,27 +23761,30 @@
 		(dnp no)
 		(uuid "14948e69-404f-4162-9638-699fd6a0881c")
 		(property "Reference" "C39"
-			(at 720.598 312.674 0)
+			(at 721.36 312.42 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
-		(property "Value" "560p"
-			(at 720.09 314.706 0)
+		(property "Value" "470p"
+			(at 721.36 314.96 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 725.17 291.084 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -22785,6 +23861,7 @@
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-563"
 			(at 218.44 85.344 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -22852,27 +23929,30 @@
 		(dnp no)
 		(uuid "176183a5-2fe9-42d0-a88a-97b868c2ce9e")
 		(property "Reference" "C5"
-			(at 827.278 265.43 0)
+			(at 828.04 265.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
-		(property "Value" "100n"
-			(at 826.008 267.716 0)
+		(property "Value" "1u"
+			(at 828.04 267.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 831.85 239.268 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -22928,27 +24008,30 @@
 		(dnp no)
 		(uuid "178326cc-baa5-481d-8c89-4f3b6d21f33a")
 		(property "Reference" "R9"
-			(at 287.02 170.434 0)
+			(at 288.29 170.18 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "5.11k"
-			(at 285.75 172.72 0)
+			(at 288.29 172.72 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 290.83 148.844 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -23004,27 +24087,30 @@
 		(dnp no)
 		(uuid "19970412-a670-4f07-95b7-d6a57c5e1d04")
 		(property "Reference" "R46"
-			(at 75.184 740.664 0)
+			(at 76.2 740.41 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "10k"
-			(at 75.184 742.696 0)
+			(at 76.2 742.95 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
 			(at 78.74 719.836 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -23080,27 +24166,30 @@
 		(dnp no)
 		(uuid "1a4ddbde-3980-49fb-ab6d-bea51f5c778c")
 		(property "Reference" "R47"
-			(at 145.034 740.918 0)
+			(at 146.05 740.41 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "10k"
-			(at 145.034 742.95 0)
+			(at 146.05 742.95 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
 			(at 148.59 716.534 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -23156,27 +24245,30 @@
 		(dnp no)
 		(uuid "1db15540-7ffa-4ba6-9297-0ceb0fc9ecae")
 		(property "Reference" "R4"
-			(at 649.732 99.314 0)
+			(at 650.24 99.06 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "5.11k"
-			(at 648.462 101.6 0)
+			(at 650.24 101.6 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 652.78 76.708 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -23232,27 +24324,30 @@
 		(dnp no)
 		(uuid "1e159b3d-c276-4fc3-b07b-dc79274af52e")
 		(property "Reference" "C6"
-			(at 919.48 265.176 0)
+			(at 920.75 265.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "10u"
-			(at 918.972 267.462 0)
+			(at 920.75 267.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
 			(at 924.56 239.268 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -23308,27 +24403,30 @@
 		(dnp no)
 		(uuid "1f89ca60-def1-49dc-ad62-db2953162664")
 		(property "Reference" "C37"
-			(at 576.072 312.674 0)
+			(at 576.58 312.42 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
-		(property "Value" "560p"
-			(at 575.31 314.96 0)
+		(property "Value" "470p"
+			(at 576.58 314.96 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 580.39 291.084 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -23384,27 +24482,30 @@
 		(dnp no)
 		(uuid "2043ea3d-cf2a-4198-938f-c40b05364ef5")
 		(property "Reference" "R11"
-			(at 431.8 170.18 0)
+			(at 433.07 170.18 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "5.11k"
-			(at 431.038 172.466 0)
+			(at 433.07 172.72 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 435.61 148.844 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -23460,27 +24561,30 @@
 		(dnp no)
 		(uuid "21c17455-1d77-4c60-876f-799152ba2dda")
 		(property "Reference" "C26"
-			(at 502.412 241.3 0)
+			(at 504.19 241.3 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
-		(property "Value" "10n"
-			(at 502.412 243.586 0)
+		(property "Value" "4n7"
+			(at 504.19 243.84 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
 			(at 508 219.964 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -23536,27 +24640,30 @@
 		(dnp no)
 		(uuid "23512a1a-d157-45d5-9953-fba88397fe32")
 		(property "Reference" "C7"
-			(at 1012.444 265.43 0)
+			(at 1013.46 265.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
-		(property "Value" "100n"
-			(at 1011.174 267.716 0)
+		(property "Value" "1u"
+			(at 1013.46 267.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 1017.27 239.268 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -23612,27 +24719,30 @@
 		(dnp no)
 		(uuid "23e4ff06-b8bf-4be8-82dd-cb4cee503ca7")
 		(property "Reference" "C20"
-			(at 238.252 467.106 0)
+			(at 240.03 467.36 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "1n"
-			(at 238.252 469.138 0)
+			(at 240.03 469.9 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
 			(at 243.84 447.294 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -23688,27 +24798,30 @@
 		(dnp no)
 		(uuid "2476cb04-5882-4dda-b5b9-53a679d23438")
 		(property "Reference" "C41"
-			(at 142.494 374.65 0)
+			(at 143.51 374.65 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
-		(property "Value" "560p"
-			(at 141.986 376.936 0)
+		(property "Value" "470p"
+			(at 143.51 377.19 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 147.32 353.314 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -23754,6 +24867,85 @@
 	)
 	(symbol
 		(lib_id "Device:C")
+		(at 154.94 575.31 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp yes)
+		(uuid "265bdfe1-d605-4bd9-8f9d-cc28263cf0a1")
+		(property "Reference" "C72"
+			(at 151.13 574.04 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "470p"
+			(at 151.13 576.58 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 154.94 553.466 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 154.94 575.31 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 154.94 575.31 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "f2d87059-0704-4de1-87e4-3b59f5832e44")
+		)
+		(pin "2"
+			(uuid "c731d907-c6d9-4304-99cd-b43a9b7d599b")
+		)
+		(instances
+			(project "CONVEY"
+				(path "/0d3ece91-dc68-47f5-83a2-7bb3723e9560"
+					(reference "C72")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
 		(at 1017.27 161.29 0)
 		(unit 1)
 		(body_style 1)
@@ -23764,27 +24956,30 @@
 		(dnp no)
 		(uuid "27c6c118-0651-4ae6-a690-08dc0bd3dc46")
 		(property "Reference" "C2"
-			(at 1011.682 160.274 0)
+			(at 1013.46 160.02 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "100n"
-			(at 1010.666 162.052 0)
+			(at 1013.46 162.56 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 1017.27 133.858 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -23840,27 +25035,30 @@
 		(dnp no)
 		(uuid "2864c5b8-e0bd-4254-a0f8-87aabbb8608e")
 		(property "Reference" "C44"
-			(at 358.648 374.396 0)
+			(at 360.68 374.65 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
-		(property "Value" "560p"
-			(at 358.14 376.936 0)
+		(property "Value" "470p"
+			(at 360.68 377.19 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 364.49 353.314 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -23916,27 +25114,30 @@
 		(dnp no)
 		(uuid "2932968f-a7a8-4112-b842-17acd8b3e3ff")
 		(property "Reference" "C52"
-			(at 873.506 730.504 0)
+			(at 872.49 730.25 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "10n"
-			(at 873.506 732.536 0)
+			(at 872.49 732.79 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 868.68 708.914 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -24013,6 +25214,7 @@
 		)
 		(property "Footprint" "Package_QFP:TQFP-64_10x10mm_P0.5mm"
 			(at 838.2 93.98 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -24254,27 +25456,30 @@
 		(dnp no)
 		(uuid "2ee99fb3-e419-4b1b-a365-b9fa63320a20")
 		(property "Reference" "R52"
-			(at 517.906 714.248 0)
+			(at 519.43 713.74 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "1k"
-			(at 518.668 716.28 0)
+			(at 519.43 716.28 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
 			(at 521.97 690.118 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -24330,27 +25535,30 @@
 		(dnp no)
 		(uuid "30e4fc2b-ee1c-4bb0-b537-c3fc74a20508")
 		(property "Reference" "C54"
-			(at 430.53 553.72 0)
+			(at 431.8 553.72 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "100p"
-			(at 430.022 555.752 0)
+			(at 431.8 556.26 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 435.61 529.336 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -24427,6 +25635,7 @@
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-563"
 			(at 146.05 85.344 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -24494,27 +25703,30 @@
 		(dnp no)
 		(uuid "355e6928-1c9b-4893-9626-3576e955236e")
 		(property "Reference" "C57"
-			(at 1281.684 212.344 0)
+			(at 1282.7 212.09 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "100n"
-			(at 1281.176 214.63 0)
+			(at 1282.7 214.63 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 1306.322 207.772 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -24591,6 +25803,7 @@
 		)
 		(property "Footprint" "LED_SMD:LED_0603_1608Metric"
 			(at 1454.15 88.392 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -24668,6 +25881,7 @@
 		)
 		(property "Footprint" "CONVEY:SOIC-16W_7.5x10.3mm_P1.27mm_8mmCreepage"
 			(at 156.21 633.222 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -24765,27 +25979,30 @@
 		(dnp no)
 		(uuid "36d1a30e-9af7-4290-9ca5-ceb92153d08c")
 		(property "Reference" "C1"
-			(at 919.734 160.274 0)
+			(at 920.75 160.02 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "100n"
-			(at 918.464 162.56 0)
+			(at 920.75 162.56 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 924.56 133.858 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -24841,27 +26058,30 @@
 		(dnp no)
 		(uuid "37bd46e7-59aa-4670-b19a-19992488e655")
 		(property "Reference" "R21"
-			(at 144.526 797.814 0)
+			(at 146.05 797.56 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "10k"
-			(at 144.526 800.1 0)
+			(at 146.05 800.1 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
 			(at 148.59 778.002 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -24917,27 +26137,30 @@
 		(dnp no)
 		(uuid "3a642fa9-c5b3-4465-b333-1299d6a61b46")
 		(property "Reference" "C40"
-			(at 68.58 374.904 0)
+			(at 69.85 374.65 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
-		(property "Value" "560p"
-			(at 68.072 376.936 0)
+		(property "Value" "470p"
+			(at 69.85 377.19 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 73.66 353.314 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -24993,27 +26216,30 @@
 		(dnp no)
 		(uuid "3ada8904-6359-41b0-bcf2-e9ffb30897d3")
 		(property "Reference" "R3"
-			(at 576.58 99.314 0)
+			(at 577.85 99.06 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "5.11k"
-			(at 575.31 101.6 0)
+			(at 577.85 101.6 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 580.39 76.708 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -25069,27 +26295,30 @@
 		(dnp no)
 		(uuid "3adb2faa-3ff7-4d53-9af5-7298bf1c9ced")
 		(property "Reference" "R12"
-			(at 504.19 170.434 0)
+			(at 505.46 170.18 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "5.11k"
-			(at 503.428 172.72 0)
+			(at 505.46 172.72 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 508 148.844 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -25166,6 +26395,7 @@
 		)
 		(property "Footprint" "LED_SMD:LED_0603_1608Metric"
 			(at 1387.856 87.376 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -25222,27 +26452,30 @@
 		(dnp no)
 		(uuid "3cc58519-2b72-4b6d-a433-b937f0b717ca")
 		(property "Reference" "R16"
-			(at 69.342 241.3 0)
+			(at 71.12 241.3 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "5.11k"
-			(at 68.58 243.84 0)
+			(at 71.12 243.84 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 73.66 219.964 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -25298,27 +26531,30 @@
 		(dnp no)
 		(uuid "3dce651f-696b-4f06-aea3-610f9c91ed97")
 		(property "Reference" "C34"
-			(at 357.632 312.42 0)
+			(at 359.41 312.42 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
-		(property "Value" "560p"
-			(at 357.124 314.452 0)
+		(property "Value" "470p"
+			(at 359.41 314.96 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 363.22 291.084 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -25374,27 +26610,30 @@
 		(dnp no)
 		(uuid "439caca2-ff92-4d64-aa02-a513ab979ef3")
 		(property "Reference" "C42"
-			(at 214.884 374.65 0)
+			(at 215.9 374.65 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
-		(property "Value" "560p"
-			(at 214.376 376.936 0)
+		(property "Value" "470p"
+			(at 215.9 377.19 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 219.71 353.314 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -25450,27 +26689,30 @@
 		(dnp no)
 		(uuid "454c7460-f7d0-4234-ad01-6f57af9c6279")
 		(property "Reference" "C18"
-			(at 1106.17 438.15 0)
+			(at 1107.44 438.15 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "100n"
-			(at 1105.662 440.436 0)
+			(at 1107.44 440.69 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 1111.25 411.988 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -25526,27 +26768,30 @@
 		(dnp no)
 		(uuid "46ba6e9c-fcea-429f-8a60-e2253719b3c5")
 		(property "Reference" "C11"
-			(at 919.734 351.79 0)
+			(at 920.75 351.79 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "10u"
-			(at 919.734 354.076 0)
+			(at 920.75 354.33 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
 			(at 924.56 325.628 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -25602,27 +26847,30 @@
 		(dnp no)
 		(uuid "47cf9b0c-df38-47cc-9ae8-364b02e411e3")
 		(property "Reference" "C29"
-			(at 720.09 241.554 0)
+			(at 721.36 241.3 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
-		(property "Value" "560p"
-			(at 719.582 243.84 0)
+		(property "Value" "470p"
+			(at 721.36 243.84 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 725.17 219.964 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -25678,27 +26926,30 @@
 		(dnp no)
 		(uuid "494e3f17-087d-4859-95a2-0ea7db4a5ede")
 		(property "Reference" "R15"
-			(at 721.36 170.434 0)
+			(at 722.63 170.18 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "5.11k"
-			(at 720.598 172.72 0)
+			(at 722.63 172.72 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 725.17 148.844 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -25754,27 +27005,30 @@
 		(dnp no)
 		(uuid "49e79401-fb87-4c01-a286-763115e05324")
 		(property "Reference" "TP4"
-			(at 181.61 539.242 0)
+			(at 180.34 539.242 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "TP_BIASREF"
-			(at 185.42 541.274 0)
+			(at 180.34 541.274 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
 			(at 179.07 532.638 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -25827,27 +27081,30 @@
 		(dnp yes)
 		(uuid "4e259427-0ce8-4901-8261-76122884351b")
 		(property "Reference" "C45"
-			(at 242.062 520.192 0)
+			(at 246.38 520.7 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "100n"
-			(at 243.332 523.24 0)
+			(at 246.38 523.24 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 250.19 500.126 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -25903,27 +27160,30 @@
 		(dnp no)
 		(uuid "4e6d3928-b728-42de-bd1a-3b9f1acfbbe6")
 		(property "Reference" "C21"
-			(at 141.478 241.3 0)
+			(at 142.24 241.3 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
-		(property "Value" "10n"
-			(at 141.478 243.586 0)
+		(property "Value" "4n7"
+			(at 142.24 243.84 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
 			(at 146.05 219.964 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -25979,27 +27239,30 @@
 		(dnp no)
 		(uuid "4ed5f1a1-ae51-48f9-aea2-2c47ecb0ea2b")
 		(property "Reference" "C23"
-			(at 286.004 241.3 0)
+			(at 287.02 241.3 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
-		(property "Value" "10n"
-			(at 286.004 243.84 0)
+		(property "Value" "4n7"
+			(at 287.02 243.84 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
 			(at 290.83 219.964 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -26055,27 +27318,30 @@
 		(dnp no)
 		(uuid "4fadb6b6-62a1-440e-a97e-9ea029ef50cf")
 		(property "Reference" "C15"
-			(at 827.532 438.15 0)
+			(at 829.31 438.15 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "100u_TANT"
-			(at 824.738 440.436 0)
+			(at 829.31 440.69 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_1210_3225Metric"
 			(at 833.12 411.988 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -26131,27 +27397,30 @@
 		(dnp no)
 		(uuid "50077dbf-6ff8-4d64-a206-d60d5f9b61ba")
 		(property "Reference" "R13"
-			(at 576.58 170.18 0)
+			(at 577.85 170.18 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "5.11k"
-			(at 575.818 172.72 0)
+			(at 577.85 172.72 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 580.39 148.844 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -26207,27 +27476,30 @@
 		(dnp no)
 		(uuid "509bc645-5c5d-43d3-a8cd-37622911fd4d")
 		(property "Reference" "R20"
-			(at 192.532 466.852 0)
+			(at 195.58 467.36 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "5.11k"
-			(at 192.532 469.138 0)
+			(at 195.58 469.9 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 198.12 449.072 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -26283,27 +27555,30 @@
 		(dnp no)
 		(uuid "5317e054-d4ab-44d1-abb1-2afb2044cd33")
 		(property "Reference" "FB1"
-			(at 829.056 509.016 0)
+			(at 830.58 509.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "0R"
-			(at 829.564 511.556 0)
+			(at 830.58 511.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 833.12 483.108 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -26359,27 +27634,30 @@
 		(dnp no)
 		(uuid "5639f0d5-0055-4e58-b19d-a2b981c5b7ed")
 		(property "Reference" "NB1"
-			(at 921.766 509.27 0)
+			(at 923.29 509.27 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "0R_star"
-			(at 919.988 511.556 0)
+			(at 923.29 511.81 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 925.83 483.108 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -26424,7 +27702,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Mechanical:MountingHole_Pad")
+		(lib_id "Mechanical:MountingHole")
 		(at 1320.8 369.57 0)
 		(unit 1)
 		(body_style 1)
@@ -26454,7 +27732,7 @@
 				)
 			)
 		)
-		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3_Pad_Via"
+		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
 			(at 1320.8 369.57 0)
 			(hide yes)
 			(show_name no)
@@ -26476,7 +27754,7 @@
 				)
 			)
 		)
-		(property "Description" "M3 mounting hole, plated pad, intentionally NO net - see the barrier note"
+		(property "Description" "M3 mounting hole, NPTH, no copper: use nylon hardware"
 			(at 1320.8 369.57 0)
 			(hide yes)
 			(show_name no)
@@ -26486,9 +27764,6 @@
 					(size 1.27 1.27)
 				)
 			)
-		)
-		(pin "1"
-			(uuid "a7e0eb52-b8fe-41e9-9f9e-c77d3c602bda")
 		)
 		(instances
 			(project "CONVEY"
@@ -26511,27 +27786,30 @@
 		(dnp no)
 		(uuid "59cf6b10-5deb-4c12-9ae0-5f70541086dc")
 		(property "Reference" "C64"
-			(at 1203.96 798.83 0)
+			(at 1202.69 798.83 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Value" "1u_25V"
-			(at 1204.722 800.862 0)
+		(property "Value" "10u"
+			(at 1202.69 801.37 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
 			(at 1198.88 775.97 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -26587,27 +27865,30 @@
 		(dnp no)
 		(uuid "5a90651e-5d43-4541-993f-13e6e5e0ff92")
 		(property "Reference" "C3"
-			(at 1104.392 159.766 0)
+			(at 1106.17 160.02 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "100n"
-			(at 1103.376 162.052 0)
+			(at 1106.17 162.56 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 1109.98 133.858 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -26653,6 +27934,85 @@
 	)
 	(symbol
 		(lib_id "Device:C")
+		(at 243.84 575.31 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp yes)
+		(uuid "5d594c49-8d7e-4d9a-8881-d352c035ded3")
+		(property "Reference" "C71"
+			(at 240.03 574.04 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "1n"
+			(at 240.03 576.58 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 243.84 553.466 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 243.84 575.31 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 243.84 575.31 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "e969718a-792d-4556-a1ff-8fe8dfa28e82")
+		)
+		(pin "2"
+			(uuid "2e482e58-8e57-4961-a7f9-15622a009ef0")
+		)
+		(instances
+			(project "CONVEY"
+				(path "/0d3ece91-dc68-47f5-83a2-7bb3723e9560"
+					(reference "C71")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
 		(at 292.1 375.92 0)
 		(unit 1)
 		(body_style 1)
@@ -26663,27 +28023,30 @@
 		(dnp no)
 		(uuid "5dfb2dec-72d2-43d5-99aa-218246d8e47b")
 		(property "Reference" "C43"
-			(at 287.02 374.904 0)
+			(at 288.29 374.65 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
-		(property "Value" "560p"
-			(at 286.512 377.19 0)
+		(property "Value" "470p"
+			(at 288.29 377.19 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 292.1 353.314 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -26760,6 +28123,7 @@
 		)
 		(property "Footprint" ""
 			(at 1291.59 116.84 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -26812,27 +28176,30 @@
 		(dnp no)
 		(uuid "5ff73ad7-33fe-4a31-b373-02dd15bcd411")
 		(property "Reference" "C9"
-			(at 1198.118 265.43 0)
+			(at 1198.88 265.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "10u"
-			(at 1197.61 267.462 0)
+			(at 1198.88 267.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
 			(at 1202.69 239.268 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -26888,27 +28255,30 @@
 		(dnp no)
 		(uuid "60934c2f-190c-4f21-9305-e58504e44109")
 		(property "Reference" "R22"
-			(at 215.646 798.068 0)
+			(at 217.17 797.56 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "10k"
-			(at 215.646 800.1 0)
+			(at 217.17 800.1 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
 			(at 219.71 778.256 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -26985,6 +28355,7 @@
 		)
 		(property "Footprint" "CONVEY:TPS7A4901_HVSSOP-8-1EP_3x3mm_P0.65mm_ThermalVias"
 			(at 902.97 642.62 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -27061,27 +28432,30 @@
 		(dnp no)
 		(uuid "6303dc0f-442e-42bd-952c-3d0dbb311e47")
 		(property "Reference" "C25"
-			(at 430.784 241.554 0)
+			(at 431.8 241.3 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
-		(property "Value" "10n"
-			(at 430.784 243.586 0)
+		(property "Value" "4n7"
+			(at 431.8 243.84 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
 			(at 435.61 219.964 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -27137,27 +28511,30 @@
 		(dnp no)
 		(uuid "63712997-680c-473c-a685-9e4a4881178f")
 		(property "Reference" "C14"
-			(at 1198.118 351.79 0)
+			(at 1198.88 351.79 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "100n"
-			(at 1197.61 354.076 0)
+			(at 1198.88 354.33 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 1202.69 325.628 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -27213,27 +28590,30 @@
 		(dnp no)
 		(uuid "63879f2d-9b38-4429-8a33-3be660b26f7a")
 		(property "Reference" "J3"
-			(at 135.89 510.54 0)
+			(at 134.62 510.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "JST_ZH_BIAS"
-			(at 140.462 512.572 0)
+			(at 134.62 513.08 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "CONVEY:JST_ZH_B2B-ZR_1x02_P1.50mm_Vertical"
 			(at 132.08 505.46 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -27289,27 +28669,30 @@
 		(dnp no)
 		(uuid "63b1e3f3-8247-496a-81ed-e7db215c10ca")
 		(property "Reference" "C36"
-			(at 503.428 312.42 0)
+			(at 504.19 312.42 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
-		(property "Value" "560p"
-			(at 502.92 314.706 0)
+		(property "Value" "470p"
+			(at 504.19 314.96 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 508 291.084 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -27365,27 +28748,30 @@
 		(dnp no)
 		(uuid "6416a20a-25a0-4df6-abf4-2e29eb46f7b3")
 		(property "Reference" "R56"
-			(at 735.076 806.704 0)
+			(at 734.06 806.45 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "100k"
-			(at 735.584 808.736 0)
+			(at 734.06 808.99 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
 			(at 731.52 788.416 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -27441,27 +28827,30 @@
 		(dnp no)
 		(uuid "64d5b53a-bb92-49fb-8393-46de5a0f6200")
 		(property "Reference" "J1"
-			(at 379.476 654.304 0)
+			(at 378.46 654.304 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "MCU_HDR"
-			(at 382.778 656.59 0)
+			(at 378.46 656.59 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x15_P2.54mm_Vertical"
 			(at 375.92 633.476 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -27556,27 +28945,30 @@
 		(dnp no)
 		(uuid "6699db54-be6a-4590-8764-fc686e059bc1")
 		(property "Reference" "R14"
-			(at 648.97 170.18 0)
+			(at 650.24 170.18 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "5.11k"
-			(at 648.208 172.72 0)
+			(at 650.24 172.72 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 652.78 148.844 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -27632,27 +29024,30 @@
 		(dnp no)
 		(uuid "67656591-60ed-4736-bc01-8f260a2ff21a")
 		(property "Reference" "R61"
-			(at 1132.84 739.14 0)
+			(at 1130.3 739.14 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Value" "5.6k"
-			(at 1133.602 741.172 0)
+		(property "Value" "5.6k_0.1%"
+			(at 1130.3 741.68 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
 			(at 1127.76 716.28 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -27671,8 +29066,9 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "0.1 % tolerance: U11 UVLO/OVLO divider"
 			(at 1127.76 740.41 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -27708,27 +29104,30 @@
 		(dnp no)
 		(uuid "68553a20-552e-4fb0-b291-dc2a7de85b02")
 		(property "Reference" "C63"
-			(at 1459.23 214.63 0)
+			(at 1457.96 212.09 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "10n"
-			(at 1459.23 212.344 0)
+			(at 1457.96 214.63 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 1473.454 207.518 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -27773,6 +29172,85 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:R")
+		(at 350.52 554.99 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "68acb6d4-2659-485d-80ef-e25d5081c597")
+		(property "Reference" "R64"
+			(at 347.98 553.72 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "100k"
+			(at 347.98 556.26 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+			(at 350.52 525.526 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 350.52 554.99 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 350.52 554.99 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "654609f1-ac6d-4b32-ac01-66cc23674be7")
+		)
+		(pin "2"
+			(uuid "1e42c305-ab22-4912-8221-dc88421d1b3e")
+		)
+		(instances
+			(project "CONVEY"
+				(path "/0d3ece91-dc68-47f5-83a2-7bb3723e9560"
+					(reference "R64")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:C")
 		(at 363.22 242.57 0)
 		(unit 1)
@@ -27784,27 +29262,30 @@
 		(dnp no)
 		(uuid "69ad4e0a-cee5-4c64-80b6-445053154ee7")
 		(property "Reference" "C24"
-			(at 358.14 241.046 0)
+			(at 359.41 241.3 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
-		(property "Value" "10n"
-			(at 358.14 243.332 0)
+		(property "Value" "4n7"
+			(at 359.41 243.84 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
 			(at 363.22 219.964 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -27860,27 +29341,30 @@
 		(dnp no)
 		(uuid "6ba55e2c-0081-45c6-9b2a-aa22da1b3034")
 		(property "Reference" "R53"
-			(at 612.14 806.45 0)
+			(at 610.87 806.45 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Value" "324k"
-			(at 612.648 808.736 0)
+		(property "Value" "324k_0.1%"
+			(at 610.87 808.99 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
 			(at 608.33 786.13 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -27899,8 +29383,9 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "0.1 % tolerance: U3 AVDD feedback divider"
 			(at 608.33 807.72 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -27936,27 +29421,30 @@
 		(dnp no)
 		(uuid "6bab9576-c700-4a7d-a328-19bf71ab0374")
 		(property "Reference" "R5"
-			(at 721.868 99.568 0)
+			(at 722.63 99.06 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "5.11k"
-			(at 720.598 101.6 0)
+			(at 722.63 101.6 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 725.17 76.708 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -28012,27 +29500,30 @@
 		(dnp no)
 		(uuid "6e5c388d-5dc3-484d-a43d-78617cf29183")
 		(property "Reference" "R7"
-			(at 141.986 170.434 0)
+			(at 143.51 170.18 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "5.11k"
-			(at 140.716 172.72 0)
+			(at 143.51 172.72 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 146.05 148.844 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -28088,27 +29579,30 @@
 		(dnp no)
 		(uuid "70903647-fa0b-456e-99fd-8122e3727109")
 		(property "Reference" "C8"
-			(at 1105.154 265.43 0)
+			(at 1106.17 265.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "100n"
-			(at 1104.138 267.716 0)
+			(at 1106.17 267.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 1109.98 239.268 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -28164,27 +29658,30 @@
 		(dnp no)
 		(uuid "70d37427-7332-4761-86c1-578a31b79999")
 		(property "Reference" "C12"
-			(at 1011.936 351.79 0)
+			(at 1013.46 351.79 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
-		(property "Value" "100n"
-			(at 1011.428 354.076 0)
+		(property "Value" "1u"
+			(at 1013.46 354.33 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 1017.27 325.628 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -28240,27 +29737,30 @@
 		(dnp no)
 		(uuid "72e4d68f-d6d6-4fdc-91c6-fc3a74a8bfcc")
 		(property "Reference" "C58"
-			(at 1324.864 212.344 0)
+			(at 1325.88 212.09 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "100n"
-			(at 1324.356 214.63 0)
+			(at 1325.88 214.63 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 1350.772 207.518 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -28316,27 +29816,30 @@
 		(dnp no)
 		(uuid "7522148f-324f-4483-b808-b78a38a239c1")
 		(property "Reference" "R57"
-			(at 74.93 797.814 0)
+			(at 76.2 797.56 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "10k"
-			(at 74.93 799.846 0)
+			(at 76.2 800.1 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
 			(at 78.74 771.652 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -28392,27 +29895,30 @@
 		(dnp no)
 		(uuid "782ac39a-0620-492c-9656-e8cf27cbab66")
 		(property "Reference" "C19"
-			(at 1198.626 438.15 0)
+			(at 1200.15 438.15 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "1u"
-			(at 1199.134 440.182 0)
+			(at 1200.15 440.69 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 1203.96 411.988 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -28468,27 +29974,30 @@
 		(dnp no)
 		(uuid "78e4a5b9-fb83-4006-8a6a-357399717e7e")
 		(property "Reference" "C50"
-			(at 815.34 730.758 0)
+			(at 814.07 730.25 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "10u"
-			(at 815.594 732.79 0)
+			(at 814.07 732.79 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
 			(at 810.26 708.406 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -28544,27 +30053,30 @@
 		(dnp no)
 		(uuid "797a65ac-a747-4968-807f-05db6da3bfcc")
 		(property "Reference" "R44"
-			(at 215.392 670.814 0)
+			(at 217.17 670.56 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "10k"
-			(at 215.646 673.1 0)
+			(at 217.17 673.1 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
 			(at 219.71 644.398 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -28620,27 +30132,30 @@
 		(dnp no)
 		(uuid "7ba86e72-fe06-4487-8ad7-753b631cdd20")
 		(property "Reference" "C51"
-			(at 477.012 713.486 0)
+			(at 478.79 713.74 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "22p"
-			(at 477.012 715.772 0)
+			(at 478.79 716.28 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 482.6 690.118 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -28717,6 +30232,7 @@
 		)
 		(property "Footprint" ""
 			(at 1333.5 86.36 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -28790,6 +30306,7 @@
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-563"
 			(at 363.22 85.344 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -28857,27 +30374,30 @@
 		(dnp no)
 		(uuid "7e8b4b88-b50b-4afa-9831-a7b5eec97f42")
 		(property "Reference" "R25"
-			(at 144.526 848.614 0)
+			(at 146.05 848.36 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "10k"
-			(at 144.526 850.646 0)
+			(at 146.05 850.9 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
 			(at 148.59 830.072 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -28933,27 +30453,30 @@
 		(dnp no)
 		(uuid "81c9e992-8730-4f1b-be30-2d1d708e2c38")
 		(property "Reference" "R49"
-			(at 278.13 740.918 0)
+			(at 279.4 740.41 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "10k"
-			(at 278.384 742.95 0)
+			(at 279.4 742.95 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
 			(at 281.94 717.042 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -29030,6 +30553,7 @@
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-6"
 			(at 477.52 456.692 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -29097,27 +30621,30 @@
 		(dnp no)
 		(uuid "88cc807a-b5be-4faf-87bc-11529a369e84")
 		(property "Reference" "C38"
-			(at 647.954 312.674 0)
+			(at 648.97 312.42 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
-		(property "Value" "560p"
-			(at 647.446 314.706 0)
+		(property "Value" "470p"
+			(at 648.97 314.96 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 652.78 291.084 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -29173,27 +30700,30 @@
 		(dnp no)
 		(uuid "8a12358d-7b8e-44a0-b75b-20fcda0ae619")
 		(property "Reference" "C46"
-			(at 607.06 730.504 0)
+			(at 605.79 730.25 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "10u"
-			(at 607.06 732.536 0)
+			(at 605.79 732.79 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
 			(at 601.98 711.708 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -29249,27 +30779,30 @@
 		(dnp no)
 		(uuid "8cf4a30b-2285-475f-b74a-3277de28b199")
 		(property "Reference" "J2"
-			(at 82.296 103.124 0)
+			(at 81.28 103.124 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "ELECTRODES"
-			(at 87.122 105.41 0)
+			(at 81.28 105.41 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_2x08_P2.54mm_Horizontal"
 			(at 81.534 82.296 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -29388,6 +30921,7 @@
 		)
 		(property "Footprint" "CONVEY:ICM-42688-P_LGA-14_3x2.5mm_P0.5mm"
 			(at 439.42 632.968 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -29551,6 +31085,85 @@
 		)
 	)
 	(symbol
+		(lib_id "Jumper:SolderJumper_2_Open")
+		(at 375.92 703.58 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "91c61bf3-e01f-4e67-a8e2-b2c974a5bfa0")
+		(property "Reference" "JP3"
+			(at 375.92 701.548 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "3V3_LINK"
+			(at 375.92 706.12 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm"
+			(at 375.92 703.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 375.92 703.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Solder Jumper, 2-pole, open"
+			(at 375.92 703.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "5f48f8a6-e58a-46e0-b6d6-b0fe718d23b6")
+		)
+		(pin "2"
+			(uuid "1c826e14-6549-4bec-bd43-9911b6007ae6")
+		)
+		(instances
+			(project "CONVEY"
+				(path "/0d3ece91-dc68-47f5-83a2-7bb3723e9560"
+					(reference "JP3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:R")
 		(at 73.66 171.45 0)
 		(unit 1)
@@ -29562,27 +31175,30 @@
 		(dnp no)
 		(uuid "928aa5a3-cbb8-4d7f-830b-0d5ffde4b385")
 		(property "Reference" "R6"
-			(at 70.104 170.434 0)
+			(at 71.12 170.18 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "5.11k"
-			(at 68.834 172.72 0)
+			(at 71.12 172.72 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 73.66 148.844 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -29638,27 +31254,30 @@
 		(dnp no)
 		(uuid "92cfe757-715e-4083-8d9e-fedb58f4ebce")
 		(property "Reference" "R58"
-			(at 1436.624 106.934 0)
+			(at 1437.64 106.68 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "1.5k"
-			(at 1436.37 109.22 0)
+			(at 1437.64 109.22 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 1421.892 102.108 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -29715,27 +31334,30 @@
 		(dnp no)
 		(uuid "94e6985f-23cf-4fdb-a50f-7519214ab753")
 		(property "Reference" "C66"
-			(at 1168.4 798.83 0)
+			(at 1167.13 798.83 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "10u"
-			(at 1169.162 800.862 0)
+			(at 1167.13 801.37 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
 			(at 1163.32 775.97 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -29791,27 +31413,30 @@
 		(dnp no)
 		(uuid "95976f68-37fe-42a0-add4-e0b54d18c9e3")
 		(property "Reference" "C56"
-			(at 537.21 553.974 0)
+			(at 538.48 553.72 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "10n"
-			(at 537.464 556.006 0)
+			(at 538.48 556.26 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 542.29 529.336 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -29888,6 +31513,7 @@
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-563"
 			(at 290.83 85.344 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -29976,6 +31602,7 @@
 		)
 		(property "Footprint" ""
 			(at 1355.09 86.36 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -30028,27 +31655,30 @@
 		(dnp no)
 		(uuid "99a79637-0149-4e5e-ad31-d478f911fa5c")
 		(property "Reference" "C53"
-			(at 928.624 730.504 0)
+			(at 927.1 730.25 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "10n"
-			(at 928.624 732.79 0)
+			(at 927.1 732.79 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 923.29 708.66 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -30104,27 +31734,30 @@
 		(dnp no)
 		(uuid "9a7f63c7-de81-476a-918d-ef9662a2ab0b")
 		(property "Reference" "R55"
-			(at 693.42 806.704 0)
+			(at 692.15 806.45 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "178k"
-			(at 693.928 808.736 0)
+			(at 692.15 808.99 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
 			(at 689.61 785.114 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -30180,27 +31813,30 @@
 		(dnp no)
 		(uuid "9a9066da-5109-4218-954a-bcb62780831e")
 		(property "Reference" "R23"
-			(at 278.13 797.814 0)
+			(at 279.4 797.56 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "10k"
-			(at 278.13 800.1 0)
+			(at 279.4 800.1 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
 			(at 281.94 778.256 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -30256,27 +31892,30 @@
 		(dnp no)
 		(uuid "9cde2d2f-b29d-444e-b0e5-f5e9db78eb7a")
 		(property "Reference" "R18"
-			(at 109.22 467.614 0)
+			(at 110.49 467.36 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "5.11k"
-			(at 108.458 469.646 0)
+			(at 110.49 469.9 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 113.792 446.786 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -30332,27 +31971,30 @@
 		(dnp no)
 		(uuid "9dc0cf83-1db2-4260-8a57-2f7c07821074")
 		(property "Reference" "C22"
-			(at 213.106 241.3 0)
+			(at 214.63 241.3 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
-		(property "Value" "10n"
-			(at 213.36 243.586 0)
+		(property "Value" "4n7"
+			(at 214.63 243.84 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
 			(at 218.44 219.964 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -30429,6 +32071,7 @@
 		)
 		(property "Footprint" ""
 			(at 1291.59 86.36 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -30481,27 +32124,30 @@
 		(dnp no)
 		(uuid "9ef17db7-3a5d-43cf-813c-e0fd7b26225d")
 		(property "Reference" "R10"
-			(at 359.41 170.434 0)
+			(at 360.68 170.18 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "5.11k"
-			(at 358.648 172.72 0)
+			(at 360.68 172.72 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 363.22 148.844 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -30557,27 +32203,30 @@
 		(dnp no)
 		(uuid "9f2e1874-2e76-4de2-950c-b3331103a98f")
 		(property "Reference" "C16"
-			(at 920.75 438.15 0)
+			(at 922.02 438.15 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "1u"
-			(at 921.512 440.182 0)
+			(at 922.02 440.69 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 925.83 411.988 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -30633,27 +32282,30 @@
 		(dnp no)
 		(uuid "a18eaf44-681b-4709-939b-661ce8b552db")
 		(property "Reference" "J4"
-			(at 129.032 543.814 0)
+			(at 128.27 543.56 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "JST_ZH_SRB"
-			(at 133.35 545.846 0)
+			(at 128.27 546.1 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "CONVEY:JST_ZH_B2B-ZR_1x02_P1.50mm_Vertical"
 			(at 125.73 538.734 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -30709,27 +32361,30 @@
 		(dnp no)
 		(uuid "a1eb5cec-50f4-4f23-9c32-3fbbacabbb15")
 		(property "Reference" "R24"
-			(at 74.676 848.868 0)
+			(at 76.2 848.36 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "10k"
-			(at 74.676 850.9 0)
+			(at 76.2 850.9 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
 			(at 78.74 829.564 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -30806,6 +32461,7 @@
 		)
 		(property "Footprint" "CONVEY:SOIC-16W_7.5x10.3mm_P1.27mm_8mmCreepage"
 			(at 78.74 633.222 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -30892,7 +32548,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Mechanical:MountingHole_Pad")
+		(lib_id "Mechanical:MountingHole")
 		(at 1295.4 369.57 0)
 		(unit 1)
 		(body_style 1)
@@ -30922,7 +32578,7 @@
 				)
 			)
 		)
-		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3_Pad_Via"
+		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
 			(at 1295.4 369.57 0)
 			(hide yes)
 			(show_name no)
@@ -30944,7 +32600,7 @@
 				)
 			)
 		)
-		(property "Description" "M3 mounting hole, plated pad, intentionally NO net - see the barrier note"
+		(property "Description" "M3 mounting hole, NPTH, no copper: use nylon hardware"
 			(at 1295.4 369.57 0)
 			(hide yes)
 			(show_name no)
@@ -30954,9 +32610,6 @@
 					(size 1.27 1.27)
 				)
 			)
-		)
-		(pin "1"
-			(uuid "98f855ef-3b72-4725-8049-36040150f349")
 		)
 		(instances
 			(project "CONVEY"
@@ -30979,27 +32632,30 @@
 		(dnp no)
 		(uuid "a9623cae-5a52-48bf-960f-00eff15bee1b")
 		(property "Reference" "C49"
-			(at 753.11 730.25 0)
+			(at 751.84 730.25 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "100n"
-			(at 753.872 732.282 0)
+			(at 751.84 732.79 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 748.03 708.406 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -31044,6 +32700,85 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:C")
+		(at 408.94 554.99 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp yes)
+		(uuid "a9f69f74-ebc7-475c-aabd-00a4e4f74817")
+		(property "Reference" "C74"
+			(at 405.13 553.72 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "10p"
+			(at 405.13 556.26 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 408.94 525.526 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 408.94 554.99 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 408.94 554.99 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "62b2bfc9-1828-42e4-8200-b2ae3174d805")
+		)
+		(pin "2"
+			(uuid "ecfee1c5-994b-4288-8374-e9189cb9695c")
+		)
+		(instances
+			(project "CONVEY"
+				(path "/0d3ece91-dc68-47f5-83a2-7bb3723e9560"
+					(reference "C74")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "CONVEY:TLV70233_SOT23-5")
 		(at 750.57 654.05 0)
 		(unit 1)
@@ -31076,6 +32811,7 @@
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-23-5"
 			(at 750.57 642.366 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -31140,27 +32876,30 @@
 		(dnp no)
 		(uuid "b53babee-bb85-4f14-b177-db457d6a4a9b")
 		(property "Reference" "C35"
-			(at 430.53 312.674 0)
+			(at 431.8 312.42 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
-		(property "Value" "560p"
-			(at 430.022 314.706 0)
+		(property "Value" "470p"
+			(at 431.8 314.96 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 435.61 291.084 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -31216,27 +32955,30 @@
 		(dnp no)
 		(uuid "b6ac24dc-b766-4281-8272-ed2c4a850181")
 		(property "Reference" "C17"
-			(at 1013.714 438.404 0)
+			(at 1014.73 438.15 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "1u"
-			(at 1014.222 440.69 0)
+			(at 1014.73 440.69 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 1018.54 411.988 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -31292,27 +33034,30 @@
 		(dnp no)
 		(uuid "bb62a253-1d29-46fe-ac45-acfd3727adad")
 		(property "Reference" "C48"
-			(at 702.056 730.504 0)
+			(at 701.04 730.25 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "10u"
-			(at 702.056 732.536 0)
+			(at 701.04 732.79 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric"
 			(at 697.23 709.676 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -31368,27 +33113,30 @@
 		(dnp no)
 		(uuid "bc4f8833-beca-4046-9e51-aa91ee12febe")
 		(property "Reference" "JP2"
-			(at 201.93 511.048 0)
+			(at 200.66 510.54 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "BIAS_LOOP"
-			(at 205.232 513.08 0)
+			(at 200.66 513.08 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
 			(at 198.12 505.46 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -31444,27 +33192,30 @@
 		(dnp no)
 		(uuid "bcef1500-91c3-4af0-b7b5-26fa7fa95735")
 		(property "Reference" "R8"
-			(at 214.63 170.434 0)
+			(at 215.9 170.18 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "5.11k"
-			(at 213.36 172.72 0)
+			(at 215.9 172.72 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 218.44 148.844 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -31520,27 +33271,30 @@
 		(dnp no)
 		(uuid "bf0bdfe6-cd79-4fa7-bb60-982b0ba9e1d0")
 		(property "Reference" "R62"
-			(at 1168.4 739.14 0)
+			(at 1165.86 739.14 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Value" "15k"
-			(at 1169.162 741.172 0)
+		(property "Value" "15k_0.1%"
+			(at 1165.86 741.68 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
 			(at 1163.32 716.28 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -31559,8 +33313,9 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "0.1 % tolerance: U11 UVLO/OVLO divider"
 			(at 1163.32 740.41 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -31617,6 +33372,7 @@
 		)
 		(property "Footprint" "CONVEY:ASEM1-2.048MHZ_3.2x2.5mm"
 			(at 326.39 456.438 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -31678,27 +33434,30 @@
 		(dnp no)
 		(uuid "c2a2b88e-d9ba-4a88-bb3e-c5e425badc78")
 		(property "Reference" "R17"
-			(at 62.23 467.106 0)
+			(at 64.77 467.36 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "1M"
-			(at 61.976 469.392 0)
+			(at 64.77 469.9 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
 			(at 67.31 446.532 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -31754,27 +33513,30 @@
 		(dnp no)
 		(uuid "c7112935-24c7-4452-bd5e-7eecaf19b23e")
 		(property "Reference" "C30"
-			(at 68.326 312.42 0)
+			(at 69.85 312.42 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
-		(property "Value" "560p"
-			(at 67.818 314.706 0)
+		(property "Value" "470p"
+			(at 69.85 314.96 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 73.66 291.084 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -31830,27 +33592,30 @@
 		(dnp no)
 		(uuid "c7c206ff-1bf4-4400-b847-2ebf728a0f79")
 		(property "Reference" "R2"
-			(at 504.698 99.568 0)
+			(at 505.46 99.06 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "5.11k"
-			(at 503.428 101.6 0)
+			(at 505.46 101.6 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 508 76.708 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -31906,27 +33671,30 @@
 		(dnp no)
 		(uuid "c94eb710-b962-42fe-a730-b688588b131e")
 		(property "Reference" "R59"
-			(at 1374.394 107.188 0)
+			(at 1375.41 106.68 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "330"
-			(at 1374.394 109.22 0)
+			(at 1375.41 109.22 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 1360.678 102.87 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -31983,27 +33751,30 @@
 		(dnp no)
 		(uuid "c9b0842b-ac2e-4e1f-8070-f9f9a39b9487")
 		(property "Reference" "R51"
-			(at 376.428 553.974 0)
+			(at 378.46 553.72 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "100k"
-			(at 375.92 556.006 0)
+			(at 378.46 556.26 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
 			(at 381 529.336 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -32059,27 +33830,30 @@
 		(dnp no)
 		(uuid "cc408fdd-62b4-46ad-9d63-b6704e4a94e7")
 		(property "Reference" "C55"
-			(at 482.092 553.974 0)
+			(at 483.87 553.72 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "100n"
-			(at 481.584 556.26 0)
+			(at 483.87 556.26 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 487.68 529.336 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -32135,27 +33909,30 @@
 		(dnp no)
 		(uuid "d17213f0-c086-4c32-ad51-328af548c1ac")
 		(property "Reference" "R60"
-			(at 1097.28 739.14 0)
+			(at 1094.74 739.14 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Value" "51k"
-			(at 1098.042 741.172 0)
+		(property "Value" "51k_0.1%"
+			(at 1094.74 741.68 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
 			(at 1092.2 716.28 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -32174,8 +33951,9 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "0.1 % tolerance: U11 UVLO/OVLO divider"
 			(at 1092.2 740.41 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -32211,27 +33989,30 @@
 		(dnp no)
 		(uuid "d193ced9-7c37-4bfa-8d94-eec22a6c8a2f")
 		(property "Reference" "R63"
-			(at 1203.96 739.14 0)
+			(at 1201.42 739.14 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "2k"
-			(at 1204.722 741.172 0)
+			(at 1201.42 741.68 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
 			(at 1198.88 716.28 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -32276,6 +34057,85 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:C")
+		(at 203.2 575.31 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp yes)
+		(uuid "d39a439a-533f-42ed-a0ab-112343b83d9b")
+		(property "Reference" "C73"
+			(at 199.39 574.04 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "470p"
+			(at 199.39 576.58 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 203.2 553.466 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 203.2 575.31 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 203.2 575.31 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "db62b220-a9eb-46a4-b22d-22b576d8ef5e")
+		)
+		(pin "2"
+			(uuid "9ab3b2fc-140b-48f2-8ae7-1924c51fe4d2")
+		)
+		(instances
+			(project "CONVEY"
+				(path "/0d3ece91-dc68-47f5-83a2-7bb3723e9560"
+					(reference "C73")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "CONVEY:TPS7A4901_DGN")
 		(at 1000.76 655.32 0)
 		(unit 1)
@@ -32308,6 +34168,7 @@
 		)
 		(property "Footprint" "CONVEY:TPS7A4901_HVSSOP-8-1EP_3x3mm_P0.65mm_ThermalVias"
 			(at 1000.76 641.35 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -32384,27 +34245,30 @@
 		(dnp no)
 		(uuid "d65e6cdc-062f-4977-be23-9f3c025f2e6c")
 		(property "Reference" "C10"
-			(at 826.77 351.536 0)
+			(at 828.04 351.79 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "100n"
-			(at 826.262 353.822 0)
+			(at 828.04 354.33 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 831.85 325.628 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -32460,27 +34324,30 @@
 		(dnp no)
 		(uuid "de42dbe8-56fc-413a-bbcd-3e1a60b08311")
 		(property "Reference" "R48"
-			(at 215.9 740.918 0)
+			(at 217.17 740.41 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "10k"
-			(at 215.9 742.95 0)
+			(at 217.17 742.95 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
 			(at 219.71 716.534 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -32536,27 +34403,30 @@
 		(dnp no)
 		(uuid "dec98ae6-6ebf-4806-a714-5d1afbf84fed")
 		(property "Reference" "R45"
-			(at 276.86 670.814 0)
+			(at 278.13 670.56 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "10k"
-			(at 276.86 673.1 0)
+			(at 278.13 673.1 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
 			(at 280.67 645.16 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -32612,27 +34482,30 @@
 		(dnp no)
 		(uuid "df799246-3226-4458-8633-65d74f168676")
 		(property "Reference" "C59"
-			(at 1287.78 306.324 0)
+			(at 1289.05 306.07 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "100n"
-			(at 1287.526 308.61 0)
+			(at 1289.05 308.61 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 1311.148 301.752 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -32688,27 +34561,30 @@
 		(dnp no)
 		(uuid "e184d57a-483f-455b-b2dd-6eaa2bf0e2e5")
 		(property "Reference" "C13"
-			(at 1105.154 352.044 0)
+			(at 1106.17 351.79 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "10u"
-			(at 1105.154 354.076 0)
+			(at 1106.17 354.33 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
 			(at 1109.98 325.628 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -32764,27 +34640,30 @@
 		(dnp no)
 		(uuid "e4c5917f-9828-4954-8f0f-9ff93153625f")
 		(property "Reference" "C67"
-			(at 1097.28 798.83 0)
+			(at 1096.01 798.83 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "10n"
-			(at 1098.042 800.862 0)
+			(at 1096.01 801.37 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 1092.2 775.97 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -32840,27 +34719,30 @@
 		(dnp no)
 		(uuid "e7a34a4c-e931-4031-aa86-777ba1eb00c9")
 		(property "Reference" "C28"
-			(at 647.954 241.554 0)
+			(at 648.97 241.3 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
-		(property "Value" "10n"
-			(at 647.954 243.84 0)
+		(property "Value" "4n7"
+			(at 648.97 243.84 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
 			(at 652.78 219.964 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -32916,27 +34798,30 @@
 		(dnp no)
 		(uuid "e91820e5-0cd1-412c-9ea6-1488a9001912")
 		(property "Reference" "C27"
-			(at 575.564 241.554 0)
+			(at 576.58 241.3 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
-		(property "Value" "10n"
-			(at 575.564 243.586 0)
+		(property "Value" "4n7"
+			(at 576.58 243.84 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
 			(at 580.39 219.964 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -33013,6 +34898,7 @@
 		)
 		(property "Footprint" "Diode_SMD:D_SOD-123"
 			(at 692.404 651.256 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -33068,27 +34954,30 @@
 		(dnp no)
 		(uuid "ecfd04a9-4322-4c78-b742-95bdfceef42c")
 		(property "Reference" "R54"
-			(at 654.304 806.45 0)
+			(at 652.78 806.45 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Value" "100k"
-			(at 654.812 808.736 0)
+		(property "Value" "100k_0.1%"
+			(at 652.78 808.99 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
 			(at 650.24 787.908 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -33107,8 +34996,9 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "0.1 % tolerance: U3 AVDD feedback divider"
 			(at 650.24 807.72 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -33144,27 +35034,30 @@
 		(dnp no)
 		(uuid "f0d76c45-26e5-4d5b-b4ce-11c20c46f2ad")
 		(property "Reference" "C4"
-			(at 1197.61 160.274 0)
+			(at 1198.88 160.02 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
-		(property "Value" "100n"
-			(at 1196.594 162.306 0)
+		(property "Value" "1u"
+			(at 1198.88 162.56 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 1202.69 133.858 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -33220,27 +35113,30 @@
 		(dnp no)
 		(uuid "f2498e3c-2f82-47cc-9dcf-7f39137dbadd")
 		(property "Reference" "R50"
-			(at 316.23 553.974 0)
+			(at 317.5 553.72 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
-		(property "Value" "100"
-			(at 316.23 556.006 0)
+		(property "Value" "330"
+			(at 317.5 556.26 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
 			(at 320.04 529.844 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -33296,27 +35192,30 @@
 		(dnp no)
 		(uuid "f2595fe8-413b-4e05-bf67-4fddfe9dfd6f")
 		(property "Reference" "R1"
-			(at 431.8 99.06 0)
+			(at 433.07 99.06 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "5.11k"
-			(at 430.53 101.092 0)
+			(at 433.07 101.6 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 435.61 76.708 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -33372,27 +35271,30 @@
 		(dnp no)
 		(uuid "f37e4fe4-a6a5-4493-82c2-4acfb4a36107")
 		(property "Reference" "C33"
-			(at 285.75 312.674 0)
+			(at 287.02 312.42 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
-		(property "Value" "560p"
-			(at 285.242 314.706 0)
+		(property "Value" "470p"
+			(at 287.02 314.96 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 290.83 291.084 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -33448,27 +35350,30 @@
 		(dnp no)
 		(uuid "f68cb5da-50c0-4e38-8b62-ea7f8db8ded0")
 		(property "Reference" "R19"
-			(at 158.75 467.36 0)
+			(at 157.48 467.36 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "5.11k"
-			(at 159.512 469.392 0)
+			(at 157.48 469.9 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 154.94 449.326 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -33524,27 +35429,30 @@
 		(dnp no)
 		(uuid "f86a615a-8d3b-4bd8-9a4a-2d286a89b2fb")
 		(property "Reference" "C47"
-			(at 655.32 730.504 0)
+			(at 654.05 730.25 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "1u"
-			(at 654.812 732.79 0)
+			(at 654.05 732.79 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
 			(at 650.24 707.898 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -33619,8 +35527,9 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_SO:Texas_HTSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.4x3.1mm_ThermalVias"
+		(property "Footprint" "CONVEY:Texas_HTSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.4x3.1mm_ThermalVias"
 			(at 1117.6 651.002 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -33697,27 +35606,30 @@
 		(dnp no)
 		(uuid "fe80fb11-3cfe-4dfe-84da-6802fa92db79")
 		(property "Reference" "C62"
-			(at 1409.192 212.344 0)
+			(at 1410.97 212.09 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Value" "2u2"
-			(at 1409.446 214.63 0)
+			(at 1410.97 214.63 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
 			(at 1433.576 207.772 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects

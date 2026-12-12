@@ -8,9 +8,10 @@ namespace ads {
 
 static SPIClass* s_spi = nullptr;
 static uint8_t s_config3 = 0x60;   // last value written to CONFIG3 (0x60 = reset value, §9.6.1.4)
-// SBAS499C §7.6: SCLK <= fCLK/4 for RDATAC; 2.048 MHz clock -> use 4 MHz? No: fSCLK <= 4 MHz is the
-// datasheet maximum only with fCLK 2.048 MHz for non-continuous reads; for a 27-byte RDATAC frame
-// at 4000 SPS we need 216 bits in < 250 us -> >= 0.9 MHz. 2 MHz is safe in both respects.
+// SCLK rate. SBAS499C §7.6 allows an SCLK period down to 50 ns. Two things bound it here:
+// multi-byte commands need 4 tCLK (1.96 us at 2.048 MHz) from the end of one byte to the end of
+// the next (§9.5.3.1), which a byte time of 4 us at 2 MHz meets with no inserted delay; and a
+// 27-byte RDATAC frame at 4000 SPS needs 216 bits in < 250 us, so >= 0.9 MHz. 2 MHz meets both.
 static const SPISettings kSpi(2000000, MSBFIRST, SPI_MODE1);  // CPOL=0, CPHA=1 (§9.5.1)
 
 static inline void cs_low()  { digitalWrite(PIN_CS_ADS, LOW); }
@@ -183,7 +184,7 @@ bool read_frame(uint8_t* out) {
   s_spi->beginTransaction(kSpi); cs_low();
   for (int i = 0; i < FRAME_BYTES; ++i) out[i] = s_spi->transfer(0x00);
   cs_high(); s_spi->endTransaction();
-  // status word: 1100 + LOFF_STATP[7:0] + LOFF_STATN[7:0] + GPIO[3:0]  (§9.5.2.2)
+  // status word: 1100 + LOFF_STATP[7:0] + LOFF_STATN[7:0] + bits 7:4 of the GPIO register
   return (out[0] & 0xF0) == 0xC0;
 }
 

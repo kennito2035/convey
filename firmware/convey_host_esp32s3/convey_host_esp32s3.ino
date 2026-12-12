@@ -39,14 +39,14 @@
 #include "frame.h"
 #include "fault.h"
 
-// Acquisition configuration version (08_stage2_contract.md §9). The input RC network is a MAJOR
-// field: Rev 51 changed it to 5.11 k per leg, 4.7 nF differential, 470 pF common mode, so data
-// from this build must not be mixed with CONVEY-ACQ-1.x data. Copy this string into the header
+// Acquisition configuration version (hardware/docs/08_acquisition_contract.md §9). The input RC
+// network is a MAJOR field: this board has 5.11 k per leg, 4.7 nF differential, 470 pF common
+// mode, so data from this build must not be mixed with CONVEY-ACQ-1.x data. Copy this string into the header
 // of every recording.
 static const char VERSION[] = "CONVEY-ACQ-2.0.0-A";
 
 // ---- safety settings: change them here and nowhere else ----
-// Bias cutoff (requirements rule 4). A channel counts as "at the rail" at 99 % of full scale.
+// Bias cutoff (rule 4). A channel counts as "at the rail" at 99 % of full scale.
 // Full scale is 2^23 - 1 = 8388607 codes. An electrode that falls off also pins its channel,
 // so a loose electrode trips this cutoff too. That is intended: the safe side.
 static const int32_t  RAIL_CODE            = 8304721;   // 0.99 x 8388607
@@ -67,6 +67,12 @@ static const uint32_t DRDY_HOLDOFF_PERCENT  = 40;       // ...but never longer t
 // Time between "host-side 3.3 V seen" and the first signal driven high. Assumption, not measured:
 // the isolated rails are up well within this. Check it in bring-up Step 1.
 static const uint32_t RAILS_SETTLE_MS       = 500;
+// Serial output never blocks the loop: a data frame that does not fit in the transmit buffer
+// is dropped and counted, so the bias cutoff and the watchdogs keep their timing whatever the
+// serial port does. The sequence number still advances, so the host sees every dropped frame
+// as a gap.
+static const size_t   SERIAL_TX_BUFFER      = 4096;
+static const size_t   SERIAL_TEXT_RESERVE   = 512;      // kept free of data frames so status lines always fit
 
 static SPIClass spi(FSPI);
 
@@ -99,7 +105,7 @@ static bool bias_on = false, bias_locked = false;
 static uint16_t seq = 0;
 static int gain = 12;
 static uint32_t period_us = 250, wd_limit_us = 2000, wd_arm_us = 0;
-static uint32_t frames_read = 0, bad_status = 0;
+static uint32_t frames_read = 0, bad_status = 0, tx_dropped = 0;
 static uint32_t last_rate_us = 0, last_rate_count = 0, last_fault_msg_ms = 0;
 static uint32_t rail_acc_us[8], rail_last_us = 0, bad_run = 0;
 static Preferences nvs;
@@ -108,6 +114,12 @@ static Preferences nvs;
 static uint8_t  ts_step = 0, ts_bad = 0;
 static bool     ts_have_prev = false;
 static uint32_t ts_prev_cnt = 0, ts_prev_us = 0, ts_cur_cnt = 0, ts_cur_us = 0, ts_last_ms = 0;
+
+static bool emit(const uint8_t* p, size_t n, size_t reserve = SERIAL_TEXT_RESERVE) {
+  if ((size_t)Serial.availableForWrite() < n + reserve) { tx_dropped++; return false; }
+  Serial.write(p, n);
+  return true;
+}
 
 static bool board_powered() {            // nCS_IMU must be an input: R65 on the board pulls it to the board's 3.3 V
   for (int i = 0; i < 20; ++i) { if (!gpio_get_level((gpio_num_t)PIN_CS_IMU)) return false; delay(1); }
@@ -255,7 +267,13 @@ static void wait_for_board() {
 
 void setup() {
   j1_all_safe();                                     // rules 1 and 7: before anything else, also before Serial
+#if !(ARDUINO_USB_CDC_ON_BOOT && !ARDUINO_USB_MODE)
+  Serial.setTxBufferSize(SERIAL_TX_BUFFER);          // must come before begin()
+#endif
   Serial.begin(921600);
+#if ARDUINO_USB_CDC_ON_BOOT
+  Serial.setTxTimeoutMs(0);                          // native USB: never wait for a host that is not reading
+#endif
   delay(300);
   Serial.println("# CONVEY reference host firmware, ESP32-S3, REFERENCE BUILD, NOT TESTED ON HARDWARE");
   print_version();
@@ -319,9 +337,9 @@ static void handle_command(char c) {
     case 'e': cfg = ads::Settings{}; cfg.config1 = ads::CONFIG1_250SPS; cfg.chset = ads::CHSET_G24_NORMAL;
               cfg.misc1 = ads::MISC1_SRB1; gain = 24; apply("EEG gain24 250SPS SRB1"); break;
     case 's': cfg = ads::Settings{}; cfg.config3 = ads::CONFIG3_REF_ONLY; cfg.chset = ads::CHSET_G12_SHORT; gain = 12;
-              apply("shorted-input noise test (Step 4): expect ~0.65 uVrms = ~14.7 codes rms"); break;
+              apply("shorted-input noise test (Step 4): expect ~0.65 uVrms = ~14.5 codes rms"); break;
     case 't': cfg = ads::Settings{}; cfg.config2 = ads::CONFIG2_TEST_ON; cfg.chset = ads::CHSET_G12_TEST; gain = 12;
-              apply("internal test signal (Step 5): +/-1 mV square, 1 Hz"); break;
+              apply("internal test signal (Step 5): +/-1.875 mV square, 0.977 Hz"); break;
     case 'a': if (bias_locked) { bias_locked = false; lock_store(false); Serial.println("# bias amplifier re-armed by operator"); apply(cfg_name); }
               else Serial.println("# bias amplifier is not locked"); break;
     case 'r': acq_stop(); ads::dump_registers(Serial); acq_start(); break;
@@ -413,14 +431,18 @@ void loop() {
         for (int i = 0; i < 7; ++i) { bf.imu[2 * i] = (uint8_t)(v[i] >> 8); bf.imu[2 * i + 1] = (uint8_t)v[i]; }
       }
       bf.crc = crc8_maxim((const uint8_t*)&bf.seq, 2 + 27 + 14);
-      Serial.write((const uint8_t*)&bf, sizeof(bf));
+      emit((const uint8_t*)&bf, sizeof(bf));
     } else {
       // CSV: seq, loff_stat(hex), ch1..ch8 in microvolts, [ax ay az gx gy gz]
       float uv = lsb_nV(gain) / 1000.0f;
-      Serial.printf("%u,%02X%02X", seq, f[0], f[1]);
-      for (int ch = 0; ch < 8; ++ch) Serial.printf(",%.3f", ads::sign_extend_24(f + 3 + 3 * ch) * uv);
-      if (have_imu) Serial.printf(",%d,%d,%d,%d,%d,%d", s.ax, s.ay, s.az, s.gx, s.gy, s.gz);
-      Serial.print('\n');
+      // A line is about 85 bytes, up to about 160. This is for bring-up at a terminal: no
+      // serial port setting carries it at 4 kSPS without dropped lines (see the README).
+      char line[224];
+      int n = snprintf(line, sizeof line, "%u,%02X%02X", seq, f[0], f[1]);
+      for (int ch = 0; ch < 8; ++ch) n += snprintf(line + n, sizeof line - n, ",%.3f", ads::sign_extend_24(f + 3 + 3 * ch) * uv);
+      if (have_imu) n += snprintf(line + n, sizeof line - n, ",%d,%d,%d,%d,%d,%d", s.ax, s.ay, s.az, s.gx, s.gy, s.gz);
+      line[n++] = '\n';
+      emit((const uint8_t*)line, (size_t)n);
     }
   }
 
@@ -440,11 +462,20 @@ void loop() {
     float hz = (float)(count - last_rate_count) * 1.0e6f / (float)(uint32_t)(now - last_rate_us);
     float expect = 1.0e6f / (float)period_us;
     bool rate_ok = hz > expect * 0.98f && hz < expect * 1.02f;
-    if (!binary || !rate_ok) {
-      Serial.printf("%s# drdy %.0f Hz (expected %.0f)%s  not read %lu  rejected edges %lu  bad status %lu  overrun %lu\n",
+    static uint32_t last_dropped = 0;
+    bool dropping = tx_dropped != last_dropped;
+    last_dropped = tx_dropped;
+    if (!binary || !rate_ok || dropping) {
+      char msg[256];
+      int n = snprintf(msg, sizeof msg, "%s# drdy %.0f Hz (expected %.0f)%s  not read %lu  rejected edges %lu  bad status %lu  overrun %lu  tx dropped %lu%s\n",
                     binary ? "\n" : "", hz, expect, rate_ok ? "" : "  WARN rate out of tolerance",
                     (unsigned long)(count - frames_read - bad_status), (unsigned long)drdy_rejected,
-                    (unsigned long)bad_status, (unsigned long)overrun);
+                    (unsigned long)bad_status, (unsigned long)overrun, (unsigned long)tx_dropped,
+                    dropping ? "  WARN serial port too slow, frames dropped" : "");
+      if (n > (int)sizeof msg - 1) n = sizeof msg - 1;
+      uint32_t keep = tx_dropped;
+      emit((const uint8_t*)msg, (size_t)n, 0);         // uses the reserved space, never blocks
+      tx_dropped = keep;                               // a status line is not a data frame
     }
     last_rate_count = count; last_rate_us = now;
   }

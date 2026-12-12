@@ -18,9 +18,10 @@
 // 3.3 V from the 5 V on J5; with JP3 open (the default) J1.1 is not connected to anything, and
 // with JP3 bridged it becomes a 3.3 V OUTPUT of the board. The host shares ground and signals only.
 //
-// The ADC and the IMU have SEPARATE MISO lines (08_stage2_contract.md §17): the ADS1299 DOUT is
-// not tri-stated in RDATAC mode. We keep one FSPI peripheral and re-attach the MISO input pin
-// before talking to each device (spiAttachMISO), reading the IMU only between DRDY frames.
+// The ADC and the IMU have SEPARATE MISO lines (hardware/docs/08_acquisition_contract.md §17): the
+// ADS1299 DOUT reaches J1 through an isolator output that is push-pull and has no enable, so it
+// drives its line all the time. We keep one FSPI peripheral and re-attach the MISO input pin before
+// talking to each device (spiAttachMISO), reading the IMU only between DRDY frames.
 
 static const int PIN_SCLK     = 12;
 static const int PIN_MOSI     = 11;

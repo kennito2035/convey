@@ -1,6 +1,6 @@
 
 (footprint "REM1-0512S_SIP7" (layer F.Cu) (tedit 6A66216F)
-  (descr "RECOM REM1-0512S, MEDLINE 1W isolated DC/DC, SIP-7, reinforced 5.2 kVDC / 4 kVAC 2xMOPP. Body 19.6 x 6.0 x 10.2 mm, 7 positions on a 2.54 mm grid spanning 15.24 mm; only 1/2/6/7 populated. Geometry checked against RECOM REM1 rev 6/2024 p. 5. Source: SnapEDA (THIRD-PARTY, Tier 3).")
+  (descr "RECOM REM1-0512S, MEDLINE 1W isolated DC/DC, SIP-7, reinforced 5.2 kVDC / 4 kVAC 2xMOPP. Body 19.6 x 6.0 x 10.2 mm, 7 positions on a 2.54 mm grid spanning 15.24 mm; only 1/2/6/7 populated. Geometry checked against RECOM REM1 rev 6/2024 p. 5. Source: SnapEDA (third party).")
   (fp_text reference REF** (at -6.195 -4.745 0) (layer F.SilkS)
     (effects (font (size 1.0 1.0) (thickness 0.15)))
   )

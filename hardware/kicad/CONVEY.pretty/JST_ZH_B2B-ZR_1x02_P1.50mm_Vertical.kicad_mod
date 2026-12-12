@@ -2,7 +2,7 @@
 	(version 20260206)
 	(generator "kicad-footprint-generator")
 	(layer "F.Cu")
-	(descr "JST ZH series, 2 positions, top entry, THT (B2B-ZR). PAD GEOMETRY IS THE UNMODIFIED KiCad 10 stock JST_ZH_B2B-ZR_1x02_P1.50mm_Vertical. ONLY the 3D model differs: KiCad ships no ZH models at all, so this points at JST's own B2B-ZR STEP. Orientation VERIFIED by render 2026-08-16: (rotate (xyz -90 0 0)) seats the shell on the board; +90 hangs it below.")
+	(descr "JST ZH series, 2 positions, top entry, THT (B2B-ZR). PAD GEOMETRY IS THE KiCad 10 stock JST_ZH_B2B-ZR_1x02_P1.50mm_Vertical except the pad width: 1.13 mm instead of the stock 1.03 mm, for a 0.20 mm annular ring. ONLY the 3D model differs: KiCad ships no ZH models at all, so this points at JST's own B2B-ZR STEP. Model orientation: (rotate (xyz -90 0 0)) seats the shell on the board; +90 hangs it below.")
 	(tags "connector JST ZH vertical")
 	(property "Reference" "REF**"
 		(at 0.75 -2.5 0)
@@ -233,7 +233,7 @@
 	)
 	(pad "1" thru_hole roundrect
 		(at 0 0)
-		(size 1.03 1.73)
+		(size 1.13 1.73)
 		(drill 0.73)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
@@ -241,7 +241,7 @@
 	)
 	(pad "2" thru_hole oval
 		(at 1.5 0)
-		(size 1.03 1.73)
+		(size 1.13 1.73)
 		(drill 0.73)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)

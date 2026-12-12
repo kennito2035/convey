@@ -2,7 +2,7 @@
 	(version 20260206)
 	(generator "kicad-footprint-generator")
 	(layer "F.Cu")
-	(descr "TDK InvenSense ICM-42688-P, 14-lead LGA 2.5 x 3 x 0.91 mm, 0.5 mm pitch. PAD GEOMETRY IS THE UNMODIFIED KiCad 10 stock LGA-14_3x2.5mm_P0.5mm_LayoutBorder3x4y - pad centres +/-1.1625 / +/-0.9125 mm, verified against TDK DS-000347 rev 1.6 p. 55. ONLY the 3D model differs: a part-specific ICM-42688-P body replaces the generic LGA-14. Source of the .step: SnapEDA (THIRD-PARTY, Tier 3, cosmetic only).")
+	(descr "TDK InvenSense ICM-42688-P, 14-lead LGA 2.5 x 3 x 0.91 mm, 0.5 mm pitch. PAD GEOMETRY IS THE UNMODIFIED KiCad 10 stock LGA-14_3x2.5mm_P0.5mm_LayoutBorder3x4y - pad centres +/-1.1625 / +/-0.9125 mm, verified against TDK DS-000347 rev 1.6 p. 55. ONLY the 3D model differs: a part-specific ICM-42688-P body replaces the generic LGA-14. Source of the .step: SnapEDA (third party; cosmetic only).")
 	(tags "LGA NoLead")
 	(property "Reference" "REF**"
 		(at 0 -2.2 0)

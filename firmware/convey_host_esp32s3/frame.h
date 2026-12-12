@@ -21,5 +21,5 @@ inline uint8_t crc8_maxim(const uint8_t* d, size_t n) {
   return c;
 }
 
-// ADC scaling (08_stage2_contract.md §2): LSB = 2*VREF/gain/2^24, VREF = 4.5 V
+// ADC scaling (hardware/docs/08_acquisition_contract.md §2): LSB = 2*VREF/gain/2^24, VREF = 4.5 V
 inline float lsb_nV(int gain) { return 2.0f * 4.5e9f / (float)gain / 16777216.0f; }   // gain 12 -> 44.70 nV

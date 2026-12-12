@@ -14,7 +14,7 @@ static inline void cs_low()  { digitalWrite(PIN_CS_IMU, LOW); }
 static inline void cs_high() { digitalWrite(PIN_CS_IMU, HIGH); }
 static inline void select_miso() { spiAttachMISO(s_spi->bus(), PIN_MISO_IMU); }
 
-// nCS_IMU is the first J1 signal the host drives high (requirements rule 3: before any SPI
+// nCS_IMU is the first J1 signal the host drives high (rule 3: before any SPI
 // transaction and before the ADS1299 is touched). The output level is set before the pin
 // becomes an output so that it does not dip low. IMU_INT1 stays a plain input: the IMU end is
 // switched to push-pull in reset_and_lock_spi(), so the line is always driven.
@@ -48,7 +48,7 @@ bool check_id(uint8_t* raw) {
   return v == WHO_AM_I_EXPECTED;
 }
 
-// Requirements rule 3. The IMU shares SCLK and MOSI with the ADS1299. After a reset its I2C
+// Rule 3. The IMU shares SCLK and MOSI with the ADS1299. After a reset its I2C
 // interface is enabled again, and traffic meant for the ADS1299 could be decoded by it, so:
 //   DEVICE_CONFIG (0x11) bit 0 = 1   soft reset, then wait at least 1 ms (DS-000347 §14.1)
 //   INTF_CONFIG0  (0x4C) |= 0x03     UI_SIFS_CFG = 11, "Disable I2C" (p. 75)
@@ -115,7 +115,7 @@ static void set_rtc_mode(bool on) {
   wreg(REG_BANK_SEL, 0);
 }
 
-// Requirements rule 3, last item, and bring-up plan Step 9 / DS-000347 §12.7 "RTC (CLKIN) mode".
+// Rule 3, last item, and bring-up plan Step 9 / DS-000347 §12.7 "RTC (CLKIN) mode".
 // The firmware cannot see pin 9 before RTC mode is on, so the confirmation has two parts. The
 // caller only gets here after the ADS1299 answered, which means the isolated side is powered and
 // its oscillator runs. Then RTC mode is switched on and the timestamp counter is measured against
