@@ -399,7 +399,7 @@ it is the value on TI's own board and the more conservative stability target.
 
 Once Steps 0-9 pass, stamp and freeze:
 
-1. Firmware reports `CONVEY-ACQ-1.0.0-A` to a `VERSION` command.
+1. Firmware reports `CONVEY-ACQ-2.0.0-A` to a `VERSION` command.
 2. Every recording header carries that string plus the register dump actually in force.
 3. Photograph the harness on the subject and record electrode positions.
 4. **From this point the `major`-class parameters in `08_stage2_contract.md` §9 are

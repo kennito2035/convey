@@ -10,7 +10,7 @@
 **Steps 8 and 8B are deliberately one document.** Anyone told to "inherit the Step 8
 contract" must receive the compute envelope too; splitting them is how that gets missed.
 
-Acquisition configuration version: **`CONVEY-ACQ-1.0.0-A`** (format defined in §9)
+Acquisition configuration version: **`CONVEY-ACQ-2.0.0-A`** (format defined in §9)
 Board revision: **CONVEY-S1-A** · AFE: ADS1299IPAG · Date: 2026-07-25
 
 ---
@@ -184,7 +184,7 @@ CONVEY-ACQ-<major>.<minor>.<patch>-<board-rev>
                 └── corpus-invalidating change (harness geometry, electrode, coupling, AFE)
 ```
 
-Current: **`CONVEY-ACQ-1.0.0-A`**
+Current: **`CONVEY-ACQ-2.0.0-A`**. The major number went from 1 to 2 at hardware Rev 51, when the input RC network changed (stages 3 and 4 of the filter chain in §17). Data recorded as 1.x and as 2.x must not be pooled.
 
 Firmware reports it in response to a `VERSION` command and stamps it into the header of
 every recording. **the host software refuses to pool sessions whose *major* field differs**, and
@@ -308,8 +308,8 @@ For pooling CONVEY recordings with public sEMG corpora:
 |---|---|---|---|---|
 | 1 | Electrode-skin interface | - | not modelled | analog |
 | 2 | TVS array shunt capacitance | 1st-order LP | ≫ band | analog |
-| 3 | Common-mode RC (`5.11 kΩ`, `560 pF`) | 1st-order LP | **55.6 kHz** | analog |
-| 4 | Differential RC (`10.22 kΩ`, `10 nF`) | 1st-order LP | **1557 Hz** | analog |
+| 3 | Common-mode RC (`5.11 kΩ`, `470 pF`; was `560 pF`, 55.6 kHz, before Rev 51) | 1st-order LP | **66.3 kHz** (calculated) | analog |
+| 4 | Differential RC (`10.22 kΩ`, `4.7 nF`; was `10 nF`, 1557 Hz, before Rev 51) | 1st-order LP | **3313 Hz** (calculated) | analog |
 | 5 | PGA small-signal BW at gain 12 | 1st-order LP | **55 kHz** (Table 5) | analog |
 | 6 | ΔΣ modulator | 2nd-order noise shaping | `f_MOD` = 1.024 MHz | mixed |
 | 7 | **On-chip sinc decimation** | sinc³ | **−3 dB at 1048 Hz** | digital |
