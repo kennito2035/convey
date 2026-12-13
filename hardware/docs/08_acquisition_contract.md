@@ -300,7 +300,7 @@ For pooling CONVEY recordings with public sEMG corpora:
 | Parameter | Value |
 |---|---|
 | µV per LSB | **0.04470 µV** at gain 12 (full table in §2) |
-| Realized analog band | **DC - 1048 Hz** |
+| Realized analog band | **DC to about 978 Hz** (−3 dB point of the whole chain, calculated for a zero-impedance source: the sinc³ filter alone is 1048 Hz and the 3.16 kHz input network lowers the combined point to 978 Hz; electrode impedance lowers it further) |
 | Input-referred noise | **0.528 µV_RMS** over 20-500 Hz (incl. front-end resistance) |
 | Electrode configuration | **Bipolar**, differential pairs |
 | Inter-electrode distance | **Determined by CONVEY-MAP-1.0 (§10, decided):** **20 mm** on Ch1, 2, 5, 6, 7, 8 · **15 mm** on Ch3, 4. Subject to confirmation on a real face |
