@@ -45,11 +45,15 @@ flowchart TD
   U --> V{Output mode}
   V -- CSV --> X[seq, LOFF status, ch1..8 in µV, IMU<br/>LSB = 2 · 4.5 V / gain / 2²⁴]
   V -- binary --> W[A5 5A · seq16 · ads 27 B · imu 14 B · CRC-8]
-  X --> L
-  W --> L
+  X --> TX{Fits in the serial<br/>transmit buffer ?}
+  W --> TX
+  TX -- yes --> TW[Write to the serial port]
+  TX -- no --> TD[Drop the frame and count it<br/>its sequence number is skipped<br/>never wait for the port]
+  TW --> L
+  TD --> L
   L --> WD{No DRDY edge<br/>for 8 frame periods ?}
   WD -- yes --> FX
-  WD -- no --> Y[Every 1 s: DRDY rate  expect 4000 ± 1 Hz<br/>frames not read, rejected edges, overruns]
+  WD -- no --> Y[Every 1 s: DRDY rate  expect 4000 ± 1 Hz<br/>frames not read, rejected edges, overruns<br/>frames dropped at the serial port, with a warning]
   Y --> L
   FX --> FY[Acquisition stopped · bias amplifier off · ADS1299 powered down<br/>every J1 signal back to its safe state<br/>reason printed every 5 s until host reset]
 ```
