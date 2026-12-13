@@ -470,6 +470,7 @@ that removes the ringing.
 | **FIFO timestamp with `TMST_RES = 1`** | **exactly 32 counts** per sample at ODR 1 kHz | version 1.6 §12.7: resolution becomes 1 RTC clock period, so `1/32 kHz × 32 = 1000 µs` with **no fractional scaling at all**. Prefer this mode. |
 | Long-run drift | count IMU samples against ADS1299 frames over 10 min | ratio must stay constant to < 100 ppm; any linear drift means the shared clock is not shared |
 | Clock state as the firmware reports it | send `k` on the serial console | `# IMUCLK locked`. `unlocked`: the 32 kHz clock was not confirmed at start-up. `lost`: it was locked and is no longer seen. `no_imu`: the IMU did not answer, or the firmware is in its fault state. The answer is the firmware's own once-a-second check of the IMU timestamp counter against the host clock; the two timestamp rows above remain the direct measurement |
+| IMU range as the firmware reports it | first line of the answer to `k` | `# IMURANGE gyro_dps=500 accel_g=4`. It is the range the firmware wrote at start-up, taken from its own constants and not read back from the IMU. The line is absent when the clock answer is `no_imu` |
 
 > That 976/977-vs-937/938 distinction is the single most useful diagnostic on this board:
 > it tells you whether the IMU is genuinely locked to the ADS1299 clock domain or has
