@@ -101,7 +101,10 @@ SRB1) · `s` shorted-input noise test (Step 4; expect ≈ 0.65 µV_RMS ≈ 14.5 
 test signal (Step 5) · `c` CSV · `b` binary · `r` dump registers · `i` IMU read · `k` IMU clock state · `v` version ·
 `a` re-arm the bias amplifier after a cutoff · `h` help.
 
-`k` answers with one line, `# IMUCLK locked`, `lost`, `unlocked` or `no_imu`:
+`k` answers with the IMU range and the clock state. While the IMU is in use the first line is
+`# IMURANGE gyro_dps=500 accel_g=4`, the full-scale range the firmware wrote (65.5 LSB per dps and
+8192 LSB per g); a host should compare it with the range it stores with each recording. The last
+line is `# IMUCLK locked`, `lost`, `unlocked` or `no_imu`:
 
 | Answer | Meaning |
 |---|---|
@@ -159,11 +162,11 @@ Build log (2026-12-13, esp32 core 3.3.12, `--warnings all`, zero warnings in the
 
 ```
 esp32:esp32:esp32s3:CDCOnBoot=cdc
-Sketch uses 323710 bytes (24%) of program storage space. Maximum is 1310720 bytes.
+Sketch uses 323774 bytes (24%) of program storage space. Maximum is 1310720 bytes.
 Global variables use 24944 bytes (7%) of dynamic memory, leaving 302736 bytes for local variables. Maximum is 327680 bytes.
 
 esp32:esp32:esp32s3
-Sketch uses 328350 bytes (25%) of program storage space. Maximum is 1310720 bytes.
+Sketch uses 328430 bytes (25%) of program storage space. Maximum is 1310720 bytes.
 Global variables use 24768 bytes (7%) of dynamic memory, leaving 302912 bytes for local variables. Maximum is 327680 bytes.
 ```
 

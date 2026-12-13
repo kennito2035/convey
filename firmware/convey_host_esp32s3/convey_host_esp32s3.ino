@@ -236,13 +236,18 @@ static void print_version() { Serial.printf("# VERSION %s\n", VERSION); }
 // One line the host can read before a recording. locked: RTC/CLKIN mode on and the last checks
 // saw 32 kHz. lost: it was locked and two checks in a row were off. unlocked: the 32 kHz clock
 // was not confirmed at start-up. no_imu: the IMU is not in use (not found, or FAULT state).
-// Does no SPI, so it is safe in every state.
+// While the IMU is in use, a line with the full-scale range the firmware wrote comes first, so
+// a host can check it against the range it stores with a recording. Does no SPI, so it is safe
+// in every state.
 static const char* imu_clock_state() {
   if (!imu_ok) return "no_imu";
   if (!imu_rtc) return "unlocked";
   return ts_bad >= 2 ? "lost" : "locked";
 }
-static void print_imu_clock() { Serial.printf("# IMUCLK %s\n", imu_clock_state()); }
+static void print_imu_clock() {
+  if (imu_ok) Serial.printf("# IMURANGE gyro_dps=%d accel_g=%d\n", imu::GYRO_RANGE_DPS, imu::ACCEL_RANGE_G);
+  Serial.printf("# IMUCLK %s\n", imu_clock_state());
+}
 
 static void help() {
   Serial.println("# CONVEY host (REFERENCE, untested on hardware). n normal | e EEG | s short | t test | c csv | b bin | "

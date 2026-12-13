@@ -22,6 +22,13 @@ constexpr uint8_t WHO_AM_I_EXPECTED = 0x47;   // DS-000347 §14.35
 
 // With RTC mode on and TMST_RES = 1 the timestamp counter advances once per CLKIN period
 // (DS-000347 §12.7), so it counts at the CLKIN frequency: 32 000 per second on this board.
+// Full-scale selection, the one place it is defined. FS_SEL is bits 7:5 of GYRO_CONFIG0 (p. 77)
+// and ACCEL_CONFIG0 (p. 78): gyro range = 2000 dps >> FS_SEL, accelerometer range = 16 g >> FS_SEL.
+// Bits 3:0 = 1000 select 100 Hz.
+constexpr uint8_t GYRO_CONFIG0_VALUE  = 0x48;   // FS_SEL 010 = ±500 dps, 65.5 LSB per dps
+constexpr uint8_t ACCEL_CONFIG0_VALUE = 0x48;   // FS_SEL 010 = ±4 g, 8192 LSB per g
+constexpr int GYRO_RANGE_DPS = 2000 >> (GYRO_CONFIG0_VALUE >> 5);
+constexpr int ACCEL_RANGE_G  = 16 >> (ACCEL_CONFIG0_VALUE >> 5);
 constexpr float CLKIN_HZ = 32000.0f;
 constexpr float CLKIN_TOLERANCE = 0.02f;      // accept 31 360 to 32 640 counts per second
 
