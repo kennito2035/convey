@@ -469,10 +469,13 @@ that removes the ringing.
 | **FIFO timestamp interval at ODR 1 kHz**, `TMST_RES = 0` | raw value toggles **976 / 977 µs**; `976.5 × 32.768/32 = 1000 µs` | version 1.6 §12.7, which gives the factor as `32.768 / RTC Frequency`. **If you instead see it toggling 937/938, CLKIN is not being used** - the device has fallen back to its internal oscillator and the sync scheme is silently not working |
 | **FIFO timestamp with `TMST_RES = 1`** | **exactly 32 counts** per sample at ODR 1 kHz | version 1.6 §12.7: resolution becomes 1 RTC clock period, so `1/32 kHz × 32 = 1000 µs` with **no fractional scaling at all**. Prefer this mode. |
 | Long-run drift | count IMU samples against ADS1299 frames over 10 min | ratio must stay constant to < 100 ppm; any linear drift means the shared clock is not shared |
+| Clock state as the firmware reports it | send `k` on the serial console | `# IMUCLK locked`. `unlocked`: the 32 kHz clock was not confirmed at start-up. `lost`: it was locked and is no longer seen. `no_imu`: the IMU did not answer, or the firmware is in its fault state. The answer is the firmware's own once-a-second check of the IMU timestamp counter against the host clock; the two timestamp rows above remain the direct measurement |
 
 > That 976/977-vs-937/938 distinction is the single most useful diagnostic on this board:
 > it tells you whether the IMU is genuinely locked to the ADS1299 clock domain or has
 > quietly reverted to free-running. **Log it at every session start.**
+> The reference firmware gives the same state in one line with its `k` command
+> ([`firmware/README.md`](../../firmware/README.md)): do not start a recording unless it answers `locked`.
 
 ---
 
