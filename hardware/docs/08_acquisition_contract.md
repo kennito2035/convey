@@ -85,8 +85,9 @@ total  = √(0.440² + 0.291²) = 0.528 µV_RMS  over 20-500 Hz
 
 These are estimates: the 0.65 µV is the data-sheet figure, the band-limiting and the resistor noise are
 calculated, and nothing here is measured (bring-up Step 4 measures the first part). The input RC
-network does not change the estimate: its corners (§11, 3.16 kHz differential, 66.3 kHz common mode)
-lie well above the 20-500 Hz band.
+network does not change the estimate for a low-impedance source: its corners (§11, 3.16 kHz differential,
+66.3 kHz common mode) lie well above the 20-500 Hz band. Electrode impedance lowers the differential
+corner (§11).
 
 | Facial sEMG amplitude | SNR = 20·log₁₀(V / 0.528 µV) |
 |---|---|
@@ -330,6 +331,12 @@ settling to 0.1 % (6.9 τ): differential 0.35 ms, common mode 17 µs
 
 Both corners lie above the 20-500 Hz band. At 500 Hz the differential stage attenuates by 0.11 dB
 and shifts the phase by 9.0 degrees (design values); a corpus-matching model should include it.
+
+These values are for a zero-impedance source. The electrode-skin impedance is in series with the
+5.11 kΩ resistors: taken as a plain resistance per electrode, 10 kΩ lowers the differential corner to
+about 1.07 kHz (0.9 dB at 500 Hz), 20 kΩ to about 640 Hz (2.1 dB) and 50 kΩ to about 290 Hz (5.9 dB);
+calculation. A real electrode's impedance depends on frequency, so these figures are indicative only.
+Measure the impedance of the electrodes in use (bring-up plan) before relying on the band above.
 
 **Stage 7 dominates the upper corner.** There is no high-pass anywhere: the chain is
 DC-coupled, so the lower corner is **DC** and electrode offset appears directly in the

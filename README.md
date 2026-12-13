@@ -53,7 +53,7 @@ The mounting holes H1 to H4 are unplated and carry no copper within 4.0 mm, but 
 | Input-referred noise | 0.65 µV_RMS at gain 12 and 4 kSPS (data sheet); ≈ 0.53 µV_RMS estimated 20-500 Hz incl. front end |
 | Resolution at gain 12 | 44.70 nV/LSB, ±375 mV full scale |
 | CMRR | −110 dB minimum for the bare ADS1299 at 50/60 Hz (data sheet); the input network (0.1 % matched 5.11 kΩ resistors) and electrode-impedance mismatch lower it on a real board and are not included |
-| Input protection | TPD4E1B06 TVS in line on all 19 patient lines, ahead of the series resistor (±12 kV contact / ±15 kV air, data sheet); C0G anti-alias network: 5.11 kΩ per leg, 4.7 nF differential, 470 pF common mode, corners about 3.2 kHz differential and 66 kHz common mode (design values) |
+| Input protection | TPD4E1B06 TVS in line on all 19 patient lines, ahead of the series resistor (±12 kV contact / ±15 kV air, data sheet); C0G anti-alias network: 5.11 kΩ per leg, 4.7 nF differential, 470 pF common mode, corners about 3.2 kHz differential and 66 kHz common mode (design values for a zero-impedance source) |
 | Bias / reference | Active bias drive (right-leg-drive style), SRB1/SRB2 reference routing, lead-off detection; unfitted footprints to tune the bias loop, the SRB inputs and the clock edge on the bench |
 | Isolation | 8.000 mm barrier band with **no copper on any of the 4 layers**; rated 2 MOPP at 250 V_RMS by component ratings (ISO7761F/ISO7762F digital isolators and REM1-0512S isolated DC/DC, data sheets): component-limited, not certified, no IEC 60601 claim; unplated mounting holes with a 4.0 mm copper keepout, nylon hardware required at least at the patient-side holes |
 | Motion | ICM-42688-P IMU, CLKIN = 2.048 MHz ÷ 64 = 32.000 kHz from the ADC's own oscillator |

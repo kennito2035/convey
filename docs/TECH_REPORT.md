@@ -155,8 +155,11 @@ common-mode rejection (CMRR is limited by source-impedance mismatch); the 10:1 d
 common-mode capacitor ratio follows the ADS1299 data sheet's application guidance (common-mode
 capacitors 10 to 20 times smaller than the differential one). With 5.11 kΩ per leg the
 differential-mode corner is 1 / (2π · 2 · 5.11 kΩ · (4.7 nF + 470 pF / 2)) ≈ 3.2 kHz and the
-common-mode corner 1 / (2π · 5.11 kΩ · 470 pF) ≈ 66 kHz (design values), above the 1048 Hz ADC
-bandwidth at 4 kSPS and far below the 1.024 MHz modulator frequency. SRB1 and SRB2 have no filter
+common-mode corner 1 / (2π · 5.11 kΩ · 470 pF) ≈ 66 kHz (design values for a zero-impedance source), above the 1048 Hz ADC
+bandwidth at 4 kSPS and far below the 1.024 MHz modulator frequency. Electrode impedance is in series
+and lowers the differential corner: about 1.07 kHz with 10 kΩ per electrode and about 290 Hz with
+50 kΩ (calculation, taking it as a plain resistance), so low-impedance gel electrodes matter for the
+upper part of the sEMG band. SRB1 and SRB2 have no filter
 capacitor fitted; unfitted 0402 footprints (C72, C73, next to their series resistors) take 470 pF
 if either is used as a reference input. Class-1 **C0G**
 dielectric is mandatory: class-2 ceramics (X7R/X5R) are piezoelectric and

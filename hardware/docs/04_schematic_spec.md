@@ -57,7 +57,7 @@ ESP32-S3; any 3.3 V SPI host works) without a respin and without recollecting th
 |---|---|---|---|---|
 | **D1-D5** | **TPD4E1B06-DRL**, quad TVS. V_RWM ±5.5 V, V_BR 7 V min, **V_CLAMP 10.9 V typ at 1 A** | Electrode ESD | **C_L 0.95 pF max, I_LEAK 0.5 nA - both at V_BIAS = 2.5 V** | **Verified** - SLVSBQ8E Rev E, `DATASHEETS.md`. **Five** devices (20 ch) for 19 paths: 16 inputs + BIAS + SRB1 + SRB2 |
 | R1-R16 | **5.11 kΩ** | Series current limit + RC | **0.1 %** (CMRR depends on matching) | Derived - noise/fault arithmetic in net list §3 |
-| C21-C28 | **4.7 nF** | Differential RC, corner **3.16 kHz** with the two 470 pF in series across the pair (4.935 nF); 3.31 kHz from the 4.7 nF alone (calculation) | **C0G/NP0**, 5 % | TI Figure 74 and the ADS1299EEG-FE EVM use 4.7 nF |
+| C21-C28 | **4.7 nF** | Differential RC, corner **3.16 kHz** with the two 470 pF in series across the pair (4.935 nF); 3.31 kHz from the 4.7 nF alone (calculation, for a zero-impedance source; electrode impedance in series lowers it, see `05_netlist_table.md`) | **C0G/NP0**, 5 % | TI Figure 74 and the ADS1299EEG-FE EVM use 4.7 nF |
 | C29-C44 | **470 pF** | Common-mode RC, corner 66.3 kHz (calculation) | **C0G/NP0**, 5 % | §10.2 ratio rule (10× smaller) |
 
 **Layout order.** On each of the 19 patient lines the copper runs from the connector pin

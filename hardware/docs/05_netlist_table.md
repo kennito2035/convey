@@ -388,6 +388,11 @@ common-mode :  f = 1/(2π · R · C_cm)           = 1/(2π · 5.11 kΩ · 470 pF
 ```
 **3.16 kHz is the differential corner of the network as built**; 3.31 kHz is the figure for
 `C_diff` on its own.
+Both corners are for a zero-impedance source. The electrode-skin impedance is in series with the
+5.11 kΩ resistors and lowers the differential corner: taken as a plain resistance per electrode,
+10 kΩ gives about 1.07 kHz, 20 kΩ about 640 Hz and 50 kΩ about 290 Hz (calculation). The impedance
+of a real electrode depends on frequency, so these figures are indicative only; the bring-up plan
+measures it on the electrodes in use.
 `C_cm` is **10× smaller** than `C_diff`, the lower edge of §10.2: *"the capacitors should be
 10 or 20 times smaller than the differential capacitor to ensure their effect of CMRR
 is minimized."* Both C0G/NP0, X5R/X7R are ferroelectric and piezoelectric, and this

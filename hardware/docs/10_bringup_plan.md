@@ -290,6 +290,11 @@ frequency = f_CLK / 2^21 = 2 048 000 / 2 097 152 = 0.977 Hz
 
 > At `CAL_FREQ = 01` the frequency is `f_CLK / 2^20` = 1.953 Hz. Both are slow enough to confirm by
 > eye.
+>
+> A frequency worked out from sample counts cannot show a wrong master clock: one period is always
+> 4096 samples at this data rate (2^21 clock periods against 512 per sample), whatever the clock
+> frequency. Time the period against the host clock or a stopwatch, or rely on Step 3, where the
+> clock is measured on a scope.
 
 | Check | Expected | Pass |
 |---|---|---|
