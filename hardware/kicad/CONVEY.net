@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "CONVEY.kicad_sch")
-		(date "2026-12-13T05:24:54")
+		(date "2026-12-13T10:22:16")
 		(tool "Eeschema 10.0.1")
 		(sheet
 			(number "1")
@@ -3461,7 +3461,7 @@
 		)
 		(comp
 			(ref "C64")
-			(value "10u")
+			(value "22u")
 			(footprint "Capacitor_SMD:C_0805_2012Metric")
 			(fields
 				(field
@@ -3515,7 +3515,7 @@
 		)
 		(comp
 			(ref "C65")
-			(value "10u")
+			(value "22u")
 			(footprint "Capacitor_SMD:C_0805_2012Metric")
 			(fields
 				(field
@@ -7140,7 +7140,7 @@
 		)
 		(comp
 			(ref "R53")
-			(value "324k_0.1%")
+			(value "324k_1%")
 			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(description "0.1 % tolerance: U3 AVDD feedback divider")
 			(fields

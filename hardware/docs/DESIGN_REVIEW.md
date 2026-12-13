@@ -38,13 +38,13 @@ plots, independently of the KiCad rule areas themselves.
 | U5 SN74HC4040 divide-by-64 tap | correct | SCLS160E figure: pin 2 = Q_F = /64 = 32.000 kHz, inside the IMU CLKIN window 31-50 kHz; CLR tied low |
 | Y1 gating by U10 | correct | ASEM datasheet: enable pin "1 or open = oscillation, 0 = Hi-Z", so the open-drain TPS3808 RESET output works; R51 100 k to DVDD adds a defined high; R64 100 k to DGND holds the clock net low while Y1 is in standby, so the clock inputs never float. U10 is a TPS3808G30 in netlist, BOM and sourcing notes; its delay with C54 = 100 pF is 1.25 ms typical (SBVS050M) |
 | Clock contention | limited | R50 330 ohm sits between Y1 and the clock net, about 2 mm from the oscillator output: if the ADS1299's own clock output were enabled against Y1, the current stays near 10 mA (3.3 V / 330 ohm). The reference firmware refuses that register setting |
-| U3/U4 TPS7A4901 | correct | SBVS121E: DNC open, NC open, EN to IN, NR/SS capacitors at pin 6, 10 nF feed-forward capacitors (C69, C70, section 9.1.4), 10 uF 25 V input capacitors at the IN pins (C64, C65), output capacitors >= 2.2 uF (C6, C11, 10 uF, about 2 mm from the OUT pins), C11 returned to AVSS at U4, exposed pad to plane. Dividers 324 k/100 k (both 0.1 %) = 5.02 V and 178 k/100 k = 3.29 V (V_FB 1.185 V) |
+| U3/U4 TPS7A4901 | correct | SBVS121E: DNC open, NC open, EN to IN, NR/SS capacitors at pin 6, 10 nF feed-forward capacitors (C69, C70, section 9.1.4), 22 uF 25 V input capacitors at the IN pins (C64, C65; about 3.8 uF left at 12.4 V of DC bias on the maker's typical curve, against the 2.2 uF minimum), output capacitors >= 2.2 uF (C6, C11, 10 uF, about 2 mm from the OUT pins), C11 returned to AVSS at U4, exposed pad to plane. Dividers 324 k (1 %)/100 k (0.1 %) = 5.02 V and 178 k/100 k = 3.29 V (V_FB 1.185 V) |
 | U8 ICM-42688-P | correct | RESV pins handled per datasheet (RESV-7 to GND mandatory), VDD/VDDIO, CLKIN through R52 + C51, separate MISO line to J1 (the ADS1299 DOUT reaches J1 through a push-pull ISO7762F output with no enable, so that line is always driven and the IMU's SDO cannot share it); R65 10 k pulls nCS_IMU up to the host 3.3 V, so the IMU stays deselected while the host pin is an input |
 | Input chain | correct | J5 (JST PH) to D6 (reverse-polarity diode, anode at the connector) to the TPS259631 eFuse to V_IN_F; UVLO/OVLO divider R60/R61/R62 0.1 %. POWER LED D7 (red, R58 1.5 k from V_IN_F) about 1.5 to 2.1 mA (estimate: V_IN_F 4.6 to 5.0 V, forward voltage 1.8 to 2.4 V as listed for LCSC C2286); STATUS LED D8 (blue, R59 330 from DVDD 3.29 V) about 0.6 mA (estimate with the 3.1 V forward voltage listed for LCSC C2288; more if the forward voltage is lower at this small current) |
 | Host link J1 | correct | pin map identical to the reference firmware (15/15); J1 pin 1 reaches V3V3_HOST only through solder jumper JP3, open by default, so the host shares ground and signals only |
 | Electrode front end | textbook-regular | 16 inputs plus BIAS, SRB1, SRB2: connector, then TVS (D1-D4; D5 for BIAS/SRB1/SRB2 next to J3/J4), then 5.11 k 0.1 %; 4.7 n differential (C21-C28) + 470 p common-mode (C29-C44, 10:1 ratio) to U1, channel order verified pin by pin; every TVS ground pin has an AVSS plane via within 0.65 mm (D1-D4) or 0.87 mm (D5) of copper |
 | Isolated-line pulls | deliberate and sound | 10 k to DGND on all isolated control lines; matches the isolator default-low; the DOUT pull keeps U7's input defined when U1 tri-states |
-| BOM | value + footprint match for every designator vs netlist | 50 lines, 144 designators; the unfitted parts (C45, C71-C74) absent; external-source lines exact |
+| BOM | value + footprint match for every designator vs netlist | 51 lines, 144 designators; the unfitted parts (C45, C71-C74) absent; external-source lines exact |
 | Pick-and-place | 0 mismatches | 137 rows = the BOM minus the seven hand-solder THT parts; positions in the Gerber frame |
 | Drills | exact | 57 PTH pads + 173 vias = 230 PTH drill hits; NPTH 4 (H1-H4) |
 | Planes | one piece each | In1 (GND_HOST, AVSS) and In2 (V3V3_HOST, DGND) carry no track; each of the four planes fills as one piece |
@@ -79,11 +79,12 @@ C17 and C18 on VCAP3 3.96 mm and 4.11 mm; C12, the only 1 uF on DVDD, 5.47 mm fr
 100 nF, sits at pin 48). The 0805 and 1210 parts: C9 4.17 mm, C15 4.38 mm (a straight 0.3 mm
 link), C13 4.86 mm. Every 0402 AVSS pad has an AVSS plane via within 0.75 mm. C12 at 5.5 mm and
 C17/C18 at about 4 mm are further out than the data sheet's "as close as possible"; they are left as
-built. 10 uF sits at each TPS7A49 IN pin and at the DC/DC input. The LDO input capacitors are
-10 uF 25 V 0805 because a class-2 ceramic capacitor loses much of its capacitance under DC bias; the
+built. 22 uF sits at each TPS7A49 IN pin and 10 uF at the DC/DC input. The LDO input capacitors are
+22 uF 25 V 0805 because a class-2 ceramic capacitor loses much of its capacitance under DC bias; the
 rail is about 12.3 to 12.4 V (read from the REM1 deviation-versus-load curve at 5 V input and the
-estimated load; it rises toward no load). The TPS7A49 needs at least 2.2 uF there, and the DC-bias
-curve of the fitted part is still to be read (see "Open before ordering").
+estimated load; it rises toward no load). The TPS7A49 needs at least 2.2 uF there. On the makers'
+typical curves the fitted 22 uF part keeps about 3.8 uF at 12.4 V, where a 10 uF 25 V 0805 part keeps
+about 1.8 uF (figures and their limits in `../fab/SOURCING_NOTES.md`).
 
 **F5. VCAP1 dielectric.** SBAS499C section 11, verbatim: "in systems where the board is subjected to high-
 or low-frequency vibration, install a nonferroelectric capacitor, such as a tantalum or class 1 ... When
@@ -172,9 +173,6 @@ These layout compromises are accepted as built:
 
 ## Open before ordering
 
-- R53 (0.1 %) stock; a 1 % part is the fallback.
-- The DC-bias curve of the 10 uF LDO input capacitors C64/C65 (at least 2.2 uF must remain at about 12.4 V).
-- C62 (2.2 uF, IMU supply): the BOM part is X5R, the IMU data sheet's table specifies X7R; accept X5R or swap to an X7R 0603 part.
 - Whether the 64 x 64 mm board needs edge rails for assembly (confirm in the quote tool; never on the bottom edge, where J2 overhangs).
 - A JST ZH plug must not seat, even partly, on the JST PH header J5.
 - Electrode positions for the chosen montage on a real face.

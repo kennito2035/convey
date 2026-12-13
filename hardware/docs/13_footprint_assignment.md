@@ -36,7 +36,7 @@ SMT-only Economic service cannot build it complete.
 | Board features with no part: `H1`-`H4` (unplated M3 holes), `JP3` (solder jumper, open), `TP4` (test pad) | 6 | - |
 | **Total in the netlist** | **155** | |
 
-The BOM (`../fab/CONVEY_bom_jlcpcb.csv`) carries the 144 fitted designators on 50 lines; the
+The BOM (`../fab/CONVEY_bom_jlcpcb.csv`) carries the 144 fitted designators on 51 lines; the
 placement file (`../fab/CONVEY_cpl_jlcpcb_top.csv`) carries the 137 SMD designators. The three
 fiducials `FID1`-`FID3` are on the board only.
 
@@ -82,7 +82,8 @@ in `../fab/SOURCING_NOTES.md` (all at or above the spec in this table).
 |---|---|---|---|---|---|
 | C1-C3, C8, C10, C14, C18, C49, C55, C57-C61, C68 | 15 | 100 nF | X7R, ≥ 25 V | `Capacitor_SMD:C_0402_1005Metric` | Max rail seen is 5 V |
 | C4, C5, C7, C12, C16, C17, C19, C47 | 8 | 1 µF | X5R, 16 V | `Capacitor_SMD:C_0402_1005Metric` | Supply-pin and VCAP2-VCAP4 capacitors on ≤ 5 V rails. **X5R, not C0G - see §4.3** |
-| C6, C9, C11, C13, C46, C50, C64, C65, C66 | 9 | 10 µF | X5R, **25 V** | `Capacitor_SMD:C_0805_2012Metric` | 0805 not 0603 - DC-bias derating on a 0603 part is severe. `C64`/`C65` sit on `V_ISO_IN` (about 11.3 V to 12.4 V), see §4.1 |
+| C6, C9, C11, C13, C46, C50, C66 | 7 | 10 µF | X5R, **25 V** | `Capacitor_SMD:C_0805_2012Metric` | 0805 not 0603 - DC-bias derating on a 0603 part is severe |
+| C64, C65 | 2 | 22 µF | X5R, **25 V** | `Capacitor_SMD:C_0805_2012Metric` | TPS7A49 input capacitors on `V_ISO_IN` (about 11.3 V to 12.4 V); 22 µF so that more than 2.2 µF remains under DC bias, see §4.1 |
 | **C48** | 1 | 10 µF | X7R, **25 V** | `Capacitor_SMD:C_1206_3216Metric` (ext.) | **See §4.1 - `V_ISO_IN` rises toward +24 % (about 14.9 V) at no load** |
 | **C15** | 1 | 100 µF | **polymer tantalum**, 6.3 V (Panasonic POSCAP 6TPE100MAZB, B case) | `Capacitor_SMD:C_1210_3225Metric` (ext.) | VCAP1 needs a nonferroelectric part (ADS1299 §11). The B-case part fits the 1210 land. **Polarised: pad 1 = `+` = `VCAP1`, marked in silkscreen** |
 | **C20** | 1 | **1 nF** | **C0G/NP0**, 50 V | `Capacitor_SMD:C_0603_1608Metric` | Bias-loop feedback with `R17` (pole 159 Hz) |
@@ -91,7 +92,7 @@ in `../fab/SOURCING_NOTES.md` (all at or above the spec in this table).
 | C51 | 1 | 22 pF | **C0G**, 50 V | `Capacitor_SMD:C_0402_1005Metric` | Sets the CLKIN edge rate with R52 - timing, so C0G |
 | C52, C53, C56, C63, C67, C69, C70 | 7 | 10 nF | X7R, 50 V | `Capacitor_SMD:C_0402_1005Metric` | **Not** signal path - LDO NR/SS, oscillator bypass, IMU VDDIO, eFuse dV/dt, LDO feed-forward (`C69`, `C70`). X7R is fine |
 | C54 | 1 | 100 pF | **C0G**, 50 V | `Capacitor_SMD:C_0402_1005Metric` | Sets `U10`'s reset delay - timing accuracy, so C0G |
-| C62 | 1 | 2.2 µF | X5R, 16 V | `Capacitor_SMD:C_0603_1608Metric` | TDK DS-000347 Table 11 value at `U8.VDD`; 0603 to limit DC-bias loss. Table 11 (p. 22) specifies X7R; the BOM part is X5R. Both hold ±15 % up to 85 °C, and an X7R part of the same size exists (LCSC C100082, Samsung CL10B225KP8NNNC, 10 V, 0603; stock not read). The dielectric is an item to choose at order time |
+| C62 | 1 | 2.2 µF | X7R, 10 V | `Capacitor_SMD:C_0603_1608Metric` | TDK DS-000347 Table 11 (p. 22) value and dielectric at `U8.VDD`: X7R, 2.2 µF ±10 %. LCSC C100082, Samsung CL10B225KP8NNNC; about 1.9 µF at 3.3 V on its typical DC-bias curve |
 | C45 *(DNP)* | 1 | 100 nF | - | `Capacitor_SMD:C_0402_1005Metric` | `BIASREF` option; pad exists, not fitted |
 | C71 *(DNP)* | 1 | 1 nF | (C0G if fitted) | `Capacitor_SMD:C_0402_1005Metric` | Bias-loop tuning position in parallel with `C20` |
 | C72, C73 *(DNP)* | 2 | 470 pF | (C0G if fitted) | `Capacitor_SMD:C_0402_1005Metric` | `SRB1`/`SRB2` to `AVSS` tuning positions |
@@ -104,7 +105,7 @@ The five unfitted positions have no solder-paste opening, so a stencil leaves th
 | Refs | Qty | Value | Tolerance | Footprint | Why |
 |---|---|---|---|---|---|
 | R1-R16, R18-R20 | 19 | 5.11 kΩ | **0.1 %**, 25 ppm thin film | `Resistor_SMD:R_0805_2012Metric` (ext.) | **Keep 0805 - these sit in the ESD path** from the electrodes through `D1`-`D5`; an 0805 absorbs residual pulse energy better than an 0402. External-source line in the BOM |
-| **R53, R54** | 2 | 324 kΩ / 100 kΩ | **0.1 %** | `Resistor_SMD:R_0402_1005Metric` | **`U3` (AVDD) feedback divider - see §4.2** |
+| **R53, R54** | 2 | 324 kΩ / 100 kΩ | **1 % / 0.1 %** | `Resistor_SMD:R_0402_1005Metric` | **`U3` (AVDD) feedback divider - see §4.2** |
 | **R55, R56** | 2 | 178 kΩ / 100 kΩ | **1 % min** | `Resistor_SMD:R_0402_1005Metric` | **`U4` (DVDD) feedback divider - see §4.2** |
 | **R60, R61, R62** | 3 | 51 kΩ / 5.6 kΩ / 15 kΩ | **0.1 %** | `Resistor_SMD:R_0402_1005Metric` | `U11` UVLO/OVLO divider; 0.1 % keeps the over-voltage lock-out window tight |
 | **R17** | 1 | **1 MΩ** | 1 % | `Resistor_SMD:R_0402_1005Metric` | Bias-loop feedback with `C20` |
@@ -170,12 +171,13 @@ about 11.3 V with 4.65 V at the REM1 input (calculation; `11_part_selection.md` 
 
 - `C48` (10 µF on `V_ISO_IN`, at the `U2` output) therefore needs **≥ 25 V**, not the 16 V
   that the operating voltage alone would suggest. 10 µF/25 V X7R is a **1206** part.
-- `C64`/`C65`, the LDO input capacitors on the same rail, are 10 µF **25 V** X5R 0805. At
-  this voltage an X5R part keeps only part of its capacitance: a 4.7 µF 25 V 0603 part keeps
-  under 1 µF at 12.6 V on Murata's typical curve (listed in `DATASHEETS.md`), below the
-  2.2 µF the TPS7A49 needs at `IN`, which is why these are 10 µF 0805. The DC-bias curve of the fitted Samsung
-  part is not on file; its effective value on this rail (estimate 3 to 4 µF) is an item to
-  confirm before ordering.
+- `C64`/`C65`, the LDO input capacitors on the same rail, are 22 µF **25 V** X5R 0805. At
+  this voltage an X5R part keeps only part of its capacitance. On the manufacturers' typical
+  curves a 4.7 µF 25 V 0603 part keeps under 1 µF at 12.6 V (Murata, listed in
+  `DATASHEETS.md`) and a 10 µF 25 V 0805 part about 1.8 µF (Samsung CL21A106KAYNNNE), both
+  below the 2.2 µF the TPS7A49 needs at `IN`. The fitted Murata GRM21BR61E226ME44L keeps
+  3.8 µF at 12.4 V and 3.0 µF at 12.6 V with its −20 % tolerance (typical curve and
+  calculation; `../fab/SOURCING_NOTES.md`).
 - `U3`/`U4` are unaffected, TPS7A4901 takes 36 V.
 - Nothing else on the board sees `V_ISO_IN`.
 
@@ -190,9 +192,9 @@ These four are the **LDO feedback dividers**, and their ratio *sets the rail vol
 The `U10` supervisor margin behind the choice of the **TPS3808G30** was computed as
 *"rail low 3.171 V (LDO −2.5 % overall accuracy **× 1 % divider**)"*. **A 1 % divider is
 baked into a safety-critical margin, so 5 % parts here would silently invalidate the G30
-choice and open a no-boot risk.** `R55`/`R56` are 1 %. `R53`/`R54` are **0.1 %** (25 ppm),
-which keeps the AVDD window narrow; if the 0.1 % `R53` is out of stock at order time, a 1 %
-part is the accepted fallback.
+choice and open a no-boot risk.** `R53`, `R55` and `R56` are 1 %. `R54` is **0.1 %** (25 ppm).
+With these parts the AVDD window is 4.83 V to 5.19 V, inside the 4.75 V to 5.25 V range of the
+ADS1299 (calculation, `../fab/README_ORDERING.md`).
 
 ### 4.3 `C16`/`C17`/`C19` do **not** need C0G
 

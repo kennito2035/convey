@@ -16,7 +16,7 @@ gerbers and the job file) and the netlist `hardware/kicad/CONVEY.net` (155 compo
 |---|---|
 | `CONVEY_gerbers.zip` | upload as the PCB order: 14 files (11 plot layers: four copper, two mask, two paste, two silk, edge cuts; PTH and NPTH drill files; job file) |
 | `gerbers/` | the same 14 files unzipped, for the barrier check and for viewing |
-| `CONVEY_bom_jlcpcb.csv` | SMT assembly BOM (Designator / Comment / Footprint / LCSC Part #), 50 lines, 144 designators |
+| `CONVEY_bom_jlcpcb.csv` | SMT assembly BOM (Designator / Comment / Footprint / LCSC Part #), 51 lines, 144 designators |
 | `CONVEY_cpl_jlcpcb_top.csv` | SMT pick-and-place, top side, Gerber coordinate frame, 137 rows |
 | `SOURCING_NOTES.md` | LCSC part-number provenance, stock seen with its read date, and the external-source lines |
 
@@ -51,24 +51,23 @@ gerbers and the job file) and the netlist `hardware/kicad/CONVEY.net` (155 compo
   and on the top edge only if the tool asks for more. **Never on the bottom edge**: the right-angle
   pins of `J2` overhang the bottom board edge by design. If the tool accepts the board without rails,
   order it without. The three fiducials on the board serve either way.
-- `LCSC Part #` is filled for 42 of the 50 lines. The **6 external-source lines** are flagged
+- `LCSC Part #` is filled for 43 of the 51 lines. The **6 external-source lines** are flagged
   `[EXTERNAL: ...]` in the Comment column and left blank on purpose: 5.11 kOhm 0.1 % 0805 (x19),
   470 pF C0G 0402 (x16), TPD4E1B06**DRLR** (x5; the DCKR in stock is a different package and
   pinout), SN74HC4040**PWR** (TSSOP), ISO7761**FDWR** (not stocked), ASEM1-2.048MHZ-**LR**-T (not
   -ER-T). The other 2 blank lines are the generic headers `J2` and `JP2`. Decide at order time: JLC
   global sourcing, consigned parts, or hand placement. Plus the standing rule: a genuine TDK
   ICM-42688-P only.
-- **Stock risk:** `R53` (324 kOhm 0.1 %, C4187295) showed only 4 pieces on 2026-11-20. If the preview
-  reports a shortage, buy TE CPF0402B324KE1 elsewhere and hand-place it, or fit a 1 % 324 kOhm part as
-  the fallback. Design estimate of AVDD, worst case: 4.86 to 5.16 V with `R53` and `R54` at 0.1 %,
-  4.83 to 5.19 V with a 1 % `R53`, against the ADS1299 range of 4.75 to 5.25 V. It combines the
+- `R53` is a 1 % part (Stackpole RMCF0402FT324K, C2479405) and `R54` a 0.1 % part. Design estimate of
+  AVDD, worst case: 4.83 to 5.19 V, against the ADS1299 range of 4.75 to 5.25 V. It combines the
   TPS7A49 overall accuracy of ±2.5 % on 1.185 V, the divider tolerance, and the feedback-pin current
   (3 nA typical, 100 nA maximum, flowing out of FB, SBVS121E p. 6), which lowers AVDD by up to
   100 nA x 324 kOhm = 32 mV. Nominal: 1.185 x (1 + 324 / 100) = 5.02 V.
-- Constraints also carried in the Comment column: `C48` 25 V minimum; `R53`/`R54` and `R60` to `R62`
-  0.1 %; `R55`/`R56` 1 %; crystal oscillator ASEM1-2.048MHZ-**LR**-T; **`C15` is a POLYMER TANTALUM
+- Constraints also carried in the Comment column: `C48` 25 V minimum; `R54` and `R60` to `R62`
+  0.1 %; `R53`, `R55`/`R56` 1 %; crystal oscillator ASEM1-2.048MHZ-**LR**-T; **`C15` is a POLYMER TANTALUM
   and polarized** (Panasonic POSCAP 6TPE100MAZB, 100 uF / 6.3 V, on the 1210 pads; pad 1 = the `+` silk
-  mark = VCAP1). `C64`/`C65` are on the 10 uF 25 V 0805 line (C15850).
+  mark = VCAP1). `C64`/`C65` are the Murata 22 uF 25 V 0805 part
+  (GRM21BR61E226ME44L, C86816): accept no substitute for it. `C62` is X7R (C100082).
 - `U11` TPS259631 eFuse (HSOIC-8 PowerPAD, pin-1 dot bottom-right at board rotation 180), design
   values from the SLVSET8A equations: OVLO 5.73 V, UVLO 4.17 V, I_LIM 0.46 A, dV/dt 4.2 mV/us. Its
   exposed pad carries 6 thermal vias to the GND_HOST plane; it is SMD-attributed and in the CPL.
@@ -151,21 +150,18 @@ gerbers and the job file) and the netlist `hardware/kicad/CONVEY.net` (155 compo
    - `verify_gerber_barrier.py`: expect `BARRIER ON THE PLOTS: CLEAN`.
    - `check_tvs_inline.py CONVEY.kicad_pcb`: expect `RESULT: PASS (19 of 19 lines in line ...)`, every
      patient line passes through its TVS pad before its series resistor.
-3. LCSC numbers and stock re-verified in the JLCPCB preview (`R53` stock risk; external parts sourced).
+3. LCSC numbers and stock re-verified in the JLCPCB preview (external parts sourced; no substitute for `C64`/`C65`).
 4. The quote tool accepts Standard assembly (black mask + ENIG), with rails on the left and right
    edges if it requires them (see "Edge rails" above); otherwise use the fallback above.
 5. ZHR-2 plug test on a PH header done: it must not seat, even partly.
-6. `C64`/`C65` DC bias: confirm on the Samsung CL21A106KAYNNNE DC-bias curve that each keeps at least
-   the 2.2 uF minimum input capacitance of the TPS7A49 (SBVS121E section 9.1.3) at the REM1 output
-   voltage: about 12.3 to 12.4 V at this board's load (estimate, read from the REM1
-   deviation-versus-load curve), rising toward +24 % (about 14.9 V) at no load. Not yet read from the
-   capacitor curve.
+6. `C64`/`C65` in the preview are the Murata GRM21BR61E226ME44L (C86816), with no substitute. Each
+   has to keep at least the 2.2 uF minimum input capacitance of the TPS7A49 (SBVS121E section 9.1.3)
+   at the REM1 output voltage: about 12.3 to 12.4 V at this board's load (estimate, read from the
+   REM1 deviation-versus-load curve), rising toward +24 % (about 14.9 V) at no load. Murata's typical
+   curve gives 3.8 uF at 12.4 V and 3.1 uF at 15 V; a 10 uF 25 V 0805 part keeps about 1.8 uF at
+   12.6 V (see `SOURCING_NOTES.md`).
 7. Pin 1 of `D1` to `D5` checked in the assembly preview (see the rotation review above).
 8. Nylon screws, standoffs and washers on hand for `H3`/`H4` (preferably all four holes).
 9. Host firmware: use the reference firmware in [`firmware/`](../../firmware/README.md) or one that
    follows the same rules (power-up wait, clock and lead-off limits, bias cutoff). It reports
    `CONVEY-ACQ-2.0.0-A`; it has not run on hardware yet.
-10. `C62` dielectric decided. The IMU data sheet (DS-000347 Table 11, p. 22) specifies its 2.2 uF VDD
-    bypass as X7R; the BOM line is X5R (C23630). Either accept X5R (see `SOURCING_NOTES.md`) or swap
-    `C62` in the preview to an X7R 0603 part, for example C100082 (Samsung CL10B225KP8NNNC, 2.2 uF,
-    X7R, 10 V); its stock has not been checked.

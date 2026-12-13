@@ -123,22 +123,24 @@ part it serves, pad centre to pad centre.
 | C66 | 10 µF | `V_IN_F` | `U2` input, 3.9 mm from `U2.1` |
 | C68 | 0.1 µF | `V_IN_D` | `U11` input bypass, 2.0 mm from `U11.4` |
 | C48 | 10 µF, 25 V, 1206 | `V_ISO_IN` | 3.0 mm from `U2.7` (+Vout) |
-| C64, C65 | **10 µF, 25 V**, X5R 0805 | `V_ISO_IN` | `C64` 2.0 mm from `U3.8`, `C65` 1.9 mm from `U4.8` - TPS7A49 needs ≥ 2.2 µF at `IN` (SBVS121E), and a 10 µF part keeps enough of it under the 11 to 12.5 V DC bias (see note below) |
+| C64, C65 | **22 µF, 25 V**, X5R 0805 | `V_ISO_IN` | `C64` 2.0 mm from `U3.8`, `C65` 1.9 mm from `U4.8` - TPS7A49 needs ≥ 2.2 µF at `IN` (SBVS121E), and a 22 µF part keeps about 3.8 µF at 12.4 V of DC bias (see note below) |
 | C49, C50 | 0.1 µF / 10 µF | `DVDD_3V3` | `C49` 1.9 mm from `U10.3`; `C50` 4.9 mm from `Y1.4` |
 | **C57** | **0.1 µF** | `V3V3_HOST` | **`U7.1` (VCC1), 1.8 mm** - TI SLLSER1H Table 8-1 |
 | **C58** | **0.1 µF** | `V3V3_HOST` | **`U6.1` (VCC1), 2.7 mm** - TI SLLSER1H Table 8-1 |
 | **C59** | **0.1 µF** | `DVDD_3V3` | **`U7.16` (VCC2), 2.2 mm** - TI SLLSER1H Table 8-1 |
 | **C60** | **0.1 µF** | `DVDD_3V3` | **`U6.16` (VCC2), 2.6 mm** - TI SLLSER1H Table 8-1 |
-| **C61 / C62** | **0.1 µF / 2.2 µF** | `V3V3_HOST` | **`U8.8` (VDD), 2.8 mm / 4.7 mm** - TDK DS-000347 §4.3 Table 11 (p. 22, which specifies X7R; the BOM `C62` is X5R, an item to choose at order time, see `13_footprint_assignment.md` §3) |
+| **C61 / C62** | **0.1 µF / 2.2 µF** | `V3V3_HOST` | **`U8.8` (VDD), 2.8 mm / 4.7 mm** - TDK DS-000347 §4.3 Table 11 (p. 22, which specifies X7R; the BOM `C62` is an X7R part) |
 | **C63** | **10 nF** | `V3V3_HOST` | **`U8.5` (VDDIO), 1.1 mm** - TDK DS-000347 §4.3 Table 11 |
 
-> **`C64`/`C65` are 10 µF, 25 V, 0805 because of DC bias.** The TPS7A49 needs at least
-> 2.2 µF at `IN` (SBVS121E). A 4.7 µF, 25 V, X5R 0603 part loses about 80 % of its
-> capacitance at 12.6 V on the manufacturer's typical curve (Murata GRM188R61E475KE11,
-> listed in `DATASHEETS.md`), close to the 12.3 to 12.4 V the rail sits at, which leaves
-> under 1 µF. The fitted part is a Samsung CL21A106KAYNNNE (10 µF, 25 V, X5R, 0805); its own
-> DC-bias curve is not on file, so the effective capacitance at the rail voltage is an
-> estimate (3 to 4 µF) and is one of the items to confirm before ordering.
+> **`C64`/`C65` are 22 µF, 25 V, 0805 because of DC bias.** The TPS7A49 needs at least
+> 2.2 µF at `IN` (SBVS121E). At the 12.3 to 12.4 V the rail sits at, a class-2 capacitor
+> keeps only part of its value. On the manufacturers' typical curves a 4.7 µF, 25 V, X5R
+> 0603 part (Murata GRM188R61E475KE11, listed in `DATASHEETS.md`) keeps under 1 µF at
+> 12.6 V, and a 10 µF, 25 V, X5R 0805 part (Samsung CL21A106KAYNNNE) about 1.8 µF. The
+> fitted part is a Murata GRM21BR61E226ME44L (22 µF, ±20 %, 25 V, X5R, 0805): 3.8 µF at
+> 12.4 V and 3.1 µF at 15 V on its typical curve (25 °C, 0.5 Vrms test signal), and 3.0 µF
+> at 12.6 V with the −20 % tolerance (calculation). These are typical figures, not
+> guaranteed minimums, and nothing here is measured on a board.
 
 > ### `C57`-`C63`: **manufacturer-required** decoupling on the isolators and the IMU
 >
@@ -831,16 +833,15 @@ TI's Equation 4 constrains the lower resistor: `VREF(max) / R2 > 5 µA` → **R2
 
 | LDO | Rail | R1 (OUT→FB) | R2 (FB→GND) | V_OUT achieved | Error |
 |---|---|---|---|---|---|
-| `U3` | `AVDD_5V` | **`R53` = 324 kΩ 0.1 %** | **`R54` = 100 kΩ 0.1 %** | **5.024 V** | +0.49 % |
+| `U3` | `AVDD_5V` | **`R53` = 324 kΩ 1 %** | **`R54` = 100 kΩ 0.1 %** | **5.024 V** | +0.49 % |
 | `U4` | `DVDD_3V3` | **`R55` = 178 kΩ 1 %** | **`R56` = 100 kΩ 1 %** | **3.294 V** | −0.17 % |
 
 Both inside spec: AVDD §7.3 range is 4.75-5.25 V; DVDD range is 1.8-3.6 V. Divider current
-is 11.85 µA, comfortably above the 5 µA stability floor. `R53`/`R54` are 0.1 % parts so the
-AVDD window, with the 1.176 V to 1.212 V reference range of SBVS121E and its 100 nA maximum
-feedback current (32 mV through `R53`), is 4.95 V to 5.18 V, inside 4.75 V to 5.25 V
-(calculation); `R55`/`R56` must be 1 % or better because the `U10` threshold margin
-assumes it. If the 0.1 % `R53` is out of stock, a 1 % part is the accepted fallback, with a
-wider AVDD window.
+is 11.85 µA, comfortably above the 5 µA stability floor. `R53` is a 1 % part and `R54` a
+0.1 % part. The AVDD window, with the ±2.5 % overall accuracy that SBVS121E gives on the
+1.185 V feedback voltage and its 100 nA maximum feedback current (32 mV through `R53`), is
+4.83 V to 5.19 V, inside 4.75 V to 5.25 V (calculation); `R55`/`R56` must be 1 % or better
+because the `U10` threshold margin assumes it.
 
 **Feed-forward capacitors.** `C69` (10 nF, across `R53`, `AVDD_5V` to `U3_FB`) and `C70`
 (10 nF, across `R55`, `DVDD_3V3` to `U4_FB`) are the C_FF of SBVS121E §9.1.4 and Figure 29.
@@ -1013,7 +1014,8 @@ pad `TP4`). The three fiducials `FID1`-`FID3` exist only on the board.
 |---|---|---|---|---|---|
 | C1-C3, C8, C10, C14, C18, C49, C55, C57-C61, C68 | 15 | `100n` | `Capacitor_SMD:C_0402_1005Metric` | fitted | supply decoupling (§1a); `C14` VREFP, `C18` VCAP3, `C55` U10 |
 | C4, C5, C7, C12, C16, C17, C19, C47 | 8 | `1u` | `Capacitor_SMD:C_0402_1005Metric` | fitted | AVDD/DVDD pin capacitors, VCAP2-VCAP4, `U9` output |
-| C6, C9, C11, C13, C46, C50, C64-C66 | 9 | `10u` | `Capacitor_SMD:C_0805_2012Metric` | fitted | LDO outputs (`C6`, `C11`), AVDD1, VREFP, inputs of `U9`, `U2`, `U3`, `U4` |
+| C6, C9, C11, C13, C46, C50, C66 | 7 | `10u` | `Capacitor_SMD:C_0805_2012Metric` | fitted | LDO outputs (`C6`, `C11`), AVDD1, VREFP, inputs of `U9`, `U2` |
+| C64, C65 | 2 | `22u` | `Capacitor_SMD:C_0805_2012Metric` | fitted | inputs of `U3`, `U4` |
 | C15 | 1 | `100u_TANT` | `Capacitor_SMD:C_1210_3225Metric` | fitted | VCAP1, polymer tantalum, polarised (§6) |
 | C20 | 1 | `1n` | `Capacitor_SMD:C_0603_1608Metric` | fitted | bias-loop feedback, C0G (§4) |
 | C21-C28 | 8 | `4n7` | `Capacitor_SMD:C_0603_1608Metric` | fitted | differential input filter, C0G (§3) |
@@ -1047,7 +1049,7 @@ pad `TP4`). The three fiducials `FID1`-`FID3` exist only on the board.
 | R50 | 1 | `330` | `Resistor_SMD:R_0402_1005Metric` | fitted | clock series resistor |
 | R51, R56, R64 | 3 | `100k` | `Resistor_SMD:R_0402_1005Metric` | fitted | `PWR_GOOD` pull-up, `U4` feedback bottom, clock pull-down |
 | R52 | 1 | `1k` | `Resistor_SMD:R_0402_1005Metric` | fitted | IMU CLKIN edge |
-| R53 | 1 | `324k_0.1%` | `Resistor_SMD:R_0402_1005Metric` | fitted | `U3` feedback top, 0.1 % |
+| R53 | 1 | `324k_1%` | `Resistor_SMD:R_0402_1005Metric` | fitted | `U3` feedback top, 1 % |
 | R54 | 1 | `100k_0.1%` | `Resistor_SMD:R_0402_1005Metric` | fitted | `U3` feedback bottom, 0.1 % |
 | R55 | 1 | `178k` | `Resistor_SMD:R_0402_1005Metric` | fitted | `U4` feedback top, 1 % |
 | R58 | 1 | `1.5k` | `Resistor_SMD:R_0603_1608Metric` | fitted | POWER LED |

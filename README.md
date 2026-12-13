@@ -26,9 +26,7 @@ this board carries them across the isolation barrier, cleanly and safely, to whe
 > ERC 0) · isolation barrier clean on the Gerber and drill files · every one of the 19 patient lines
 > passes through its TVS before its series resistor · design review in
 > [`hardware/docs/DESIGN_REVIEW.md`](hardware/docs/DESIGN_REVIEW.md).
-> Still to settle before ordering: stock of the 0.1 % resistor R53 (a 1 % part is the fallback); the
-> DC-bias curve of the 10 µF LDO input capacitors; the dielectric of the IMU supply capacitor C62 (the
-> BOM part is X5R, the IMU data sheet's table specifies X7R; an X7R part of the same size exists); whether the 64 × 64 mm board needs edge rails for
+> Still to settle before ordering: whether the 64 × 64 mm board needs edge rails for
 > assembly (confirm in the quote tool); a JST ZH plug must not seat on the JST PH power header; electrode positions on a real
 > face; pin 1 of D1 to D5 in the assembly preview.
 > Only a built board can settle bias-loop stability with real electrodes, the noise floor and LDO

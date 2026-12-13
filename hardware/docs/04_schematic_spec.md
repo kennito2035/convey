@@ -432,13 +432,13 @@ Datasheet: SBVS121E Rev E (`DATASHEETS.md`).
 
 > **The part is adjustable.** TPS7A4901 has no fixed-voltage option, so each isolated rail is
 > set by a feedback divider per TI Eq. 5 (`R1 = R2 × (VOUT/VFB − 1)`, V_FB(nom) = 1.185 V) with Eq. 4's 5 µA
-> stability floor met at 11.85 µA. `R53`/`R54` are 0.1 % parts (`R55`/`R56` 1 %).
+> stability floor met at 11.85 µA. `R54` is a 0.1 % part; `R53`, `R55` and `R56` are 1 %.
 > `C52`/`C53` = 10 nF on `NR/SS` are the noise-reduction capacitors and set soft-start
 > t_SS = 14 ms. `C69`/`C70` = 10 nF are the feed-forward capacitors across `R53`/`R55`
 > (SBVS121E §9.1.4); they lower noise and raise low-frequency PSRR, and LDO stability with
-> them fitted is confirmed only at bring-up. `C64`/`C65` (10 µF, 25 V, 0805) are the input
-> capacitors; the data sheet asks for at least 2.2 µF at `IN`, and a smaller 0603 part would
-> lose most of its capacitance at the 11 to 12.5 V of `V_ISO_IN`. **Pin 7 is `DNC` and must not
+> them fitted is confirmed only at bring-up. `C64`/`C65` (22 µF, 25 V, 0805) are the input
+> capacitors; the data sheet asks for at least 2.2 µF at `IN`, and a 10 µF 0805 part keeps
+> less than that at the 11 to 12.5 V of `V_ISO_IN`. **Pin 7 is `DNC` and must not
 > be routed to any net, including GND**, not the same as pin 3 (`NC`), which may be grounded.
 
 **`V_ISO_IN` has a floor for optimal LDO performance.** SBVS121E: dropout headroom

@@ -267,12 +267,12 @@ TLV702 3.3 V host regulator, (b) REM1-0512S → **V_ISO_IN about 12.3 to 12.4 V*
 data sheet's deviation-versus-load curve at its nominal 5 V input, about +2 % to +3 % at the 25 to
 40 % load the current budget below implies; estimate. The converter is unregulated: its output rises
 at lighter load, about +24 % with no load, and follows its input, which here sits a diode drop below
-the power bank's 5 V) → two **TPS7A4901** ultralow-noise LDOs: **5.02 V AVDD** (324 k/100 k, both 0.1 %) and
+the power bank's 5 V) → two **TPS7A4901** ultralow-noise LDOs: **5.02 V AVDD** (324 k 1 %/100 k 0.1 %) and
 **3.29 V DVDD** (178 k/100 k) with V_FB = 1.185 V typical, each with its NR/SS noise-reduction
 capacitor at pin 6, a 10 nF feed-forward capacitor across the upper feedback resistor (C69, C70;
-SBVS121E §9.1.4) and a 10 µF 25 V 0805 input capacitor at the IN pins (C64, C65; the data sheet asks
-for at least 2.2 µF, and how much of the 10 µF remains at about 12.4 V of DC bias is still to be read
-from the capacitor maker's curve); TPS3808G30 supervises DVDD and gates the oscillator. J1 pin 1 is
+SBVS121E §9.1.4) and a 22 µF 25 V 0805 input capacitor at the IN pins (C64, C65; the data sheet asks
+for at least 2.2 µF, and about 3.8 µF of the 22 µF remains at 12.4 V of DC bias on the capacitor
+maker's typical curve); TPS3808G30 supervises DVDD and gates the oscillator. J1 pin 1 is
 not part of the chain: the host-side 3.3 V reaches it only through the open solder jumper JP3.
 
 | Protection (TPS2596) | Value | Why |
@@ -360,7 +360,7 @@ so the schematic, the net list and the board are kept consistent by tooling rath
 `hardware/fab/` contains the exact upload: `CONVEY_gerbers.zip` (11 layers + PTH/NPTH
 drills + job file, the same 14 files as `hardware/fab/gerbers/`; the plots and the job file carry
 the board revision),
-`CONVEY_bom_jlcpcb.csv` (50 lines / 144 designators, LCSC part numbers on 42 lines; stock is to be
+`CONVEY_bom_jlcpcb.csv` (51 lines / 144 designators, LCSC part numbers on 43 lines; stock is to be
 re-checked in the assembly preview when ordering), `CONVEY_cpl_jlcpcb_top.csv` (137 rows,
 regenerated from board data) and `README_ORDERING.md` (process parameters, rotation-review list,
 polarity notes, the seven hand-solder THT parts and the six external-source lines: 5.11 kΩ 0.1 %,
@@ -397,7 +397,7 @@ an estimate. PCB fabrication plus SMT assembly plus shipping to the Philippines 
 2. **Isolation checked on the Gerbers**, not on the CAD model, for the exact zip that is uploaded.
 3. **Protection order checked on the copper**: all 19 patient lines reach their TVS before their series resistor.
 4. **A design review** against data-sheet figures read from the data sheets themselves (`hardware/docs/DESIGN_REVIEW.md`).
-5. **Parts that exist**: LCSC numbers on 42 of 50 BOM lines; external-source lines named to the suffix (the `-LR-T` oscillator, the `DRLR` TVS) because the wrong suffix is a different part.
+5. **Parts that exist**: LCSC numbers on 43 of 51 BOM lines; external-source lines named to the suffix (the `-LR-T` oscillator, the `DRLR` TVS) because the wrong suffix is a different part.
 6. **A bring-up plan with the expected value for every measurement** (`hardware/docs/10_bringup_plan.md`): barrier resistance > 10 MΩ before power; eFuse thresholds; ID register `(ID & 0x1F) == 0x1E`; DRDY at 4000 ± 1 Hz; shorted-input noise ≤ 1.0 µV_RMS pass / > 2.0 fail against the data sheet's 0.65; internal test-signal amplitudes in codes; supply-monitor codes; lead-off behaviour; the IMU timestamp test that distinguishes a locked CLKIN (976/977 µs) from a silently free-running one (937/938 µs).
 7. **Margins computed, not assumed**: ampacity ≥ 4× on the input chain; OVLO 0.27 V below the most fragile absolute maximum at its nominal threshold (0.17 V at its worst-case 5.83 V); creepage fixed at 8.000 mm, with the isolator pads exactly 8.000 mm apart across the band, checked numerically.
 8. **Reference host firmware that compiles** for an ESP32-S3 (Section 12), written from the same register sequence the bring-up plan uses, with the safety rules this board needs.
@@ -405,9 +405,6 @@ an estimate. PCB fabrication plus SMT assembly plus shipping to the Philippines 
 
 **Open before ordering:**
 
-- R53 (324 kΩ 0.1 %, upper AVDD feedback resistor): confirm stock at the assembly house; a 1 % part is the fallback (it widens the AVDD tolerance).
-- C64/C65 (10 µF 25 V 0805, LDO inputs): read the capacitor maker's DC-bias curve and confirm that at least the 2.2 µF the TPS7A49 needs remains at about 12.4 V (Section 6).
-- C62 (2.2 µF 0603, IMU supply): the BOM part is X5R, while the IMU data sheet's table specifies X7R. Both classes hold ±15 % up to 85 °C. Accept X5R or swap to an X7R part of the same size (the ordering README names one).
 - Confirm in the quote tool whether the 64 × 64 mm board needs edge rails for top-side assembly; if it does, rails on the left, right or top edge only (never on the bottom edge, where J2 overhangs).
 - Check with a real JST ZH plug that it cannot seat, even partly, on the JST PH power header J5.
 - Confirm the electrode positions of the chosen montage on a real face.
@@ -473,7 +470,7 @@ holes H1 to H4 and the fiducials FID1 to FID3. Highlights:
 | U2 | RECOM REM1-0512S | isolated 5→12 V DC/DC, 5.2 kVDC |
 | U3, U4 | TI TPS7A4901 | 5.0 V / 3.3 V ultralow-noise LDOs |
 | C69, C70 | 10 nF | LDO feed-forward capacitors |
-| C64, C65 | 10 µF 25 V 0805 | LDO input capacitors |
+| C64, C65 | 22 µF 25 V 0805 | LDO input capacitors |
 | U5 | TI SN74HC4040PWR | ÷64 clock divider |
 | U6, U7 | TI ISO7761FDWR / ISO7762FDWR | reinforced digital isolators |
 | U8 | TDK ICM-42688-P | 6-axis IMU with CLKIN |

@@ -21,14 +21,18 @@ worked from so a reviewer can confirm they are reading the same revision.
 | 6TPE100MAZB - POSCAP 100 µF/6.3 V polymer tantalum (C15) | Panasonic **AAA8000C36** (TPE series) | - | https://industrial.panasonic.com/cdbs/www-data/pdf/AAA8000/AAA8000C36.pdf | `1511fbc08146cc852fa6a9b1158340d4e48a895b12fed57c19bb58fc87cd7173` |
 | POSCAP mounting / land pattern | Panasonic **ast-ind-139507** | - | https://industrial.panasonic.com/ | `9e702f03e833f50ca84d672af655f115ddbdf9b6f19716980069ff35a7a72789` |
 | POSCAP TPE catalogue (secondary copy) | LCSC-hosted | - | https://www.lcsc.com/product-detail/C79109.html | `252f6dfa50853502912039322e30b1733c9bf37f1146887ef8a7cd243db93630` |
-| GRM188R61E475KE11 - 4.7 µF 25 V X5R 0603: capacitance vs DC bias (why C64/C65 are 10 µF 0805, not this part) | Murata **Electrical Characteristics Data** | as of Nov. 2026 | https://www.murata.com/ (product page for GRM188R61E475KE11) | `8b876303f706debc2bebfa9acd73addc2b0ee7f1c42bb8e2778c271c2ae621ba` |
+| GRM188R61E475KE11 - 4.7 µF 25 V X5R 0603: capacitance vs DC bias (why C64/C65 are not a 0603 part) | Murata **Electrical Characteristics Data** | as of Nov. 2026 | https://www.murata.com/ (product page for GRM188R61E475KE11) | `8b876303f706debc2bebfa9acd73addc2b0ee7f1c42bb8e2778c271c2ae621ba` |
 | GRM188R61E475KE11 - product data sheet | Murata **GRM188R61E475KE11-01A** | as of Jun. 16, 2026 | https://www.murata.com/ (product page for GRM188R61E475KE11) | `6761a7a6642e646c6d89e356d71aa72db8851b227ab01ac68089296db9b2988d` |
 
-Not on file: the DC-bias curve of the fitted `C64`/`C65` part (Samsung CL21A106KAYNNNE, 10 µF
-25 V X5R 0805), and JST's data sheets for the PH (`J5`) and ZH (`J3`/`J4`) headers. The
-connector land patterns are KiCad's stock JST footprints (ZH copied into the project library);
-the effective capacitance of `C64`/`C65` on `V_ISO_IN` (about 11.3 V to 12.4 V) is an estimate to
-confirm before ordering.
+Not on file: JST's data sheets for the PH (`J5`) and ZH (`J3`/`J4`) headers. The connector land
+patterns are KiCad's stock JST footprints (ZH copied into the project library).
+
+Read online, not held as files: the typical DC-bias curves of the fitted `C64`/`C65` part
+(Murata GRM21BR61E226ME44L, 22 µF 25 V X5R 0805,
+https://pim.murata.com/en-us/pim/details/?partNum=GRM21BR61E226ME44%23) and of the 10 µF 25 V 0805
+part it is compared with (Samsung CL21A106KAYNNNE,
+https://product.samsungsem.com/mlcc/CL21A106KAYNNN.do), both read on 2026-12-13. The figures are in
+`../fab/SOURCING_NOTES.md`.
 
 ## Vendor models retained in `hardware/kicad/CONVEY.3dshapes/`
 

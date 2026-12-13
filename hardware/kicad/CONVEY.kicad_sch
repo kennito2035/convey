@@ -7670,7 +7670,7 @@
 		)
 		(uuid "e3f1fc2e-ba2f-4610-b0b5-0cef495c35f4")
 	)
-	(text "V_IN -> D6 (reverse polarity) -> U11 eFuse -> V_IN_F\n\nTPS2596 has NO reverse-polarity protection (VIN abs min -0.3 V) so D6 stays upstream.\n\nOVLO: V_OV = 1.2 V x (R60+R61+R62)/R62 = 5.73 V (5.58..5.83 V with 0.1 % R + ref 1.17..1.22 V);\nUVLO: 1.2 V x Rtot/(R61+R62) = 4.17 V rising / 3.82 V falling.\n\nILIM = 903/R63 + 0.0112 = 0.46 A (R63 = 2k);  dVdt: SR = 42000/C67[pF] = 4.2 mV/us -> 5 V in 1.2 ms, inrush into 20 uF = 84 mA (SLVSET8A p.22, p.28).\n\nC68 = IN bypass (p.30: 0.001..0.1 uF). FLT open-drain, unused. PAD = GND. EN pin at 19 V in = 5.5 V (< 6 V rec., 7 V abs max).\n\nC64/C65: 10 uF X5R 25 V 0805 at the TPS7A4901 IN pins (V_ISO_IN ~12.4 V); about 3 to 4 uF effective\nat 12.4 V bias, estimate: confirm on the Samsung curve (TPS7A49 needs 2.2 uF minimum).  C66: 10 uF at REM1 +Vin."
+	(text "V_IN -> D6 (reverse polarity) -> U11 eFuse -> V_IN_F\n\nTPS2596 has NO reverse-polarity protection (VIN abs min -0.3 V) so D6 stays upstream.\n\nOVLO: V_OV = 1.2 V x (R60+R61+R62)/R62 = 5.73 V (5.58..5.83 V with 0.1 % R + ref 1.17..1.22 V);\nUVLO: 1.2 V x Rtot/(R61+R62) = 4.17 V rising / 3.82 V falling.\n\nILIM = 903/R63 + 0.0112 = 0.46 A (R63 = 2k);  dVdt: SR = 42000/C67[pF] = 4.2 mV/us -> 5 V in 1.2 ms, inrush into 20 uF = 84 mA (SLVSET8A p.22, p.28).\n\nC68 = IN bypass (p.30: 0.001..0.1 uF). FLT open-drain, unused. PAD = GND. EN pin at 19 V in = 5.5 V (< 6 V rec., 7 V abs max).\n\nC64/C65: 22 uF X5R 25 V 0805 at the TPS7A4901 IN pins (V_ISO_IN ~12.4 V); about 3.8 uF effective\nat 12.4 V bias, typical, read from the Murata curve (TPS7A49 needs 2.2 uF minimum).  C66: 10 uF at REM1 +Vin."
 		(exclude_from_sim no)
 		(at 1068.07 871.982 0)
 		(effects
@@ -23292,7 +23292,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10u"
+		(property "Value" "22u"
 			(at 1238.25 801.37 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27796,7 +27796,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10u"
+		(property "Value" "22u"
 			(at 1202.69 801.37 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -29351,7 +29351,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "324k_0.1%"
+		(property "Value" "324k_1%"
 			(at 610.87 808.99 0)
 			(show_name no)
 			(do_not_autoplace no)

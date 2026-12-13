@@ -5,7 +5,7 @@ LCSC/JLCPCB product listing. The date of each lookup is in the tables below; row
 were looked up on 2026-08-17. **Stock and Basic/Extended status change daily: re-verify quantities
 in the JLC order preview.** A blank LCSC number means "could not verify a correct part, do NOT guess".
 
-The BOM in this folder has 50 lines and 144 designators: 42 lines with an LCSC number, 6
+The BOM in this folder has 51 lines and 144 designators: 43 lines with an LCSC number, 6
 external-source lines, and the 2 generic header lines `J2` and `JP2`. Not in the BOM on purpose: `H1` to
 `H4` (unplated holes), `TP4` (bare test pad), `C45` and `C71` to `C74` (unfitted footprints), `JP3`
 (solder jumper, copper only), `FID1` to `FID3` (board-only fiducials).
@@ -20,7 +20,8 @@ lcsc.com.
 | line | part chosen | LCSC # | evidence / note |
 |---|---|---|---|
 | 100n 0402 x15 | Samsung CL05B104KB54PNC, X7R **50 V** | C307331 | JLC partdetail, 2026-08-17; exceeds 25 V spec |
-| 10u 0805 x9 (`C6`, `C9`, `C11`, `C13`, `C46`, `C50`, `C64`, `C65`, `C66`) | Samsung CL21A106KAYNNNE, X5R **25 V** | C15850 | JLC partdetail, 2026-08-17. `C64`/`C65` are the TPS7A49 input capacitors on the REM1 output: see the DC-bias note below |
+| 10u 0805 x7 (`C6`, `C9`, `C11`, `C13`, `C46`, `C50`, `C66`) | Samsung CL21A106KAYNNNE, X5R **25 V** | C15850 | JLC partdetail, 2026-08-17 |
+| C64, C65 22u 0805 | Murata GRM21BR61E226ME44L, 22 uF, +/-20 %, X5R **25 V** | **C86816** | LCSC and JLCPCB part records, 2026-12-13: 42,780 and 50,378 in stock, JLCPCB Extended. The TPS7A49 input capacitors on the REM1 output: see the DC-bias note below |
 | C15 100u | Panasonic POSCAP **6TPE100MAZB**, polymer tantalum 100 uF 6.3 V, 35 mOhm, B case (3528) on the 1210 pads | **C79109** | lcsc.com, 2026-08-23, 46,056 in stock. **POLARIZED: pad 1 = `+` silk = VCAP1.** A non-ferroelectric part on VCAP1, as SBAS499C section 11 (p. 70) recommends where the board sees vibration |
 | 1u 0402 x8 | Samsung CL05A105KO5NNNC, **X5R** 16 V | C29266 | lcsc.com, 2026-11-20, 698,950 in stock. WARNING: deviation, see below |
 | C20 1n 0603 | Samsung CL10C102JB8NNNC, **C0G** 50 V | C163508 | LCSC listing, 2026-08-17; C0G per spec |
@@ -29,7 +30,7 @@ lcsc.com.
 | C51 22p | Samsung CL05C220JB5NNNC, C0G 50 V | C70464 | LCSC listing, 2026-08-17 |
 | 10n X7R 0402 x7 (`C52`, `C53`, `C56`, `C63`, `C67`, `C69`, `C70`) | Samsung CL05B103KB5NNNC, X7R 50 V | C15195 | lcsc.com, 2026-12-12, 513,600 in stock |
 | C54 100p | Samsung CL05C101JB5NNNC, C0G 50 V | C26409 | LCSC listing, 2026-08-17 |
-| C62 2u2 0603 | Samsung CL10A225KO8NNNC, **X5R** 16 V | C23630 | WARNING: deviation, see below |
+| C62 2u2 0603 | Samsung CL10B225KP8NNNC, **X7R** 10 V | **C100082** | LCSC and JLCPCB part records, 2026-12-13: 128,300 and 154,805 in stock, JLCPCB Extended. X7R as DS-000347 Table 11 specifies, see below |
 | D6 | B5819W SOD-123 Schottky **40 V / 1 A** | C8598 | exceeds the 20 V / 500 mA spec; low V_F |
 | FB1, NB1 0R 0805 | UNI-ROYAL 0805W8F0000T5E | C17477 | JLC basic list |
 | J1 1x15 header | generic 2.54 mm 1x15 THT | C54102 | JLC partdetail (hand-solder part) |
@@ -40,7 +41,7 @@ lcsc.com.
 | R50 330R 1% | UNI-ROYAL 0402WGF3300TCE, 100 ppm | **C25104** | lcsc.com, 2026-11-20, 1,258,700 in stock; series resistor from `Y1` to CLK_2M048 |
 | 100k 1% x3 (`R51`, `R56`, `R64`) | UNI-ROYAL 0402WGF1003TCE | C25741 | lcsc.com, 2026-11-20, 340,400 in stock; covers the `R56` 1 % rule. `R64` is the CLK_2M048 pull-down |
 | R52 1k 1% | UNI-ROYAL 0402WGF1001TCE | C11702 | JLC basic list |
-| R53 324k 0.1% | TE Connectivity CPF0402B324KE1, 0.1 %, 25 ppm, thin film | **C4187295** | lcsc.com, 2026-11-20, **4** in stock: the only part found on LCSC at this value and tolerance (its listed alternatives showed 0). If JLC reports a shortage, buy CPF0402B324KE1 at [DigiKey](https://www.digikey.in/en/products/detail/te-connectivity-passive-product/CPF0402B324KE1/14007265) and hand-place it, or fit a 1 % 324k as the fallback (see `README_ORDERING.md`) |
+| R53 324k 1% | Stackpole RMCF0402FT324K, 1 %, 100 ppm, thick film | **C2479405** | LCSC and JLCPCB part records, 2026-12-13: 8,900 and 8,970 in stock, JLCPCB Extended; `U3` AVDD feedback top. A 0.1 % part at this value (TE CPF0402B324KE1, C4187295) had 4 pieces in stock on the same day; the AVDD window with the 1 % part is in `README_ORDERING.md` |
 | R54 100k 0.1% | YAGEO RT0402BRD07100KL, 0.1 %, 25 ppm, thin film | **C852472** | lcsc.com, 2026-11-20, 1,301,100 in stock; `U3` AVDD feedback bottom |
 | R55 178k 1% | (MPN TBC at order) | C3013156 | jlcsearch index, 2026-08-17, 1 %, 30,278 stock: **verify MPN in preview** |
 | R60 51k 0.1% | YAGEO RT0402BRD0751KL, 0.1 %, 25 ppm, thin film | **C852828** | lcsc.com, 2026-11-20, 27,720 in stock; `U11` divider top |
@@ -67,13 +68,10 @@ lcsc.com.
    `C7` on AVDD, `C12` on DVDD), VCAP2 to VCAP4 bypass (`C16`, `C17`, `C19`) and host 3.3 V bypass
    (`C47`). X5R holds +/-15 % up to +85 C, which this board does not reach; the capacitance loss under DC bias has
    not been read from the part's curve. A class-1 (C0G) part is not practical at these values.
-2. **C62 2.2 uF 0603 (IMU VDD bypass): X5R instead of X7R.** TDK DS-000347 Table 11 (p. 22)
-   specifies this capacitor as X7R, 2.2 uF, +/-10 %; the BOM line (C23630) is X5R. Both classes hold
-   +/-15 % over -55 to +85 C (the EIA class definitions); X7R keeps that up to +125 C, which this board
-   does not reach. Both lose capacitance under DC bias; the loss of this part at 3.3 V has not been
-   read from its curve. An X7R part of the same size exists at LCSC: C100082, Samsung CL10B225KP8NNNC,
-   2.2 uF, +/-10 %, X7R, 10 V, 0603 (lcsc.com product page, 2026-12-13; stock not read). Which one to
-   fit is a decision before ordering (`README_ORDERING.md`, gate 10).
+2. **C62 2.2 uF 0603 (IMU VDD bypass): X7R,** as TDK DS-000347 Table 11 (p. 22) specifies (X7R,
+   2.2 uF, +/-10 %). At 3.3 V the fitted part (C100082, 10 V) keeps about 1.9 uF on Samsung's typical
+   DC-bias curve; the X5R 16 V part of the same size and maker (CL10A225KO8NNNC) keeps about 1.4 uF
+   (both read on 2026-12-13).
 3. **Voltage upgrades** (50 V for a 25 V spec and so on) throughout: strictly better, no action.
 
 ## External-source lines (6) - DigiKey/Mouser, NOT LCSC
@@ -120,12 +118,33 @@ OVLO trip point inside a narrow window; the trip point is not set lower because 
 on 5.25 V sources.
 
 **`C64`/`C65` DC bias.** The TPS7A49 needs at least 2.2 uF of input capacitance (SBVS121E section
-9.1.3). `C64`/`C65` sit on V_ISO_IN, the unregulated REM1 output: about 12.3 to 12.4 V at this
-board's load (estimate, read from the REM1 deviation-versus-load curve), rising toward +24 % (about
-14.9 V) at no load, still well inside the 25 V rating. A class-2 capacitor loses much of its value at
-that bias. Before ordering, confirm on the Samsung
-CL21A106KAYNNNE DC-bias curve that each keeps at least 2.2 uF at that voltage. Not yet read from the
-curve.
+9.1.3; 10 uF nominal, p. 5). `C64`/`C65` sit on V_ISO_IN, the unregulated REM1 output: about 12.3 to
+12.4 V at this board's load (estimate, read from the REM1 deviation-versus-load curve), rising toward
++24 % (about 14.9 V) at no load, still well inside the 25 V rating. A class-2 capacitor loses much of
+its value at that bias, which is why these two are 22 uF parts. Typical curves at 25 C, read from the
+makers' product pages on 2026-12-13; the tolerance columns are calculated from them:
+
+| Part | 12.4 V | 12.6 V | 15.0 V | 12.6 V, low tolerance | 14.9 V, low tolerance | Test signal |
+|---|---|---|---|---|---|---|
+| Murata GRM21BR61E226ME44L, 22 uF 25 V X5R 0805 (fitted, C86816) | 3.81 uF | 3.75 uF | 3.08 uF | 3.00 uF | 2.48 uF | 0.5 Vrms |
+| Samsung CL21A106KAYNNNE, 10 uF 25 V X5R 0805 (C15850) | 1.81 uF | 1.77 uF | 1.39 uF | 1.60 uF | 1.27 uF | not stated on the page |
+| Murata GRM21BR61H106KE43L, 10 uF 50 V X5R 0805 (C440198) | 2.52 uF | 2.48 uF | 2.04 uF | 2.23 uF | 1.85 uF | 1 Vrms |
+
+Sources: https://pim.murata.com/en-us/pim/details/?partNum=GRM21BR61E226ME44%23,
+https://product.samsungsem.com/mlcc/CL21A106KAYNNN.do,
+https://pim.murata.com/en-us/pim/details/?partNum=GRM21BR61H106KE43%23.
+
+Limits of these figures: they are typical curves, not guaranteed minimums. The 22 uF curve is taken
+with a 0.5 Vrms test signal; the part's AC-voltage curve at 0 V bias shows about 21 % less capacitance
+at 0.01 Vrms, and how much of that remains under 12 V of bias was not read from any data. If all of it
+remained, the 22 uF part would give about 2.4 uF at 12.6 V with the low tolerance (calculated). The
+no-load voltage does not occur in operation, because the regulators load the converter as soon as it
+starts. The combined effect of bias and temperature was not read. `C48` (10 uF X7R 1206, about
+3.3 uF at 12.6 V on Samsung's typical curve) is on the same rail, 9.5 mm of track from `U3` pin 8 and
+18.2 mm and two vias from `U4` pin 8 (measured on the board), so it adds bulk capacitance but is not
+counted as a regulator input capacitor. The REM1-0512S allows 470 uF of capacitive load (RECOM data
+sheet, p. 1); the nominal capacitance on the isolated side is about 99 uF (calculated from the
+netlist). The bring-up plan checks both LDO outputs for oscillation on a scope.
 
 ## Unfitted tuning footprints
 

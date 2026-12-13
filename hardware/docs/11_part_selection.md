@@ -192,8 +192,8 @@ Same part OpenHardwareExG uses; the values below are read from the TI data sheet
 > **both** LDOs, the digital one included (`C52`/`C53`, 10 nF). The board also fits the
 > feed-forward capacitor across the upper feedback resistor (`C69`/`C70`, 10 nF, SBVS121E
 > §9.1.4), which lowers output noise and raises low-frequency PSRR; LDO stability with it
-> fitted is confirmed only at bring-up. Input capacitors `C64`/`C65` are 10 µF 25 V 0805, so
-> that enough of the required 2.2 µF survives DC bias at the 11 to 12.5 V of `V_ISO_IN`.
+> fitted is confirmed only at bring-up. Input capacitors `C64`/`C65` are 22 µF 25 V 0805, so
+> that more than the required 2.2 µF survives DC bias at the 11 to 12.5 V of `V_ISO_IN`.
 
 ---
 
@@ -257,7 +257,7 @@ p. 3) gives about **11.3 V** (calculation). It rises toward +24 % (about 14.9 V)
 before the load draws current.
 
 That is survivable, TPS7A4901 takes 36 V, but it is deliberate: every capacitor on
-`V_ISO_IN` is rated 25 V (`C48` 10 µF 1206, `C64`/`C65` 10 µF 0805), and LDO dissipation
+`V_ISO_IN` is rated 25 V (`C48` 10 µF 1206, `C64`/`C65` 22 µF 0805), and LDO dissipation
 rises with it: at 13 V in, 5 V out, 10 mA, the AVDD LDO burns 80 mW in an HVSSOP.
 
 ---
@@ -313,8 +313,8 @@ These parts set four things in `05_netlist_table.md`:
   each rail needs a divider: `R53`/`R54` = 324 k/100 k → **5.024 V** and `R55`/`R56` =
   178 k/100 k → **3.294 V** (TI Eq. 5, V_FB(nom) = 1.185 V; Eq. 4's 5 µA floor met at
   11.85 µA). Plus `C52`/`C53` = 10 nF on `NR/SS`, the noise-reduction capacitor;
-  t_SS = 1.4 ms/nF × 10 nF = 14 ms (calculation). `R53`/`R54` are 0.1 % parts,
-  `R55`/`R56` 1 %.
+  t_SS = 1.4 ms/nF × 10 nF = 14 ms (calculation). `R54` is a 0.1 % part,
+  `R53`, `R55` and `R56` 1 %.
 - **`R51` is the `PWR_GOOD` pull-up**, and the CLKIN edge resistor is **`R52`**. The full
   designator list is in `05_netlist_table.md` §13.
 - **The IMU has one ground.** The LGA-14 has a single `GND` (pin 6); pin 7 is `RESV`, which
