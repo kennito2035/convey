@@ -217,6 +217,7 @@ warns on a differing *minor* field.
 | **PGA gain** | Recoverable - rescale by the gain ratio, provided no clipping occurred | minor |
 | **Sample rate** | Recoverable - resample, provided the new rate's sinc BW ≥ the old | minor |
 | Lead-off current / thresholds | Recoverable - affects rejection only | minor |
+| IMU full-scale range (gyroscope ±500 dps, accelerometer ±4 g in the reference firmware) | Recoverable - convert to physical units with the scale factor of the range in force (65.5 LSB per dps and 8192 LSB per g at the current range), provided no clipping occurred | minor |
 | **Power domain (battery vs adaptor)** | **Treat as major.** It alters the common-mode environment and mains coupling even though the MCU does not. | major |
 | MCU / inference host | **No effect.** Not in the signal chain. This is the whole point of the MCU-agnostic header. | patch |
 
