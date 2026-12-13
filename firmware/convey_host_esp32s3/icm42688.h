@@ -34,7 +34,7 @@ bool check_id(uint8_t* raw = nullptr);
 // Returns true when WHO_AM_I is right and the I2C-off bits read back; *locked reports the
 // readback alone. Without a confirmed lock the ADS1299 must not be addressed.
 bool reset_and_lock_spi(uint8_t* who = nullptr, bool* locked = nullptr);
-void configure_100hz();       // gyro ±250 dps, accel ±2 g, low-noise, 100 Hz, timestamp registers on. Internal clock.
+void configure_100hz();       // gyro ±500 dps, accel ±4 g, low-noise, 100 Hz, timestamp registers on. Internal clock.
 // RTC mode on, then measure the timestamp counter against the host clock for 100 ms. If it does
 // not count at 32 kHz, RTC mode is switched off again and false is returned.
 bool enable_clkin_checked(float* measured_hz = nullptr);

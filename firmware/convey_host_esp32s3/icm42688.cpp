@@ -75,8 +75,11 @@ bool reset_and_lock_spi(uint8_t* who, bool* locked_out) {
 void configure_100hz() {
   wreg(REG_BANK_SEL, 0);
   wreg(REG_TMST_CONFIG, 0x39);
-  wreg(REG_GYRO_CONFIG0,  0x68);            // FS_SEL 011 = ±250 dps (p. 77), ODR 1000 = 100 Hz
-  wreg(REG_ACCEL_CONFIG0, 0x68);            // FS_SEL 011 = ±2 g (p. 78),     ODR 1000 = 100 Hz
+  // Full scale: the sensor noise (0.028 dps and 0.65 mg RMS in 100 Hz, DS-000347 p. 11 and 12) is
+  // above one count at these ranges, so a narrower range would only resolve noise, while ±2 g
+  // would leave 1 g of headroom on the axis that carries gravity.
+  wreg(REG_GYRO_CONFIG0,  0x48);            // FS_SEL 010 = ±500 dps, 65.5 LSB per dps (p. 77), ODR 1000 = 100 Hz
+  wreg(REG_ACCEL_CONFIG0, 0x48);            // FS_SEL 010 = ±4 g, 8192 LSB per g (p. 78),      ODR 1000 = 100 Hz
   wreg(REG_PWR_MGMT0, 0x0F);                // gyro + accel low-noise mode
   delay(45);                                // gyro start-up: do not access registers for >= 200 us; data valid after ~45 ms
 }

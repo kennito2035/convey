@@ -53,7 +53,7 @@ short (< 15 cm), 2 MHz SPI.
 6. **Configure**: `CONFIG3 0xEC` (internal reference + bias amplifier), 150 ms, `CONFIG1 0x92`
    (4000 SPS), `CONFIG2 0xC0`, `CH1..8SET 0x50` (gain 12, normal input), `BIAS_SENSP/N 0xFF`,
    `LOFF`, `MISC1` (SRB1 only in the EEG preset). The writes are guarded, see the next section.
-7. **IMU clock**: 100 Hz ODR, gyro ±250 dps, accelerometer ±2 g, low-noise mode, `TMST_CONFIG 0x39` (`TMST_RES = 1`, timestamp
+7. **IMU clock**: 100 Hz ODR, gyro ±500 dps (65.5 LSB per dps), accelerometer ±4 g (8192 LSB per g), low-noise mode, `TMST_CONFIG 0x39` (`TMST_RES = 1`, timestamp
    registers readable). RTC mode + pin 9 = CLKIN is switched on and the timestamp counter is
    measured against the host clock for 100 ms. 32 000 counts per second (±2 %) keeps RTC mode;
    anything else switches it off again and says so.
@@ -78,7 +78,7 @@ These rules come from the hardware (Rev 52). None of them has been tested on har
 | DRDY watchdog | No accepted DRDY edge for 8 frame periods is a fault. |
 | DRDY hold-off | After an accepted edge, further edges are ignored for 100 µs, or 40 % of the frame period if that is shorter. |
 | SCLK drive | The SCLK pin runs at the lowest drive strength of the ESP32-S3. |
-| IMU clock watchdog | Once a second the IMU timestamp counter is latched and compared with the host clock. A rate other than 32 kHz twice in a row prints `WARN imu_clkin_lost`. |
+| IMU clock watchdog | Once a second the IMU timestamp counter is latched and compared with the host clock. A rate other than 32 kHz twice in a row prints `WARN imu_clkin_lost`; `IMU clock back at 32 kHz` follows if it returns. The acquisition continues, and `k` reports the state. |
 
 A **fault** (IMU I2C lock not confirmed, ID check failed, isolated side unpowered, a refused or
 unconfirmed register write, DRDY lost, unreadable frames) stops acquisition, switches the bias amplifier off, powers the ADS1299 down and
@@ -98,8 +98,22 @@ configuration describes. Put the string in the header of every recording and do 
 
 Serial commands (921600 baud): `n` normal gain 12 / 4 kSPS · `e` EEG preset (gain 24, 250 SPS,
 SRB1) · `s` shorted-input noise test (Step 4; expect ≈ 0.65 µV_RMS ≈ 14.5 codes RMS) · `t` internal
-test signal (Step 5) · `c` CSV · `b` binary · `r` dump registers · `i` IMU read · `v` version ·
+test signal (Step 5) · `c` CSV · `b` binary · `r` dump registers · `i` IMU read · `k` IMU clock state · `v` version ·
 `a` re-arm the bias amplifier after a cutoff · `h` help.
+
+`k` answers with one line, `# IMUCLK locked`, `lost`, `unlocked` or `no_imu`:
+
+| Answer | Meaning |
+|---|---|
+| `locked` | The IMU runs from the board's 32 kHz clock, so its samples keep a fixed timing relation to the ADC. |
+| `lost` | It was locked and the 32 kHz clock is no longer seen. |
+| `unlocked` | The 32 kHz clock was not confirmed at start-up; the IMU runs from its own oscillator. |
+| `no_imu` | The IMU did not answer, or the firmware is in the FAULT state. |
+
+A lost IMU clock does not stop the acquisition: the ADC data is unaffected and no safety function
+depends on the IMU. The host should ask with `k` before a recording and not start one unless the
+answer is `locked`, and it should mark a recording in which `WARN imu_clkin_lost` appears, so
+that its IMU data is not used as if it were synchronised.
 
 Flowchart: [`docs/FLOWCHART.md`](docs/FLOWCHART.md) (mermaid) / `docs/flowchart_firmware.png`.
 
@@ -145,11 +159,11 @@ Build log (2026-12-13, esp32 core 3.3.12, `--warnings all`, zero warnings in the
 
 ```
 esp32:esp32:esp32s3:CDCOnBoot=cdc
-Sketch uses 323586 bytes (24%) of program storage space. Maximum is 1310720 bytes.
+Sketch uses 323710 bytes (24%) of program storage space. Maximum is 1310720 bytes.
 Global variables use 24944 bytes (7%) of dynamic memory, leaving 302736 bytes for local variables. Maximum is 327680 bytes.
 
 esp32:esp32:esp32s3
-Sketch uses 328226 bytes (25%) of program storage space. Maximum is 1310720 bytes.
+Sketch uses 328350 bytes (25%) of program storage space. Maximum is 1310720 bytes.
 Global variables use 24768 bytes (7%) of dynamic memory, leaving 302912 bytes for local variables. Maximum is 327680 bytes.
 ```
 

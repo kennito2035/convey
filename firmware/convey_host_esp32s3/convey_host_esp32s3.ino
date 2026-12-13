@@ -233,9 +233,20 @@ static void apply(const char* name) {
 
 static void print_version() { Serial.printf("# VERSION %s\n", VERSION); }
 
+// One line the host can read before a recording. locked: RTC/CLKIN mode on and the last checks
+// saw 32 kHz. lost: it was locked and two checks in a row were off. unlocked: the 32 kHz clock
+// was not confirmed at start-up. no_imu: the IMU is not in use (not found, or FAULT state).
+// Does no SPI, so it is safe in every state.
+static const char* imu_clock_state() {
+  if (!imu_ok) return "no_imu";
+  if (!imu_rtc) return "unlocked";
+  return ts_bad >= 2 ? "lost" : "locked";
+}
+static void print_imu_clock() { Serial.printf("# IMUCLK %s\n", imu_clock_state()); }
+
 static void help() {
   Serial.println("# CONVEY host (REFERENCE, untested on hardware). n normal | e EEG | s short | t test | c csv | b bin | "
-                 "r regs | i imu | v version | a re-arm bias | h help");
+                 "r regs | i imu | k imu clock | v version | a re-arm bias | h help");
 }
 
 // 'v' may be the first letter of the word VERSION (the acquisition contract names the command
@@ -327,6 +338,7 @@ static void handle_command(char c) {
   switch (c) {
     case 'v': case 'V': print_version(); swallow_word(); return;
     case 'h': help(); return;
+    case 'k': print_imu_clock(); return;
     case 'c': binary = false; Serial.println("# csv"); return;
     case 'b': binary = true;  Serial.println("# binary"); return;
     default: break;

@@ -30,7 +30,7 @@ flowchart TD
   I --> L{{Main loop}}
   L --> S{Serial command?}
   S -- n / e / s / t / a --> S1[SDATAC → bias check → rewrite registers → START + RDATAC<br/>normal · EEG gain 24 / 250 SPS / SRB1 · shorted input · test signal · re-arm bias]
-  S -- c / b / r / i / v --> S2[CSV · binary · dump registers · IMU read · version]
+  S -- c / b / r / i / k / v --> S2[CSV · binary · dump registers · IMU read · IMU clock state · version]
   S1 --> L
   S2 --> L
   L --> Q{DRDY flag set?}
