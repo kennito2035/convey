@@ -1,4 +1,4 @@
-﻿Designator,Comment,Footprint,LCSC Part #
+Designator,Comment,Footprint,LCSC Part #
 "C1,C2,C3,C8,C10,C14,C18,C49,C55,C57,C58,C59,C60,C61,C68",100n,C_0402_1005Metric,C307331
 "C6,C9,C11,C13,C46,C50",10u,C_0805_2012Metric,C15850
 "C64,C65,C66",22u - 25V X5R; Murata GRM21BR61E226ME44L only (TPS7A4901 IN at about 12 V: the Murata curve leaves about 3.8 uF at 12.4 V; a 10u part leaves under 2.2 uF); C66 = U2 input bulk (XP application note: 47 uF),C_0805_2012Metric,C86816

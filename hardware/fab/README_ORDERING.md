@@ -118,8 +118,13 @@ gerbers and the job file) and the netlist `hardware/kicad/CONVEY.net` (156 compo
   (tantalum `+` at pad 1, toward `U1`), `D1` to `D5` (SOT-563, pin 1: `D1` to `D4` sit at 180 degrees,
   `D5` at 270 degrees next to `J3`/`J4`; check pin 1 of all five), `D6` (SOD-123, cathode band toward
   `U11`, anode toward `J5`), `D7` (POWER LED, LED_0603: pad 1 = cathode = the lower pad, toward `U6`),
-  `D8` (STATUS LED, pad 1 = cathode), pin 1 of `U1`, `U3` to `U11`, and `Y1`. JLCPCB applies its own
-  rotation offsets; fix in their editor, never in the files.
+  `D8` (STATUS LED, pad 1 = cathode), pin 1 of `U1`, `U3` to `U11`, and `Y1`. JLCPCB's library models use their
+  own zero orientation, so the placement file carries corrections for them: `C15` +180, `Y1` -90,
+  `U3`/`U4` -90, `U5` -90, `U9` +180, `U10` +180, `U11` -90 (degrees, counter-clockwise positive),
+  read in the JLCPCB preview; with them, every placed polarized part showed its mark on pad 1.
+  `U6`/`U7` carry -90 as well (same convention as `U5`) but were not in that preview: check them
+  there before ordering. Correct the placement file rather than JLCPCB's editor, so a re-upload
+  keeps the fix.
 - **CPL frame**: coordinates are in the Gerber frame (Y negative). If the preview shows a vertical
   mirror, use JLCPCB's align tool; do not hand-edit the CSV.
 - **`J1` pin names are on the bottom silkscreen** (vertical, mirrored to read from the back, centred on
