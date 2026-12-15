@@ -2,7 +2,7 @@
 
 **An open, patient-isolated, 8-channel biosignal acquisition board (EEG · surface EMG · ECG)**
 
-Independent open-hardware project · Hardware Rev 52 · KiCad 10 · Report state: 13 December 2026
+Independent open-hardware project · Hardware Rev 53 · KiCad 10 · Report state: 16 December 2026
 
 > **Read this first.** CONVEY is a complete design that passes its automated checks and has **not
 > been fabricated**: no board has been built, powered or measured. Every performance figure in this
@@ -14,13 +14,13 @@ Independent open-hardware project · Hardware Rev 52 · KiCad 10 · Report state
 
 ## 1. Abstract
 
-CONVEY is a 64 × 64 mm, 4-layer board with 155 schematic components (plus three board-only
+CONVEY is a 64 × 64 mm, 4-layer board with 156 schematic components (plus three board-only
 fiducials) built around the Texas Instruments
 **ADS1299**, an 8-channel, 24-bit, simultaneous-sampling biopotential front end. The patient-side
 analog domain (electrodes, ADC, reference, clock, low-noise regulators) is separated from the
 host-side digital domain (MCU header, IMU, input protection) by an **8.000 mm barrier band
 with no copper on any of the four layers**; power crosses it through an isolated DC/DC converter
-sold for medical use (RECOM REM1-0512S, 5.2 kVDC test voltage per its data sheet) and signals through
+sold for medical use (XP Power IMB0105S12, 4000 VAC for 60 s, reinforced, per its data sheet) and signals through
 reinforced digital isolators (ISO7761F / ISO7762F, 5000 V_RMS isolation rating per their data sheet).
 By these component ratings the isolation is 2 MOPP at 250 V_RMS; it is component-limited and not
 certified. The same acquisition chain records EEG, surface EMG or ECG:
@@ -57,7 +57,7 @@ shipping product with a mature software ecosystem; CONVEY is a checked design th
 | 16 channels | two ADS1299 in daisy-chain on the same architecture (roadmap) | Daisy module (shipping) |
 | Sample rate to the host | 250 SPS to 4 kSPS over wired SPI (the ADS1299 itself reaches 16 kSPS) | 250 Hz default; faster rates limited by the RFduino wireless link |
 | Host link | 15-pin SPI header, any microcontroller; reference ESP32-S3 firmware | on-board PIC32MX250F128B plus RFduino BLE radio to a USB dongle |
-| Subject isolation | 8.000 mm copper-free barrier on all 4 layers; isolators and isolated DC/DC rated 2 MOPP at 250 V_RMS (data sheets), board not certified; wired to a mains-free power bank | battery-only power and a wireless link, so no galvanic path to the host |
+| Subject isolation | 8.000 mm copper-free barrier on all 4 layers; isolators rated 2 MOPP at 250 V_RMS and isolated DC/DC 2 x MOPP at 300 V_RMS (data sheets), so the board is rated 2 MOPP at 250 V_RMS by component ratings, not certified; wired to a mains-free power bank | battery-only power and a wireless link, so no galvanic path to the host |
 | Power input | 5 V USB power bank on a JST PH header, through a reverse diode and an eFuse (OVLO 5.73 V, UVLO 4.17 V, 0.46 A limit) | 3 to 6 V DC battery only |
 | Electrode protection | TPD4E1B06 TVS in line on all 19 patient lines, ahead of 0.1 % matched 5.11 kΩ resistors, C0G anti-alias network | not stated on the specification page |
 | Motion sensing | ICM-42688-P, 6-axis (accelerometer + gyroscope), clock-locked to the ADC oscillator | LIS3DH 3-axis accelerometer, 25 Hz |
@@ -106,7 +106,7 @@ flowchart LR
     T --> R["5.11 kOhm 0.1 % + 4.7 nF / 470 pF C0G"]
     R --> A["ADS1299: 8-ch 24-bit, gain 1-24, internal 4.5 V reference"]
     A --> B["Active bias drive 1 MOhm || 1 nF to BIAS electrode"]
-    Y["ASEM1 2.048 MHz MEMS oscillator"] --> A
+    Y["SX3M2.048M 2.048 MHz crystal oscillator"] --> A
     Y --> D["SN74HC4040 divide by 64 = 32.000 kHz"]
     L["TPS7A49 x2: 5.0 V AVDD / 3.3 V DVDD, ultralow noise"] --> A
     S["TPS3808 supervisor gates the oscillator until DVDD is good"] --> Y
@@ -114,7 +114,7 @@ flowchart LR
   subgraph BAR["8 mm BARRIER: no copper on any of the 4 layers"]
     I1["ISO7761F: 5 channels to the patient side, 1 to the host"]
     I2["ISO7762F: 4 channels to the patient side (2 used), 2 to the host"]
-    X["REM1-0512S: 5 V to 12 V isolated DC/DC, 5.2 kVDC"]
+    X["IMB0105S12: 5 V to 12 V isolated DC/DC, 4 kVAC"]
   end
   subgraph H["HOST DOMAIN"]
     J["J1 15-pin header: SPI, DRDY, RESET, PWDN, START, CLKSEL, IMU CS/INT/MISO, GND; pin 1 only via JP3 (open)"]
@@ -131,7 +131,7 @@ flowchart LR
 </details>
 
 *Figure 1: Block diagram (`hardware/images/block_diagram.png`). Only two things cross the barrier: isolated
-power (REM1) and isolated signals (ISO776x). Renders: `hardware/images/board_iso.png`, `zoom_barrier.png`.*
+power (IMB0105S12) and isolated signals (ISO776x). Renders: `hardware/images/board_iso.png`, `zoom_barrier.png`.*
 
 ![Angled render](../hardware/images/board_iso.png)
 
@@ -173,7 +173,7 @@ same reason the reference capacitor C15 is a **polymer tantalum** (Panasonic POS
 
 | Parameter | Value | Note |
 |---|---|---|
-| Master clock f_CLK | 2.048 MHz (on-board MEMS oscillator) | datasheet window 1.5-2.25 MHz |
+| Master clock f_CLK | 2.048 MHz (on-board crystal oscillator, CMOS output) | datasheet window 1.5-2.25 MHz |
 | Modulator f_MOD | 1.024 MHz | f_CLK / 2 |
 | Data rates | device: 250 SPS to 16 kSPS (DR[2:0]); this design: 250, 500, 1000, 2000, **4000** SPS | 4 kSPS covers a 20-500 Hz sEMG band (row below) with 8-channel frames at about 864 kbit/s (contract §8) |
 | −3 dB bandwidth at 4000 SPS | 1048 Hz | 0.262 × f_DR, datasheet sinc tables |
@@ -243,8 +243,8 @@ Anatomy 378 and 1220) and a CC0 10-20 map. Montage is a cable, not a board chang
 |---|---|---|
 | Creepage / clearance | **8.000 mm** band (board y 60-68 mm) across the full width, **no tracks, vias, pads or pours on any of the 4 layers**; enforced by a KiCad rule area and checked twice (Section 9): on the board by geometry (the rule area on all four layers across the full width; only U2, U6 and U7 straddle the band, the isolator pads facing each other across exactly 8.000 mm and the DC/DC pads across 8.652 mm; the supply and ground nets of each side stay on that side; no track, via or plane fill in the band) and on the Gerber and drill files | design rule, `verify_board.py --gate`, `verify_gerber_barrier.py` |
 | Signal isolation | ISO7761F (5 forward / 1 reverse) + ISO7762F (4 forward / 2 reverse), DW package = **reinforced** insulation (DIN EN IEC 60747-17), **5000 V_RMS** isolation rating, 2 MOPP at 250 V_RMS working voltage per IEC 60601-1 (component certifications listed in the data sheet); F-suffix = outputs default **low** when the host side is unpowered, so the ADC is held in reset/power-down if the host is dark | SLLSER1H |
-| Power isolation | RECOM **REM1-0512S**, 1 W, reinforced, 5.2 kVDC / 4 kVAC for 1 minute, 2 MOPP at 250 VAC working voltage, 25 pF typ coupling | REM1 data sheet p. 3 |
-| Rating of the board | **2 MOPP at 250 V_RMS by component ratings** (the two rows above): component-limited, not certified, no IEC 60601 claim | design statement |
+| Power isolation | XP Power **IMB0105S12**, 1 W, reinforced, 4000 VAC for 60 s, 2 x MOPP at 300 V_RMS, 20 pF typ isolation capacitance; emissions EN55011 Class A only with the input filter of its application note, which is not fully fitted here (22 µF at the input against 47 µF, no surge filter), so no EMC claim is made | XP Power IMB01 data sheet (30 April 2026) pp. 2-4 |
+| Rating of the board | **2 MOPP at 250 V_RMS by component ratings** (IMB0105S12: 2 x MOPP at 300 V_RMS; ISO776x): component-limited, not certified, no IEC 60601 claim | design statement |
 | Electrode ESD | TPD4E1B06 in line on all 19 patient lines, ahead of the series resistors, ±12 kV contact / ±15 kV air (IEC 61000-4-2 level 4 exceeded) | SLVSBQ8E, `check_tvs_inline.py` |
 | Mechanical | Mounting holes H1-H4 are **unplated**, with a 4.0 mm copper keepout on all layers. Unplated holes alone do not make metal hardware safe: metal linking a host-side hole (H1, H2) and a patient-side hole (H3, H4) would leave only about 1 mm of creepage (estimate). Nylon screws, standoffs and washers are required at least at H3/H4; never join a host-side and a patient-side hole through metal | design rule, keepouts checked by `verify_board.py --gate`; ordering README |
 | Connectors | The 5 V input J5 is a JST PH 2-pin header (2.0 mm pitch), the bias and SRB electrodes use JST ZH (1.5 mm pitch), so an electrode plug is not meant to fit the power input (to be confirmed with a real plug before ordering). J1 (host) and J2 (electrodes) are both 2.54 mm headers: never plug the electrode housing onto J1 | design rule, ordering README |
@@ -260,34 +260,38 @@ layers with the 8 mm band highlighted: no copper on any of them; only U2, U6 and
 
 ![Barrier](../hardware/images/zoom_barrier.png)
 
-*Figure 3b: The barrier: REM1 (left) and the two isolators straddle the copper-free band. The
+*Figure 3b: The barrier: the isolated DC/DC converter U2 (left) and the two isolators straddle the copper-free band. The
 band is also visible as the empty stripe on the inner ground plane (`layer_In1_Cu.png`).*
 
 ## 6. Power and input protection
 
 Chain: **J5 (5 V, JST PH 2-pin) → D6 reverse-polarity Schottky → TPS259631 eFuse → V_IN_F** → (a)
-TLV702 3.3 V host regulator, (b) REM1-0512S → **V_ISO_IN about 12.3 to 12.4 V** (read from the
-data sheet's deviation-versus-load curve at its nominal 5 V input, about +2 % to +3 % at the 25 to
-40 % load the current budget below implies; estimate. The converter is unregulated: its output rises
-at lighter load, about +24 % with no load, and follows its input, which here sits a diode drop below
-the power bank's 5 V) → two **TPS7A4901** ultralow-noise LDOs: **5.02 V AVDD** (324 k 1 %/100 k 0.1 %) and
+TLV702 3.3 V host regulator, (b) XP Power IMB0105S12 → **V_ISO_IN about 12 V** (data-sheet nominal;
+the converter is unregulated: 3 % set accuracy, 1.5 % line regulation over its 4.5 to 5.5 V input
+and up to 10 % load regulation from 10 % to full load, data sheet. It needs at least 10 % load
+(8.4 mA) to regulate and may run in bursts at 12 to 28 kHz at light load; the data sheet gives no
+output voltage below 10 % load. The isolated side draws about 24 to 32 mA with the ADS1299 running
+(estimate, `hardware/docs/11_part_selection.md` §5) and less while it is powered down, so an unfitted 1206 footprint, R66 from V_ISO_IN to
+AVSS, takes a 2.4 kΩ dummy load if bring-up Step 0c finds the rail above 14 V or bursting) → two **TPS7A4901** ultralow-noise LDOs: **5.02 V AVDD** (324 k 1 %/100 k 0.1 %) and
 **3.29 V DVDD** (178 k/100 k) with V_FB = 1.185 V typical, each with its NR/SS noise-reduction
 capacitor at pin 6, a 10 nF feed-forward capacitor across the upper feedback resistor (C69, C70;
 SBVS121E §9.1.4) and a 22 µF 25 V 0805 input capacitor at the IN pins (C64, C65; the data sheet asks
-for at least 2.2 µF, and about 3.8 µF of the 22 µF remains at 12.4 V of DC bias on the capacitor
-maker's typical curve); TPS3808G30 supervises DVDD and gates the oscillator. J1 pin 1 is
+for at least 2.2 µF, and about 3.8 µF of the 22 µF remains at 12.4 V of DC bias, the nominal 12 V
+plus the 3 % set accuracy, and about 3.1 µF at 15 V, above the 13.7 V worst case from 10 % load up,
+on the capacitor maker's typical curve); TPS3808G30 supervises DVDD and gates the oscillator. J1 pin 1 is
 not part of the chain: the host-side 3.3 V reaches it only through the open solder jumper JP3.
 
 | Protection (TPS2596) | Value | Why |
 |---|---|---|
-| Over-voltage lock-out | **5.73 V** rising (5.58-5.83 V worst case from the data-sheet threshold limits 1.17-1.22 V and the 0.1 % divider R60/R61/R62), 5.25 V falling | TLV702 absolute max 6.0 V, REM1 input range 4.5-5.5 V. At DC a higher input simply locks out; hot-plugging a 9 V or 12 V adapter can still ring above the 21 V absolute maximum of the eFuse input, so only a 5 V source belongs on J5 |
+| Over-voltage lock-out | **5.73 V** rising (5.58-5.83 V worst case from the data-sheet threshold limits 1.17-1.22 V and the 0.1 % divider R60/R61/R62), 5.25 V falling | TLV702 absolute max 6.0 V, IMB0105S12 input range 4.5-5.5 V. At DC a higher input simply locks out; hot-plugging a 9 V or 12 V adapter can still ring above the 21 V absolute maximum of the eFuse input, so only a 5 V source belongs on J5 |
 | Under-voltage lock-out | 4.17 V rising / 3.82 V falling | brown-out on a dying power bank |
 | Current limit | **0.46 A** (R_ILM 2 kΩ, data-sheet equation) | worst-case board draw ≤ ~0.3 A (estimate) |
-| Inrush | dV/dt 4.2 mV/µs (10 nF, data-sheet equation) → about 84 mA into the 20 µF of C46 and C66, plus whatever the converter's own input capacitance adds (estimate) | power-bank friendly |
+| Inrush | dV/dt 4.2 mV/µs (10 nF, data-sheet equation) → about 134 mA into the 32 µF of C46 (10 µF) and C66 (22 µF, beside the converter's input pins), calculated; the converter starts into about 54 µF at the same time, so the start may briefly come near the current limit (calculated, scoped in bring-up Step 0c) | power-bank friendly |
 | Reverse polarity | D6 (the TPS2596 has none) | |
 
-Current budget (estimate from data-sheet typical values): ADS1299 7.14 mA AVDD + 1 mA DVDD (bias
-amplifier off), isolators about 2 to 7 mA per side at 3.3 V, oscillator 7 mA (15 mA maximum); with the
+Current budget (estimate from data-sheet figures): ADS1299 7.14 mA AVDD + 1 mA DVDD (typical, bias
+amplifier off), isolators about 2 to 7 mA per side at 3.3 V, oscillator 10 mA maximum (the data sheet
+gives no typical figure), about 24 to 32 mA on the isolated side in all (`hardware/docs/11_part_selection.md` §5); with the
 converter and LDO overhead the input current stays well below the eFuse limit, ≤ ~0.3 A in the worst
 case. Copper: power traces 0.45 mm target, many runs at 0.60 mm, short necks of at least 0.25 mm at
 fine-pitch pads; the input chain (V_IN, V_IN_D, V_IN_F) that carries the whole board current is at
@@ -301,12 +305,17 @@ isolated chain, DC/DC → LDO → supervised rail, is alive).
 
 ## 7. Clocking and IMU synchronisation
 
-A single **ASEM1-2.048MHZ-LR-T** MEMS oscillator (−40…+85 °C variant) drives, through R50
+A single **SCTF SX3M2.048M20F30TNN** crystal oscillator (2.048 MHz, CMOS output, 3.2 × 2.5 mm,
+1.62 V to 3.63 V supply, ±20 ppm at 25 °C and ±30 ppm over −40 to +85 °C, 15 pF rated load; data
+sheet) drives, through R50
 (330 Ω, about 2 mm from the oscillator output), the ADS1299 CLK pin and an **SN74HC4040** counter whose
-Q_F output (÷64) yields **32.000 kHz**. R50 limits the current to about 10 mA (3.3 V / 330 Ω) if the
+Q_F output (÷64) yields **32.000 kHz**. Its output high level is at least 0.9 × V_DD (data sheet)
+and the ADS1299 clock input needs at least 0.8 × DVDD; both run from DVDD_3V3, so the margin is
+about 0.33 V at 3.29 V (calculated). R50 limits the current to about 10 mA (3.3 V / 330 Ω) if the
 ADS1299's own clock output were ever enabled against the oscillator; the reference firmware refuses
-that register setting. R64 (100 kΩ) holds the clock net low while the supervisor keeps the
-oscillator in standby, and an unfitted 0402 footprint next to the ADS1299 clock pin (C74) takes 2.2 pF to
+that register setting. The supervisor holds the oscillator's tri-state pin low until DVDD is valid,
+which disables its output (the data sheet does not state the level of a disabled output); R64
+(100 kΩ) holds the clock net low meanwhile, and an unfitted 0402 footprint next to the ADS1299 clock pin (C74) takes 2.2 pF to
 22 pF, smallest value first, if the edge rings on the bench. That clock
 crosses the barrier on an isolator channel, is edge-shaped (1 kΩ / 22 pF) and enters the
 **ICM-42688-P** IMU's CLKIN pin (RTC mode), inside its 31-50 kHz CLKIN window. Consequence: the
@@ -329,8 +338,8 @@ so the IMU stays deselected while the host pin is still an input.
 | | |
 |---|---|
 | Size / layers | 64 × 64 mm square, 4 layers: signal (F.Cu) / planes AVSS and GND_HOST (In1) / planes DGND and V3V3_HOST (In2) / signal (B.Cu). On each inner layer the patient-side plane (AVSS, DGND) and the host-side plane (GND_HOST, V3V3_HOST) are split at the barrier; V3V3_HOST is the only supply plane. The two inner layers carry no tracks at all, only these four planes, and each plane fills as one piece |
-| Process | 1.6 mm FR-4, 1 oz outer / 0.5 oz inner, 0.127 mm (5 mil) minimum track and clearance, 173 vias (156 of 0.6/0.3 mm, 13 of 0.8/0.4 mm on supply nets, 4 of 0.56/0.3 mm at the TVS ground pins of D1 to D4), all tented, no via hole inside an SMD pad opening, no via filling needed; 230 plated holes and 4 unplated (the mounting holes); no controlled impedance; black mask, ENIG; a standard JLCPCB 4-layer job with three fiducials for assembly |
-| Placement | Host strip (y 42.5-60): J1 header centred on the board, solder jumper JP3 near its pin 1, IMU + clock shaping, eFuse pocket under the header, POWER LED. Barrier band (y 60-68). Isolated section: ADS1299 centre with its decoupling around it (0402 capacitors, pad centre to the centre of their U1 pin: seven at about 1.5 mm, C10, C4, C14 and C7 at 1.9 to 2.7 mm, C17/C18 on VCAP3 at about 4 mm, and C12, the only 1 µF on DVDD, at about 5.5 mm; every 0402 AVSS pad within 0.75 mm of an AVSS plane via), BIASREF test pad TP4 beside it, 8-channel input cells in rows toward J2 (bottom edge, right-angle 2×8) with each TVS between the connector and its series resistors, LDOs with their feedback dividers and noise-reduction capacitors at the pins, oscillator with R50 beside its output, supervisor, BIAS/SRB connectors on the left edge aligned with the power input; four unfitted 0402 tuning footprints (C71 to C74) without solder paste |
+| Process | 1.6 mm FR-4, 1 oz outer / 0.5 oz inner, 0.127 mm (5 mil) minimum track and clearance, 174 vias (157 of 0.6/0.3 mm, 13 of 0.8/0.4 mm on supply nets, 4 of 0.56/0.3 mm at the TVS ground pins of D1 to D4), all tented, no via hole inside an SMD pad opening, no via filling needed; 231 plated holes and 4 unplated (the mounting holes); no controlled impedance; black mask, ENIG; a standard JLCPCB 4-layer job with three fiducials for assembly |
+| Placement | Host strip (y 42.5-60): J1 header centred on the board, solder jumper JP3 near its pin 1, IMU + clock shaping, eFuse pocket under the header, POWER LED. Barrier band (y 60-68). Isolated section: ADS1299 centre with its decoupling around it (0402 capacitors, pad centre to the centre of their U1 pin: seven at about 1.5 mm, C10, C4, C14 and C7 at 1.9 to 2.7 mm, C17/C18 on VCAP3 at about 4 mm, and C12, the only 1 µF on DVDD, at about 5.5 mm; every 0402 AVSS pad within 0.75 mm of an AVSS plane via), BIASREF test pad TP4 beside it, 8-channel input cells in rows toward J2 (bottom edge, right-angle 2×8) with each TVS between the connector and its series resistors, LDOs with their noise-reduction capacitors at the pins and their feedback dividers nearby, oscillator with R50 beside its output, supervisor, BIAS/SRB connectors on the left edge aligned with the power input J5, which runs along that edge (pin 1, 5 V, toward H1); the isolated DC/DC converter U2 across the band with its input capacitor C66 beside pins 1 and 2, and the U3 feedback divider beside the converter rather than under it; four unfitted 0402 tuning footprints (C71 to C74) and the unfitted 1206 dummy-load footprint R66, all without solder paste |
 | Track-width convention (permanent gate) | power 0.45 mm target / 0.25 floor (0.60 on much of the supply copper), ground stubs / electrode / analog 0.20, digital 0.15, ADC input fan-out 0.127; width changes only at pads or vias |
 | Routing style | 45° geometry (every segment at 0°, 45° or 90°), outer-layer tracks only, inner-layer pours only (no outer pours); every plane checked by its fill geometry rather than by fill presence |
 
@@ -347,9 +356,9 @@ repository; none of the claims below rests on a summary.
 | Gate | What it proves | Result  |
 |---|---|---|
 | KiCad ERC (inside the gate) | schematic connectivity / pin-type errors | **0 violations** |
-| KiCad DRC (`kicad-cli pcb drc`, strict, with schematic parity, inside the gate) | clearance, copper, courtyard, connectivity, board against schematic | **0 errors, 0 unconnected, 0 parity items**; 74 warnings, all on the front silkscreen and pinned as the accepted baseline (47 silk overlaps at the J2 pin digits and outline, 18 hand-placed labels below KiCad's default minimum text height, 9 silk lines of J2 and J5 near the board edge) |
-| `verify_board.py --gate` - **107 checks** | title-block revision; 158 footprints, 155 netlist components, board-only and unfitted parts; BOM and placement file against the netlist; real nets, pads and pad-by-pad net parity with the netlist; board outline; the 8 mm band empty on all layers, the rule area spanning the full width, only the three isolation parts straddling the band with their pads at least 8.000 mm apart across it; every footprint resolves and every 3D model exists; design rules, net classes and pinned DRC severities; track-width convention per net class; no track on either inner layer; DRC and ERC above; by pcbnew geometry: no zone fill in the band, the four planes in one piece each, no copper within 4 mm of any mounting hole, every rule area free of forbidden copper, closed paste on unfitted parts | **107 passed, 0 failed** |
-| `verify_gerber_barrier.py` | parses the *actual* Gerber X2 and Excellon files (apertures incl. macros, flashes, strokes with arcs, pour regions, drill holes with their radius) and asserts nothing lies in the band on any copper layer; a control band must contain copper or the checker fails as blind; the fab zip must hold the same files | **CLEAN** (230 plated and 4 unplated holes, 0 in the band) |
+| KiCad DRC (`kicad-cli pcb drc`, strict, with schematic parity, inside the gate) | clearance, copper, courtyard, connectivity, board against schematic | **0 errors, 0 unconnected, 0 parity items**; 73 warnings, all on the front silkscreen and pinned as the accepted baseline (47 silk overlaps at the J2 pin digits and outline, 18 hand-placed labels below KiCad's default minimum text height, 8 silk lines of J2 at the board edge) |
+| `verify_board.py --gate` - **107 checks** | title-block revision; 159 footprints, 156 netlist components, board-only and unfitted parts; BOM and placement file against the netlist; real nets, pads and pad-by-pad net parity with the netlist; board outline; the 8 mm band empty on all layers, the rule area spanning the full width, only the three isolation parts straddling the band with their pads at least 8.000 mm apart across it; every footprint resolves and every 3D model exists; design rules, net classes and pinned DRC severities; track-width convention per net class; no track on either inner layer; DRC and ERC above; by pcbnew geometry: no zone fill in the band, the four planes in one piece each, no copper within 4 mm of any mounting hole, every rule area free of forbidden copper, closed paste on unfitted parts | **107 passed, 0 failed** |
+| `verify_gerber_barrier.py` | parses the *actual* Gerber X2 and Excellon files (apertures incl. macros, flashes, strokes with arcs, pour regions, drill holes with their radius) and asserts nothing lies in the band on any copper layer; a control band must contain copper or the checker fails as blind; the fab zip must hold the same files | **CLEAN** (231 plated and 4 unplated holes, 0 in the band) |
 | `check_tvs_inline.py` | traces the copper of each of the 19 patient lines from the connector pin to the series resistor and requires the TVS pad on that path, and an AVSS plane via within 1 mm of copper at every TVS ground pin | **PASS, 19 of 19** |
 | BOM / CPL exactness (inside the gate) | BOM designators = netlist components minus the unfitted and never-placed ones; placement rows = BOM minus the seven hand-solder parts | **144 designators**, 137 rows |
 | Design review | "assume everything is wrong": ADS1299 64/64 pins against data-sheet figures; barrier invariant at netlist level; isolator pin-exact; divide-by-64 tap; LDO dividers; input chain; ampacity; decoupling distances; input over-voltage; reference-capacitor dielectric; patient-side protection order; mounting hardware and connector mis-mating | no known electrical defect; accepted layout compromises and open items listed (`hardware/docs/DESIGN_REVIEW.md`) |
@@ -363,14 +372,13 @@ so the schematic, the net list and the board are kept consistent by tooling rath
 `hardware/fab/` contains the exact upload: `CONVEY_gerbers.zip` (11 layers + PTH/NPTH
 drills + job file, the same 14 files as `hardware/fab/gerbers/`; the plots and the job file carry
 the board revision),
-`CONVEY_bom_jlcpcb.csv` (51 lines / 144 designators, LCSC part numbers on 43 lines; stock is to be
+`CONVEY_bom_jlcpcb.csv` (51 lines / 144 designators, LCSC part numbers on 49 lines; stock is to be
 re-checked in the assembly preview when ordering), `CONVEY_cpl_jlcpcb_top.csv` (137 rows,
 regenerated from board data) and `README_ORDERING.md` (process parameters, rotation-review list,
-polarity notes, the seven hand-solder THT parts and the six external-source lines: 5.11 kΩ 0.1 %,
-470 pF C0G, TPD4E1B06**DRLR**, SN74HC4040PWR, ISO7761FDWR, ASEM1-2.048MHZ-**LR**-T, plus a genuine
-TDK IMU). The two remaining lines without an LCSC number are the generic headers J2
-and JP2. The five unfitted footprints (C45, C71 to C74) are in neither the BOM nor the placement file,
-and their pads have no paste opening. The board carries three fiducials for assembly. At 64 × 64 mm
+polarity notes and the seven hand-solder THT parts, among them the isolated DC/DC converter U2,
+which is bought separately). The two lines without an LCSC number are the generic headers J2
+and JP2. The six unfitted footprints (C45, C71 to C74, R66) are in neither the BOM nor the placement
+file, and their pads have no paste opening. The board carries three fiducials for assembly. At 64 × 64 mm
 it may be below the assembly line's minimum size without edge rails: confirm in the quote tool when
 ordering, with rails only on the left, right or top edge (J2 overhangs the bottom edge).
 
@@ -400,7 +408,7 @@ an estimate. PCB fabrication plus SMT assembly plus shipping to the Philippines 
 2. **Isolation checked on the Gerbers**, not on the CAD model, for the exact zip that is uploaded.
 3. **Protection order checked on the copper**: all 19 patient lines reach their TVS before their series resistor.
 4. **A design review** against data-sheet figures read from the data sheets themselves (`hardware/docs/DESIGN_REVIEW.md`).
-5. **Parts that exist**: LCSC numbers on 43 of 51 BOM lines; external-source lines named to the suffix (the `-LR-T` oscillator, the `DRLR` TVS) because the wrong suffix is a different part.
+5. **Parts that exist**: LCSC numbers on 49 of 51 BOM lines (the other two are generic headers); parts named to the suffix (the `DRLR` TVS, the `F` isolators) because the wrong suffix is a different part.
 6. **A bring-up plan with the expected value for every measurement** (`hardware/docs/10_bringup_plan.md`): barrier resistance > 10 MΩ before power; eFuse thresholds; ID register `(ID & 0x1F) == 0x1E`; DRDY at 4000 ± 1 Hz; shorted-input noise ≤ 1.0 µV_RMS pass / > 2.0 fail against the data sheet's 0.65; internal test-signal amplitudes in codes; supply-monitor codes; lead-off behaviour; the IMU timestamp test that distinguishes a locked CLKIN (976/977 µs) from a silently free-running one (937/938 µs).
 7. **Margins computed, not assumed**: ampacity ≥ 4× on the input chain; OVLO 0.27 V below the most fragile absolute maximum at its nominal threshold (0.17 V at its worst-case 5.83 V); creepage fixed at 8.000 mm, with the isolator pads exactly 8.000 mm apart across the band, checked numerically.
 8. **Reference host firmware that compiles** for an ESP32-S3 (Section 12), written from the same register sequence the bring-up plan uses, with the safety rules this board needs.
@@ -421,6 +429,7 @@ an estimate. PCB fabrication plus SMT assembly plus shipping to the Philippines 
 - **LDO stability with the 10 nF feed-forward capacitors** C69/C70: if an LDO output oscillates, the capacitor can be removed as an experiment.
 - **Clock edge quality at the ADS1299** (C74, unfitted, 2.2 pF to 22 pF) and the **SRB input filter** if SRB1/SRB2 are used as references (C72/C73, unfitted, 470 pF).
 - **The VCAP1 charge time**, which sets the firmware's power-up wait (4 s until a board has been scoped).
+- **The isolated converter at light load and at start-up.** The IMB0105S12 needs 10 % load to regulate; bring-up Step 0c measures V_ISO_IN with the ADS1299 powered down and scopes the start-up against the eFuse limit. R66 (unfitted, 1206) takes a 2.4 kΩ dummy load if the rail sits above 14 V or bursts.
 - **The power draw**, the eFuse thresholds and the isolation resistance, all in the bring-up plan with expected values.
 
 The bring-up results (Steps 0-10) and the noise floor will be published in the repository once a
@@ -463,24 +472,24 @@ mode. Algorithm flowchart: `firmware/docs/FLOWCHART.md` / `hardware/images/flowc
 
 ## 14. Bill of materials (summary)
 
-50 BOM lines, 144 designators (137 placed by the assembler, 7 hand-soldered). Not in the BOM: the
-five unfitted footprints (C45, C71 to C74), the test pad TP4, the solder jumper JP3, the mounting
+51 BOM lines, 144 designators (137 placed by the assembler, 7 hand-soldered). Not in the BOM: the
+six unfitted footprints (C45, C71 to C74, R66), the test pad TP4, the solder jumper JP3, the mounting
 holes H1 to H4 and the fiducials FID1 to FID3. Highlights:
 
 | Ref | Part | Role |
 |---|---|---|
 | U1 | TI ADS1299IPAG (TQFP-64) | 8-ch 24-bit biopotential ADC |
-| U2 | RECOM REM1-0512S | isolated 5→12 V DC/DC, 5.2 kVDC |
+| U2 | XP Power IMB0105S12 (SIP-7, hand-soldered) | isolated 5→12 V DC/DC, 4 kVAC reinforced, 2 x MOPP at 300 V_RMS |
 | U3, U4 | TI TPS7A4901 | 5.0 V / 3.3 V ultralow-noise LDOs |
 | C69, C70 | 10 nF | LDO feed-forward capacitors |
-| C64, C65 | 22 µF 25 V 0805 | LDO input capacitors |
+| C64, C65, C66 | 22 µF 25 V 0805 | LDO input capacitors; DC/DC input capacitor |
 | U5 | TI SN74HC4040PWR | ÷64 clock divider |
 | U6, U7 | TI ISO7761FDWR / ISO7762FDWR | reinforced digital isolators |
 | U8 | TDK ICM-42688-P | 6-axis IMU with CLKIN |
 | U9 | TI TLV702 | host 3.3 V |
 | U10 | TI TPS3808G30 | supervisor / oscillator gate |
 | U11 | TI TPS259631DDAR | eFuse (OVLO/UVLO/ILIM) |
-| Y1 | Abracon ASEM1-2.048MHZ-LR-T | MEMS oscillator |
+| Y1 | SCTF SX3M2.048M20F30TNN | 2.048 MHz crystal oscillator, CMOS output |
 | D1-D5 | TI TPD4E1B06DRLR | electrode ESD |
 | R1-R16, R18-R20 | 5.11 kΩ 0.1 % 0805 | input series / bias & SRB series |
 | R17, C20 | 1 MΩ ∥ 1 nF C0G | bias-drive feedback |
@@ -491,6 +500,7 @@ holes H1 to H4 and the fiducials FID1 to FID3. Highlights:
 | R65 | 10 kΩ | IMU chip-select pull-up |
 | J1, J2, J3/J4, J5, JP2 | 1×15 header, 2×8 right-angle header, JST ZH 2-pin ×2 (3.4 mm solder tail), JST PH 2-pin, 1×2 header + shunt | host, electrodes, bias/SRB, 5 V power, BIASOUT-to-BIASIN link (optional, Section 4.4) |
 | C71-C74 (not fitted) | 0402 footprints | bench tuning: bias loop, SRB1/SRB2 filter, clock edge |
+| R66 (not fitted) | 1206 footprint, 2.4 kΩ if fitted | dummy load on V_ISO_IN (bring-up Step 0c) |
 
 Full list: `hardware/fab/CONVEY_bom_jlcpcb.csv`; provenance: `hardware/fab/SOURCING_NOTES.md`.
 
@@ -500,7 +510,8 @@ Datasheets (document numbers, revisions, URLs and SHA-256 of the copies used):
 `hardware/docs/DATASHEETS.md`. Open-hardware prior art and standards referenced:
 `hardware/docs/REFERENCES.md`. Primary: TI SBAS499C (ADS1299), SLLSER1H (ISO776x), SLVSET8A
 (TPS2596), SBVS121E (TPS7A49), SCLS160E (SN74HC4040), SBVS050M (TPS3808), SLVSBQ8E
-(TPD4E1B06), SLVSAG6D (TLV702); RECOM REM1 (6/2024); Abracon ASEM rev P; TDK DS-000347 v1.6;
+(TPD4E1B06), SLVSAG6D (TLV702); XP Power IMB01 series (30 April 2026); SCTF Multi Voltage MHz Crystal Oscillator (revision
+05/12/2026); TDK DS-000347 v1.6;
 Panasonic AAA8000C36.
 
 ## Appendix A - J1 host header pinout (2.54 mm, 1×15)
@@ -517,7 +528,7 @@ Panasonic AAA8000C36.
 | 8 | nRESET | out | | | |
 
 J2 (2×8 right-angle): pins 1-16 = ELEC_1P/1N … ELEC_8P/8N. J3 (JST ZH): BIAS electrode. J4 (JST ZH):
-SRB1, SRB2. J5 (JST PH): pin 1 5 V in, pin 2 GND.
+SRB1, SRB2. J5 (JST PH, along the left edge): pin 1 5 V in (the upper pin, toward H1), pin 2 GND.
 
 ## Appendix B - Verifier transcript
 
@@ -528,13 +539,13 @@ Excerpts of the three commands run on the files in this repository (`verify_boar
 === 8. DRC (kicad-cli, run in the project directory) ===
         47  silk_overlap  [warning]
         18  text_height  [warning]
-         9  silk_edge_clearance  [warning]
+         8  silk_edge_clearance  [warning]
   [PASS] no DRC errors at all, 0 errors
   [PASS] no shorting_items / solder_mask_bridge, 0
   [PASS] no lib_footprint_mismatch, 0 (a pad-angle defect also shows up here)
   [PASS] no unconnected items (DRC), 0 []
   [PASS] no schematic parity items (DRC --schematic-parity), 0:
-  [PASS] DRC warnings == accepted baseline {'silk_edge_clearance': 9, 'silk_overlap': 47, 'text_height': 18}, 74 warnings
+  [PASS] DRC warnings == accepted baseline {'silk_edge_clearance': 8, 'silk_overlap': 47, 'text_height': 18}, 73 warnings
 
 === 8b. ERC (kicad-cli, run in the project directory) ===
   [PASS] ERC: 0 violations (all severities), 0 violations on 1 sheet(s)
@@ -544,11 +555,11 @@ Excerpts of the three commands run on the files in this repository (`verify_boar
 ========================================================================
 
 layer                   flash   draw  regn  barrier(60-68)  control(70-78)
-CONVEY-F_Cu.gtl           686   1014     0  CLEAN           420 hits (checker sees copper OK)
-CONVEY-In1_Cu.g1          230      0     2  CLEAN           62 hits (checker sees copper OK)
-CONVEY-In2_Cu.g2          230      0     2  CLEAN           62 hits (checker sees copper OK)
-CONVEY-B_Cu.gbl           233    191     0  CLEAN           124 hits (checker sees copper OK)
-CONVEY-PTH.drl         holes:  230  tools: 7  CLEAN
+CONVEY-F_Cu.gtl           689   1018     0  CLEAN           425 hits (checker sees copper OK)
+CONVEY-In1_Cu.g1          231      0     2  CLEAN           63 hits (checker sees copper OK)
+CONVEY-In2_Cu.g2          231      0     2  CLEAN           63 hits (checker sees copper OK)
+CONVEY-B_Cu.gbl           234    191     0  CLEAN           125 hits (checker sees copper OK)
+CONVEY-PTH.drl         holes:  231  tools: 7  CLEAN
 CONVEY-NPTH.drl        holes:    4  tools: 1  CLEAN
 BARRIER ON THE PLOTS: CLEAN - no copper and no holes in y 60-68 on any layer
 

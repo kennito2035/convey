@@ -3,7 +3,7 @@
 > **Design document, written before the board exists.** It uses facial sEMG as its worked use
 > case. The acquisition chain it specifies is modality-agnostic: CONVEY records EEG, surface EMG
 > or ECG by configuration and montage. The part values and expected values below are those of the
-> current board (hardware Rev 52). The design is described in [`docs/TECH_REPORT.md`](../../docs/TECH_REPORT.md) and
+> current board (hardware Rev 53). The design is described in [`docs/TECH_REPORT.md`](../../docs/TECH_REPORT.md) and
 > [`DESIGN_REVIEW.md`](DESIGN_REVIEW.md), and the KiCad files in `hardware/kicad/` are the authority.
 
 How to bring up the CONVEY board once it is built. Nothing in this plan has been run yet: the board has
@@ -12,9 +12,10 @@ calculated from the schematic values (marked "design value" or "estimate"), and 
 Run in order, later steps assume earlier ones passed.
 
 Three things can only be settled on a real board: the stability of the bias loop with real electrodes,
-the noise floor, and the stability of the two LDOs with their 10 nF feed-forward capacitors. The board
-carries four unfitted 0402 footprints for what only the bench can show (`C71` to `C74`); the step that
-needs each one says when to fit it. The four layers are signal / planes AVSS and GND_HOST / planes
+the noise floor, and the stability of the two LDOs with their 10 nF feed-forward capacitors. The
+regulation of the isolated DC/DC converter at light load is a fourth bench question (Step 0c). The board
+carries five unfitted footprints for what only the bench can show (the 0402 capacitors `C71` to `C74`
+and the 1206 dummy load `R66` on the isolated supply); the step that needs each one says when to fit it. The four layers are signal / planes AVSS and GND_HOST / planes
 DGND and V3V3_HOST / signal: every signal runs on the top or the bottom layer, so every signal can be
 probed, or cut and patched. Board
 positions below are KiCad board coordinates in mm, as in `hardware/kicad/CONVEY.kicad_pcb`.
@@ -69,20 +70,28 @@ thirty seconds.
 (1.5 mm pitch), which cannot mate with it. Before the first power-up, check with a real ZH plug that it
 does not seat on `J5`, even partly.
 
+`J5` runs along the left board edge. Pin 1 (5 V) is the upper pin, toward the mounting hole `H1`;
+pin 2 (GND) is the lower one. The silkscreen reads `5V` above the connector and `GND` below it. Check
+the polarity of the power lead against this before the first power-up: `D6` blocks a reversed lead,
+and the board then stays dark.
+
 > **Orientation reminder, because it is genuinely counter-intuitive.** KiCad's
 > `Device:D_Schottky` puts **`K` (cathode) on pin 1** and **`A` (anode) on pin 2**. Correct
 > flow is **`J5` → `D6.A` (pin 2) → `D6.K` (pin 1) → `V_IN_D` → `U11` IN (pin 4) → `U11` OUT (pin 5) → `V_IN_F` → loads**. Check the
 > package's cathode band points **toward the load**, not toward the connector.
 
 Then power up on a **current-limited bench supply at 5 V, limit 300 mA**, before the adaptor
-is ever used. Expect roughly 80-150 mA at idle (estimate: the REM1 alone may draw up to 25 mA with no
-load at 5 V, data sheet, plus the isolated loads through the REM1 and the host-side loads; record the
-measured value). If it draws the full limit, stop. Keep the source at 5.0 V: a 4.75 V source leaves
-about 4.4 V at the REM1 input after `D6` and `U11` (estimate), below the 4.5 V minimum of the REM1
-(5 V ±10 %, data sheet). The start-up inrush into the 20 µF on `V_IN_F` (`C46`, `C66`) is about 84 mA
-(20 µF × 4.2 mV/µs with `C67` = 10 nF on dVdt, SLVSET8A §8.3.3.1, pp. 21-22; design estimate), also
-inside the limit. No step of this plan expects more than 300 mA except the short-circuit row of the
-table below, which raises the limit for that row only.
+is ever used. Expect roughly 80-150 mA at idle (estimate: the isolated DC/DC converter `U2`, an XP
+Power IMB0105S12, draws 50 mA with no load at 5 V, data sheet, plus the isolated loads through it and
+the host-side loads; record the measured value). If it draws the full limit, stop. Keep the source at
+5.0 V: a 4.75 V source leaves about 4.4 V at the `U2` input after `D6` and `U11` (estimate), below the
+4.5 V minimum of `U2` (4.5-5.5 V, data sheet). The eFuse ramps `V_IN_F` at 4.2 mV/µs (`C67` = 10 nF on
+dVdt, SLVSET8A §8.3.3.1, pp. 21-22), so charging the 32 µF on `V_IN_F` (`C46` 10 µF, `C66` 22 µF) takes
+about 134 mA (calculated). `U2` starts at the same time and charges about 54 µF on its output, so the
+input current may briefly pass the 300 mA supply limit and approach the 0.46 A limit of the eFuse
+(calculated); Step 0c scopes this. Apart from that start-up peak, no step of this plan expects more
+than 300 mA from the supply except the short-circuit row of the table below, which raises the limit
+for that row only.
 
 **Step 0b, `U11` eFuse thresholds.** With the supply current-limited to 300 mA, sweep the input
 slowly and watch `V_IN_F` (or the red POWER LED `D7`):
@@ -98,6 +107,29 @@ Connect nothing but a 5 V source to `J5`. The eFuse locks out above about 5.6-5.
 hot-plugging a 12 V adapter can ring well above 12 V (estimate) and past the 21 V absolute maximum of
 the eFuse input (data sheet); the lock-out does not cover that overshoot, and there is no TVS on
 `V_IN_D`.
+
+### Step 0c - Isolated converter: start-up and light-load regulation
+
+`U2` (XP Power IMB0105S12) is an unregulated converter. Its data sheet asks for at least 10 % load
+(8.4 mA of its 84 mA) for regulation, gives no output voltage below that, and allows burst mode at 12
+to 28 kHz at light load (IMB01 data sheet, 30 April 2026, p. 2). The isolated side draws about 24 to 32 mA
+with the ADS1299 running (estimate, [`11_part_selection.md`](11_part_selection.md) §5), but much less while the ADS1299 is powered down. `R66`, an
+unfitted 1206 footprint from `V_ISO_IN` to AVSS under `C48` (x 111.4, y 72.95), is a dummy load for
+the case where this step finds the rail out of regulation. Bench supply at 5.0 V, limit 300 mA, no electrodes connected.
+
+Use one probe ground at a time: on a scope whose channels share a ground, a probe ground on
+`GND_HOST` and another on AVSS would join the two sides of the barrier through the scope.
+
+| # | Do this | Expected | Fail action |
+|---|---|---|---|
+| 1 | Scope `V_IN_F` at `C66` pad 1 (x 110.35, y 58.45, beside `U2` pins 1 and 2; probe ground on `C66` pad 2, `GND_HOST`) during the first power-up | `V_IN_F` rises and stays up. The eFuse charges 32 µF on `V_IN_F` while `U2` starts into about 54 µF on `V_ISO_IN` (`C48`, `C64`, `C65`), so the start may be briefly current-limited (calculated, Step 0b). One short limited start that then completes is a PASS | `V_IN_F` collapsing and restarting again and again (about every 95 ms if the eFuse is cycling, SLVSET8A p. 8): switch off and record the waveform |
+| 2 | With the ADS1299 powered down (`nPWDN` low; with no host connected, tie J1 pin 9 to J1 pin 2, `GND_HOST`), measure `V_ISO_IN` across `C48` (pad 1 `V_ISO_IN` at x 109.9, pad 2 AVSS at x 112.9, y 70.5) with the DMM, and its ripple on the scope at 20 MHz bandwidth, probe ground on the `C48` AVSS pad | about **12 V** (data-sheet nominal), a steady ripple near 60 kHz (typical switching frequency, data sheet). For scale, the data sheet gives at most 75 mV pk-pk ripple and noise at 20 MHz bandwidth with a 0.1 µF capacitor, from 10 % load | above **14 V**, or ripple in bursts (packets at 12 to 28 kHz instead of a steady waveform near 60 kHz): go to item 3 |
+| 3 | Only if item 2 failed: fit `R66` = 2.4 kΩ, 1206, rated 0.25 W (5 mA and 60 mW at 12 V, calculated), then repeat item 2 | as item 2 | still above 14 V or bursting: record both readings before going on |
+| 4 | After Step 1, with the ADS1299 running, measure `V_ISO_IN` and its ripple again in the same way | about 12 V, steady ripple | record both readings |
+
+14 V marks a converter that is not regulating; it is not a damage limit. The capacitors on `V_ISO_IN`
+are rated 25 V (`C48`, `C64`, `C65`), and the LDOs `U3`/`U4` accept up to 36 V at their input
+(SBVS121E, p. 1).
 
 ---
 
@@ -130,6 +162,7 @@ set to 1.5 times the measured time from `nPWDN` release to 1.1 V. The `U10` supe
 | **V(VCAP1) rise to 1.1 V** | scope it from the `nPWDN` release (expect a time of the order of a second, not milliseconds) | **must exceed 1.1 V before RESET is released**; record the time for the firmware wait |
 | VCAP2, VCAP3, VCAP4 DC | DMM at `C16`, `C17`/`C18`, `C19` to AVSS, after the device is out of power-down | record the three values; a value near 0 V or near AVDD points at a missing or shorted capacitor |
 | LDO output stability | scope `AVDD_5V` at `U3` pin 1 and `DVDD_3V3` at `U4` pin 1, AC coupled, while switching a load step (for example `START`/`RDATAC` on and off) | no sustained ringing or oscillation. `C69`/`C70` (10 nF feed-forward across `R53`/`R55`, SBVS121E §9.1.4) are fitted, and `C11` (the `U4` output capacitor) returns to AVSS at `U4`. If an output rings, record it and repeat with that feed-forward capacitor removed: an experiment, not a known fix |
+| `V_ISO_IN` with the ADS1299 running | DMM and scope across `C48`, as in Step 0c item 2 | about 12 V, steady ripple; record both readings (Step 0c item 4) |
 | VREFP − VREFN | - | see Step 3 |
 
 ---
@@ -208,7 +241,7 @@ place are the remedies to try.
 | VREFP cold and warm | DMM across `C13` within 1 min of power-up, then again after 30 min running | **4.5 V** both times; a drift of 35 ppm/°C (§7.5, typical) is about 0.16 mV/°C, so about 3 mV for a 20 °C warm-up (estimate) | both inside 4.455-4.545 V; record the drift |
 | Master clock | Scope `U1.37` | **2.048 MHz** | ±100 ppm |
 | Clock levels at `U1.37` | Scope, DC coupled, short ground spring | high **≥ 0.8 × DVDD** (2.64 V at 3.30 V), low **≤ 0.2 × DVDD** (0.66 V); never above DVDD + 0.1 V or below −0.1 V (§7.5, digital input levels) | outside these: check `R50` (330 Ω, in series from `Y1`) and that no second driver is on the clock net (`CONFIG1` bit 5, `CLK_EN`, must be 0; the reference firmware refuses it). Overshoot past the limits or ringing through the thresholds: fit `C74`, below |
-| Clock high level at `U1.37` | Same scope view, flat top of the waveform | **near DVDD** (a CMOS output, typical; estimate) | **≥ 2.64 V**. On paper there is no margin: the `Y1` V_OH minimum is 0.8 × V_DD at 15 pF (ASEM1 data sheet, p. 1) and the ADS1299 V_IH minimum is 0.8 × DVDD (§7.5), both on `DVDD_3V3`, and `R50` with `R64` lowers the high level by a further 0.3 % (330 Ω against 100 kΩ). So read the high level on the scope; do not assume it |
+| Clock high level at `U1.37` | Same scope view, flat top of the waveform | **near DVDD** (a CMOS output, typical; estimate) | **≥ 2.64 V**. On paper the margin is 0.1 × DVDD: the `Y1` V_OH minimum is 0.9 × V_DD at 15 pF (SCTF data sheet, p. 1) and the ADS1299 V_IH minimum is 0.8 × DVDD (§7.5), both on `DVDD_3V3`, about 0.33 V at 3.29 V (calculation); `R50` with `R64` lowers the high level by a further 0.3 % (330 Ω against 100 kΩ). Read the high level on the scope; do not assume it |
 | **Divider output** | Scope **`U5.2`** (`Q_F`, TI naming; `Q5` in KiCad's) | **32.000 kHz** | must be exactly f_CLK/64. Do not probe `U5.7` by mistake: it is `Q_B` = f_CLK/4 = **512 kHz** |
 | DRDY rate | Scope, after `START` + `RDATAC` | **4000 Hz** | 4000 ± 1 Hz |
 | CLKSEL strap | DMM at `U1.52` | **0 V** | external-clock mode |
@@ -219,14 +252,14 @@ the device *"wakes up in external reference mode"*, so this write is mandatory.
 
 **Clock tuning footprint `C74`** (unfitted 0402, CLK_2M048 to DGND, at x 133.4, y 73.3, beside `U1`
 pin 37). Fit it only if the clock-level check above fails on overshoot or ringing: **2.2 pF to 22 pF
-C0G, starting with the smallest value**. The ASEM1 is rated for a 15 pF load at its output pin (data
-sheet, p. 1). `Y1` pin 3 drives only `R50`; `C74` and the clock inputs sit behind `R50` (330 Ω), which
+C0G, starting with the smallest value**. The oscillator (`Y1`, SCTF SX3M2.048M20F30TNN) is rated for a
+15 pF load at its output pin (SCTF data sheet, p. 1). `Y1` pin 3 drives only `R50`; `C74` and the clock inputs sit behind `R50` (330 Ω), which
 limits the edge current to 3.3 V / 330 Ω = 10 mA (calculation). The net already carries the CLK input
 of `U5` (3 pF typical, 10 pF maximum, SCLS160E p. 5), the CLK input of `U1` (not specified in SBAS499C)
 and 30 mm of track with 4 vias (about 4 pF, estimate). With about 12 pF the time constant behind `R50`
 is about 4 ns, and with 22 pF more about 11 ns (estimates), against a clock period of 488 ns. Re-check
-both level rows after fitting. `R64` (100 kΩ to DGND, fitted) holds the clock net low while `Y1` is
-in standby.
+both level rows after fitting. `R64` (100 kΩ to DGND, fitted) holds the clock net low while `Y1`'s
+output is disabled (`PWR_GOOD` low; the data sheet does not state the level of a disabled output).
 
 ---
 
@@ -496,13 +529,15 @@ Once Steps 0-9 pass, stamp and freeze:
 ## Instruments needed
 
 - DMM with ≥10 MΩ input impedance (Step 0 is the reason for the impedance requirement)
-- Oscilloscope, ≥10 MHz, for the clock chain, DRDY, LDO outputs and bias-loop stability
+- Oscilloscope, ≥10 MHz with a 20 MHz bandwidth limit, for the converter start-up and ripple, the
+  clock chain, DRDY, LDO outputs and bias-loop stability
 - Ag/AgCl electrodes and conductive gel
 - A host running the acquisition firmware with raw-frame logging
 - Nylon M3 screws, standoffs and washers (Step 0) and a JST ZH plug for the `J5` check (Step 0b)
 - A bench supply with an adjustable current limit (300 mA for power-up, 0.8 A for the one
   short-circuit row of Step 0b)
 - C0G 0402 capacitors for the tuning footprints: 1 nF, 2.2 nF and 3.3 nF (`C71`), 470 pF (`C72`,
-  `C73`), 2.2 pF, 4.7 pF, 10 pF and 22 pF (`C74`)
+  `C73`), 2.2 pF, 4.7 pF, 10 pF and 22 pF (`C74`); a 2.4 kΩ 1206 resistor rated 0.25 W (`R66`,
+  Step 0c)
 - **Battery power for the host during Step 8 onward**, even though the barrier is designed for
   adaptor operation: belt and braces while the barrier is newly built and unproven

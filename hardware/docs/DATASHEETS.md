@@ -15,8 +15,10 @@ worked from so a reviewer can confirm they are reading the same revision.
 | SN74HC4040 - 12-bit binary counter, ÷64 clock tap (U5) | TI **SCLS160E** | E, Mar 2022 | https://www.ti.com/lit/ds/symlink/sn74hc4040.pdf | `37c25f42ecef1ab239d4b345f523228bde19710c93f60101250608131add432b` |
 | TPS3808 - programmable-delay supervisor (U10) | TI **SBVS050M** | M, Mar 2023 | https://www.ti.com/lit/ds/symlink/tps3808.pdf | `682abbc06a0cc46659d330729fcc86e1d328feb85fb6f3ab71f3921895caefdb` |
 | TLV702 - 300 mA LDO, host 3.3 V (U9) | TI **SLVSAG6D** | D, Jul 2019 | https://www.ti.com/lit/ds/symlink/tlv702.pdf | `d496dea879087ac2a5ae090669dd1918428778204df3f29c82a41b689b1de099` |
-| REM1-0512S - 1 W medical-grade isolated DC/DC, 5.2 kVDC (U2) | RECOM **REM1 series** | 6/2024 | https://recom-power.com/pdf/Medline_DC-DC/REM1.pdf | `7c67ec73cefb03e5b26d984c18669ed55d4a06949a873659eaa078b9399e9bc4` |
-| ASEM1-2.048MHZ-LR-T - MEMS oscillator (Y1) | Abracon **ASEM series** | P, Jan 2025 | https://abracon.com/Oscillators/ASEM.pdf | `db3745b984f83a1a7f22832915a3dd3e38c420305fa6e6136885bd370deeac71` |
+| IMB0105S12 - 1 W medical-grade isolated DC/DC, 4 kVAC reinforced, 2 x MOPP at 300 Vrms (U2) | XP Power **IMB01 series** | 30 April 2026 | https://www.xppower.com/storage/portals/0/pdfs/SF_IMB01.pdf | `af484f3a4c99afe607c74b1b87f70a7fb723a2cb9dbb2e047ad2f849fa49d8ef` |
+| REM1-0512S - isolated DC/DC with the same pins and holes; source of the library footprint `CONVEY:REM1-0512S_SIP7`, which no part on the board uses | RECOM **REM1 series** | 6/2024 | https://recom-power.com/pdf/Medline_DC-DC/REM1.pdf | `7c67ec73cefb03e5b26d984c18669ed55d4a06949a873659eaa078b9399e9bc4` |
+| SX3M2.048M20F30TNN - 2.048 MHz CMOS oscillator, 1.62 V to 3.63 V (Y1) | SCTF **Multi Voltage MHz Crystal Oscillator**, 0CM to 7CM series | 05/12/2026 | https://www.lcsc.com/product-detail/C2901549.html (data sheet linked from the product page) | `520206a9623f0382ee2efd709c4ca6068edac04784be5e00994ba553d68d8bee` |
+| ASEM1-2.048MHZ - MEMS oscillator of the same size and pin order; source of the `Y1` land pattern `CONVEY:ASEM1-2.048MHZ_3.2x2.5mm` | Abracon **ASEM series** | P, Jan 2025 | https://abracon.com/Oscillators/ASEM.pdf | `db3745b984f83a1a7f22832915a3dd3e38c420305fa6e6136885bd370deeac71` |
 | ICM-42688-P - 6-axis IMU with CLKIN (U8) | TDK **DS-000347** | 1.6, Jun 2021 (production) | https://invensense.tdk.com/products/motion-tracking/6-axis/icm-42688-p/ (download is registration-gated) | `5710af9388adbb311557e99203e5834e17fb0b6e16baf9c09a8bce18b2ce1b9c` |
 | 6TPE100MAZB - POSCAP 100 µF/6.3 V polymer tantalum (C15) | Panasonic **AAA8000C36** (TPE series) | - | https://industrial.panasonic.com/cdbs/www-data/pdf/AAA8000/AAA8000C36.pdf | `1511fbc08146cc852fa6a9b1158340d4e48a895b12fed57c19bb58fc87cd7173` |
 | POSCAP mounting / land pattern | Panasonic **ast-ind-139507** | - | https://industrial.panasonic.com/ | `9e702f03e833f50ca84d672af655f115ddbdf9b6f19716980069ff35a7a72789` |
@@ -38,10 +40,13 @@ https://product.samsungsem.com/mlcc/CL21A106KAYNNN.do), both read on 2026-12-13.
 
 | File | Origin | SHA-256 (first 32) |
 |---|---|---|
-| `REM1-0512S.step` | SnapEDA / RECOM | `a6bd345ba1dad336328d931f750345a7` |
+| `IMB0105S12.step` | drawn for this project from the IMB01 data-sheet dimensions (FreeCAD) | `f9dcb35dff8a6ca44f0ba17750003633` |
+| `REM1-0512S.step` | SnapEDA / RECOM (library footprint only, not on the board) | `a6bd345ba1dad336328d931f750345a7` |
 | `ICM-42688-P.step` | SnapEDA / TDK | `74b501175bab6b682225cf66e9c95b88` |
-| `ASEM1-2.048MHZ.step` | SnapEDA / Abracon | `21c05d839a27c222f28326dc4c620714` |
+| `ASEM1-2.048MHZ.step` | SnapEDA / Abracon (shown for `Y1`, same body size) | `21c05d839a27c222f28326dc4c620714` |
 | `JST_ZH_B2B-ZR_1x02.step` | JST (B2B-ZR.STEP, SolidWorks 2021) | `f6fd36270b506a994630e38453e05844` |
 
 Cosmetic only. Land patterns come from the data-sheet drawings listed above or, for the JST headers
-and the generic packages, from KiCad's stock library; none was taken from a model.
+and the generic packages, from KiCad's stock library; none was taken from a model. The `Y1` land
+pattern was drawn from the Abracon drawing and checked against the SCTF drawing (data sheet p. 4):
+same pin order, and its pads cover the SCTF part's terminals.

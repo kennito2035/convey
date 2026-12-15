@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // ============================================================================================
-//  CONVEY reference host firmware, ESP32-S3 (Arduino-ESP32 3.x), for hardware Rev 52
+//  CONVEY reference host firmware, ESP32-S3 (Arduino-ESP32 3.x), for hardware Rev 53
 //  REFERENCE FIRMWARE: compiles (arduino-cli, esp32:esp32:esp32s3), NOT tested on hardware -
 //  the CONVEY board has not been fabricated yet. Register sequences follow
 //  hardware/docs/10_bringup_plan.md and the datasheets cited in the drivers.

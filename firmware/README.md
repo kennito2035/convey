@@ -67,7 +67,7 @@ short (< 15 cm), 2 MHz SPI.
 
 ## Safety behaviour
 
-These rules come from the hardware (Rev 52). None of them has been tested on hardware yet.
+These rules come from the hardware (Rev 53). None of them has been tested on hardware yet.
 
 | Rule | What the firmware does |
 |---|---|

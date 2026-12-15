@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "CONVEY.kicad_sch")
-		(date "2026-12-13T10:22:16")
+		(date "2026-12-16T02:36:13")
 		(tool "Eeschema 10.0.1")
 		(sheet
 			(number "1")
@@ -11,7 +11,7 @@
 			(title_block
 				(title)
 				(company)
-				(rev "52")
+				(rev "53")
 				(date "2026-12-13")
 				(source "CONVEY.kicad_sch")
 				(comment
@@ -3569,7 +3569,7 @@
 		)
 		(comp
 			(ref "C66")
-			(value "10u")
+			(value "22u")
 			(footprint "Capacitor_SMD:C_0805_2012Metric")
 			(fields
 				(field
@@ -7841,6 +7841,63 @@
 			)
 		)
 		(comp
+			(ref "R66")
+			(value "2.4k")
+			(footprint "Resistor_SMD:R_1206_3216Metric")
+			(fields
+				(field
+					(name "Footprint") "Resistor_SMD:R_1206_3216Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Sheetname")
+				(value "")
+			)
+			(property
+				(name "Sheetfile")
+				(value "CONVEY.kicad_sch")
+			)
+			(property
+				(name "dnp")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "423f40ae-72d5-4f11-beca-92baa942beb5")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "TP4")
 			(value "TP_BIASREF")
 			(footprint "TestPoint:TestPoint_Pad_D1.5mm")
@@ -8133,11 +8190,11 @@
 		)
 		(comp
 			(ref "U2")
-			(value "REM1-0512S")
-			(footprint "CONVEY:REM1-0512S_SIP7")
+			(value "IMB0105S12")
+			(footprint "CONVEY:IMB0105S12_SIP7")
 			(fields
 				(field
-					(name "Footprint") "CONVEY:REM1-0512S_SIP7")
+					(name "Footprint") "CONVEY:IMB0105S12_SIP7")
 				(field
 					(name "Datasheet")
 				)
@@ -8147,8 +8204,8 @@
 			)
 			(libsource
 				(lib "CONVEY")
-				(part "REM1-0512S")
-				(description "1W 5V-12V isolated DC/DC, reinforced 5.2kVDC 2xMOPP medical, SIP7 (RECOM REM1)")
+				(part "IMB0105S12")
+				(description "1W 5V-12V isolated DC/DC, reinforced 4kVAC, 2xMOPP 300Vrms medical, SIP7 (XP Power IMB0105S12)")
 			)
 			(property
 				(name "Sheetname")
@@ -8877,7 +8934,7 @@
 		)
 		(comp
 			(ref "Y1")
-			(value "ASEM1-2.048MHZ")
+			(value "SX3M2.048M20F30TNN")
 			(footprint "CONVEY:ASEM1-2.048MHZ_3.2x2.5mm")
 			(fields
 				(field
@@ -9478,20 +9535,20 @@
 		)
 		(libpart
 			(lib "CONVEY")
-			(part "REM1-0512S")
-			(description "1W 5V-12V isolated DC/DC, reinforced 5.2kVDC 2xMOPP medical, SIP7 (RECOM REM1)")
-			(docs "https://recom-power.com/pdf/Medline_DC-DC/REM1.pdf")
+			(part "IMB0105S12")
+			(description "1W 5V-12V isolated DC/DC, reinforced 4kVAC, 2xMOPP 300Vrms medical, SIP7 (XP Power IMB0105S12)")
 			(fields
 				(field
 					(name "Reference") "U")
 				(field
-					(name "Value") "REM1-0512S")
+					(name "Value") "IMB0105S12")
 				(field
-					(name "Footprint") "CONVEY:REM1-0512S_SIP7")
+					(name "Footprint") "CONVEY:IMB0105S12_SIP7")
 				(field
-					(name "Datasheet") "https://recom-power.com/pdf/Medline_DC-DC/REM1.pdf")
+					(name "Datasheet")
+				)
 				(field
-					(name "Description") "1W 5V-12V isolated DC/DC, reinforced 5.2kVDC 2xMOPP medical, SIP7 (RECOM REM1)")
+					(name "Description") "1W 5V-12V isolated DC/DC, reinforced 4kVAC, 2xMOPP 300Vrms medical, SIP7 (XP Power IMB0105S12)")
 			)
 			(pins
 				(pin
@@ -10959,6 +11016,11 @@
 			)
 			(node
 				(ref "R56")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R66")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -13440,6 +13502,11 @@
 			)
 			(node
 				(ref "C65")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R66")
 				(pin "1")
 				(pintype "passive")
 			)

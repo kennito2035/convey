@@ -23,7 +23,7 @@ below is taken from the data sheet of the part.
 | Digital isolators `U6`, `U7` | **ISO7761F-DW + ISO7762F-DW** | **SELECTED** | Read - §2 |
 | Electrode TVS `D1`-`D5` | **TPD4E1B06-DRL** | **SELECTED** | Read - §3 |
 | Isolated LDOs `U3`, `U4` | **TPS7A4901-DGN ×2** | **SELECTED** | Read - §4 |
-| Isolated DC-DC `U2` | **RECOM REM1-0512S** | **SELECTED** | Read - §5 |
+| Isolated DC-DC `U2` | **XP Power IMB0105S12** | **SELECTED** | Read - §5 |
 | Input protection `D6`, `U11` | **B5819W** Schottky + **TPS259631** eFuse | **SELECTED** | `05_netlist_table.md` §1, §1b |
 
 **One interface constraint needs two extra parts: the isolator's clock edge is too fast for the IMU, see §6.**
@@ -193,48 +193,62 @@ Same part OpenHardwareExG uses; the values below are read from the TI data sheet
 > feed-forward capacitor across the upper feedback resistor (`C69`/`C70`, 10 nF, SBVS121E
 > §9.1.4), which lowers output noise and raises low-frequency PSRR; LDO stability with it
 > fitted is confirmed only at bring-up. Input capacitors `C64`/`C65` are 22 µF 25 V 0805, so
-> that more than the required 2.2 µF survives DC bias at the 11 to 12.5 V of `V_ISO_IN`.
+> that more than the required 2.2 µF survives DC bias at the 10.3 to 13.7 V that `V_ISO_IN`
+> can reach from 10 % load up (§5).
 
 ---
 
-## 5. Isolated DC-DC - RECOM REM1-0512S
+## 5. Isolated DC-DC - XP Power IMB0105S12
 
-**Source:** RECOM **REM1** series, 6/2024 (`DATASHEETS.md`). Module pinouts differ between
-vendors even at the same footprint, so the pins were read from this data sheet: SIP-7 with
-only pins **1** (`+Vin`), **2** (`−Vin`), **6** (`−Vout`) and **7** (`+Vout`) present.
+**Source:** XP Power **IMB01** series data sheet, 30 April 2026 (`DATASHEETS.md`). Module
+pinouts differ between vendors even at the same footprint, so the pins were read from this
+data sheet (p. 4): SIP-7 with only pins **1** (`+Vin`), **2** (`−Vin`), **6** (`−Vout`) and
+**7** (`+Vout`) present.
 
 | Parameter | Data-sheet value |
 |---|---|
-| Input / output | 5 V nominal in, 12 V out, unregulated, 1 W |
-| Isolation | 5.2 kVDC for 1 minute, 4 kVAC; reinforced; **2 MOPP at 250 VAC working** |
-| Creepage and clearance | ≥ 8 mm |
-| Isolation capacitance | 25 pF typ |
-| Load regulation (12 V output) | 5 % typ, 8 % max, 10-100 % load |
+| Input / output | 5 V nominal in (4.5 V to 5.5 V), 12 V and 84 mA out, unregulated, 1 W |
+| Isolation | 4000 VAC for 60 s, reinforced; **2 x MOPP at 300 Vrms** |
+| Creepage and clearance | not stated |
+| Isolation capacitance | 20 pF typ (100 kHz, 1 V) |
+| Patient leakage current | 2 µA max (at 70 % load) |
+| Set accuracy · line regulation · load regulation | ±3 % max · ±1.5 % max over the input range · ±10 % max from 10 % to full load |
+| Minimum load | **10 %**, *"required for regulation"*; burst mode at 12 to 28 kHz possible at light load |
+| Maximum capacitive load | 220 µF |
+| Switching frequency · efficiency | 60 kHz typ · 80 % typ |
+| EMC | Emissions EN55011 Class A, with 47 µF 16 V 1210 X5R at the input (application note); surge and EFT immunity need an external input filter (330 µF electrolytic and a 1.5KE7.5CA TVS) |
+| Body | 22.0 × 7.5 mm, 12.5 mm high including 0.5 mm end feet |
 
 The board claims isolation **by component ratings only**: it is not certified and makes no
-IEC 60601 claim.
+IEC 60601 claim. It also makes no EMC claim: `C66` at the input is 22 µF 25 V X5R 0805
+(the `C64`/`C65` part), not the application note's 47 µF 1210, and the surge and EFT filter
+is not fitted. The capacitance on `V_ISO_IN` (`C48` + `C64` + `C65` = 54 µF nominal) is
+inside the 220 µF limit.
 
 ### The constraint that drives the choice
 
 AVDD must be **5.0 V**, and an LDO needs headroom. With 260 mV dropout at 100 mA, a 5 V→5 V
 isolated module **cannot** feed a 5.0 V LDO. So the module must output **higher than 5 V**.
-The 12 V REM1-0512S gives about 7 V of headroom on AVDD and 8.7 V on DVDD.
+The 12 V IMB0105S12 gives about 7 V of headroom on AVDD and 8.7 V on DVDD (nominal).
 
-Load estimate on `V_ISO_IN` (typical figures; the LDOs pass their load current through):
+Load estimate on `V_ISO_IN` (typical figures where the data sheet gives one; the LDOs pass
+their load current through):
 
 ```
 ADS1299 AVDD, normal mode, bias off      7.14 mA   SBAS499C p. 11
 ADS1299 DVDD at 3.3 V                    1.00 mA   SBAS499C p. 11
-Y1 oscillator, no load                   7 mA      ASEM1 p. 1 (15 mA max)
+Y1 oscillator                            ≤ 10 mA   SCTF p. 1 (maximum; no typical given)
 U6, U7 isolated side (VCC2), each        2.5-5 mA  SLLSER1H §5.12 (DC and 1 Mbps rows)
 STATUS LED D8, 330 Ω from DVDD           0.6-2 mA  estimate (V_F 3.1 V to 2.65 V)
 pull-downs, dividers, U5, U10, LDO GND   < 2 mA    estimate
                                          ────────
-total                                    about 21-29 mA  (estimate)
+total                                    about 24-32 mA  (estimate, Y1 at its maximum)
 ```
 
-That is **about 0.3 W at 12.3 V** (estimate), 25 to 35 % of the module's 84 mA rating and
-comfortably inside 1 W.
+That is **about 0.3 to 0.4 W at 12 V** (estimate), about 28 to 38 % of the module's 84 mA
+rating and comfortably inside 1 W. It is above the converter's 10 % minimum load (8.4 mA)
+once the LDOs and the ADS1299 are running; see the light-load section below for the time
+before that.
 
 ### Candidates considered
 
@@ -243,22 +257,31 @@ comfortably inside 1 W.
 | **Murata MEV1S0509SC** | 1 W, 5 V→9 V, 3 kV isolation, SIP |
 | **MEAN WELL MDS01M-09** | 1 W, medical grade, 6 kVDC / 4.2 kVAC, SIP-7 |
 | **RECOM REM3.5E / REM5E** | medical-grade family, industry-standard pinout |
-| **RECOM REM1-0512S** | **fitted**; 1 W medical-grade family, reinforced, 2 MOPP |
+| **RECOM REM1-0512S** | 1 W medical-grade, reinforced, 2 MOPP at 250 VAC; same pins and holes; no distributor stock in December 2026 |
+| **XP Power IMB0105S12** | **fitted**; 1 W medical-grade family, reinforced, 2 x MOPP at 300 Vrms |
 
 ### The light-load trap, checked
 
 These are **unregulated** modules, and an unregulated converter's output rises at light load.
-For the REM1-xx12S the data sheet's *Deviation vs. Load* curve shows about **+24 % at no load**,
-falling to about +4 % by 10 % load. At the estimated 25 to 35 % load the curve reads about
-+2.5 % to +3 % at 5 V in, so `V_ISO_IN` sits at **about 12.3 to 12.4 V at this board's load**
-(read from the REM1 deviation-versus-load curve). With 4.65 V at the REM1 input (5 V less
-about 0.35 V across `D6`, estimate) the line regulation of 1.2 % typ per 1 % of V_in (REM1
-p. 3) gives about **11.3 V** (calculation). It rises toward +24 % (about 14.9 V) at no load,
-before the load draws current.
+The IMB01 data sheet specifies the output only from 10 % load (8.4 mA) to full load. Adding its
+limits (set accuracy ±3 %, line regulation ±1.5 %, load regulation ±10 %), `V_ISO_IN` stays
+between **about 10.3 V and 13.7 V** (calculation, 12 V ± 14.5 %) over that range. The input
+is `V_IN_F`, about 4.65 V (5 V less about 0.35 V across `D6`, estimate), inside the
+converter's 4.5 V to 5.5 V input range.
 
-That is survivable, TPS7A4901 takes 36 V, but it is deliberate: every capacitor on
-`V_ISO_IN` is rated 25 V (`C48` 10 µF 1206, `C64`/`C65` 22 µF 0805), and LDO dissipation
-rises with it: at 13 V in, 5 V out, 10 mA, the AVDD LDO burns 80 mW in an HVSSOP.
+**Below 10 % load the data sheet gives no output voltage**, and the converter may run in burst
+mode at 12 to 28 kHz. This board's load is below 10 % at power-up, before the LDOs and the
+ADS1299 draw current, and may stay near or below it while the ADS1299 is held in power-down
+(estimate). `R66` (2.4 kΩ, 1206, `V_ISO_IN` to `AVSS`) is an **unfitted** dummy load for
+that case: fitted, it draws 5 mA and dissipates 60 mW at 12 V (calculation), well inside the
+0.25 W usual for a 1206 resistor. `10_bringup_plan.md` Step 0c (*Isolated converter: start-up
+and light-load regulation*) measures `V_ISO_IN` and its ripple with the ADS1299 powered down and
+fits `R66` only if the rail is high or bursts.
+
+Every capacitor on `V_ISO_IN` is rated 25 V (`C48` 10 µF 1206, `C64`/`C65` 22 µF 0805) and
+TPS7A4901 takes 36 V, which covers the specified range with margin; the voltage below 10 %
+load is known only on the built board. LDO dissipation rises with the input: at 13.7 V in,
+5 V out, 10 mA, the AVDD LDO dissipates 87 mW in an HVSSOP (calculation).
 
 ---
 
@@ -323,8 +346,8 @@ These parts set four things in `05_netlist_table.md`:
 - **`V_ISO_IN` must be at least 6.6 V for optimal LDO performance**, well above the nominal
   5 V: SBVS121E (p. 16) states the dropout headroom `VIN − VOUT − VDO(max)` *"for optimal
   performance must be at least 1 V"*. It is a condition for optimal performance, not an
-  operating limit. The REM1-0512S output (about 11.3 V to 12.4 V, see §5) clears it by more
-  than 4.5 V.
+  operating limit. The IMB0105S12 output (about 10.3 V to 13.7 V between 10 % and full load,
+  see §5) clears it by more than 3.7 V.
 
 The CLKIN period used throughout is **31.25 µs** (32.000 kHz), and the host-side clock net is
 `CLK_32K_H`.

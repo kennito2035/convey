@@ -204,7 +204,7 @@ work fine for us.)"* CONVEY follows the datasheet.
 ```
    Y1  2.048 MHz  ── R50 330 ──┬─────────────────-> U1.37  CLK
    (3.3V CMOS osc)             │
-                               ├── R64 100k ── DGND      (holds CLK low while Y1 is Hi-Z)
+                               ├── R64 100k ── DGND      (holds CLK low while Y1 is disabled)
                                ├── C74 10p DNP ── DGND   (tuning position, not fitted)
                                └──-> U5 74HC4040 ──[Q_F pin 2, ÷64]──-> 32.000 kHz ──-> [barrier] ──-> IMU CLKIN
 
@@ -243,17 +243,16 @@ Bonus: at `f_CLK = 2.048 MHz` the internal test signal lands on **0.977 Hz**
 >
 > - **`C74`** (unfitted, `CLK_2M048` to `DGND`): **2.2 pF to 22 pF C0G**, starting with the
 >   smallest value, only if the clock at `U1` pin 37 rings. The 10 pF in the netlist is the
->   footprint's nominal value. The oscillator is rated for a **15 pF load at its output pin**
->   (ASEM1 data sheet, p. 1). `Y1.3` drives only `R50` (net `CLK_OSC`); `C74`, `U1.37`,
+>   footprint's nominal value. The oscillator (`Y1`, SCTF SX3M2.048M20F30TNN) is rated for a
+>   **15 pF load at its output pin** (SCTF data sheet, p. 1). `Y1.3` drives only `R50` (net `CLK_OSC`); `C74`, `U1.37`,
 >   `U5.10` and `R64` are on `CLK_2M048` behind `R50` (330 Ω), which limits the edge current
 >   to 3.3 V / 330 Ω = 10 mA (calculation). After fitting it, check the levels and edges at
 >   `U1` pin 37 as in `10_bringup_plan.md` Step 3.
-> - **Levels.** On paper there is no guaranteed margin: the oscillator's `V_OH` minimum is
->   0.8 × V_DD (ASEM1 p. 1, at 15 pF) and the ADS1299 `CLK` `V_IH` minimum is 0.8 × DVDD
->   (SBAS499C p. 10), and `Y1` and `U1` share `DVDD_3V3`, so the two limits are equal. A
->   CMOS output this lightly loaded is expected to swing close to the rail (typical behaviour,
->   not a data-sheet figure). `10_bringup_plan.md` Step 3 (*Reference and clock*, row
->   *Clock levels at `U1.37`*) checks the high and low levels on the scope.
+> - **Levels.** The oscillator's `V_OH` minimum is 0.9 × V_DD (SCTF p. 1, at 15 pF) and the
+>   ADS1299 `CLK` `V_IH` minimum is 0.8 × DVDD (SBAS499C p. 10). `Y1` and `U1` share
+>   `DVDD_3V3`, so the guaranteed margin is 0.1 × DVDD, about 0.33 V at 3.29 V (calculation).
+>   `10_bringup_plan.md` Step 3 (*Reference and clock*, row *Clock levels at `U1.37`*) checks
+>   the high and low levels on the scope.
 
 ---
 
@@ -292,8 +291,8 @@ at 3.3 V, against a **31.25 µs** CLKIN period (2.048 MHz ÷ 64 = 32.000 kHz), 0
 **This is the one rule that can void the isolation without changing a single schematic
 connection.**
 
-The parts supply the isolation (data-sheet ratings): `U2` **REM1-0512S** is reinforced,
-5.2 kVDC for 1 minute, **2×MOPP at 250 VAC working**; `U6`/`U7` **ISO7761FDW / ISO7762FDW**
+The parts supply the isolation (data-sheet ratings): `U2` **XP Power IMB0105S12** is
+reinforced, 4 kVAC for 60 s, **2 x MOPP at 300 Vrms**; `U6`/`U7` **ISO7761FDW / ISO7762FDW**
 are reinforced per DIN EN IEC 60747-17 in the **DW** body. **A PCB layout can throw all of
 that away.**
 
@@ -321,8 +320,10 @@ that away.**
 4. **Board creepage must be at least what the parts provide**, measured pin-to-pin across
    the gap on the finished board. When the package body is not wide enough on its own, the
    standard remedy is a **milled slot in the gap under the part**. No slot is needed here: the
-   DW isolators and the REM1 span 8 mm on their own, and the band holds no copper and no
-   hole on any layer (`hardware/kicad/verify_gerber_barrier.py`).
+   DW isolators span 8 mm on their own, the copper of `U2`'s pin 2 and pin 6 pads is 8.65 mm
+   apart (calculated from the footprint: 10.16 mm between pad centres less half of each 1.508 mm
+   pad), and the band
+   holds no copper and no hole on any layer (`hardware/kicad/verify_gerber_barrier.py`).
 
 > **The exact millimetre figure depends on what you are claiming.** As a research harness,
 > match the components' own creepage and keep the keep-out clean. If IEC 60601-1 compliance
@@ -334,33 +335,38 @@ that away.**
 
 ### The figure, and the exception count
 
-**The gap is ≥ 8 mm.** Both barrier-straddling part families specify it independently:
+**The gap is ≥ 8 mm.** The isolators set it; the converter's data sheet states no figure:
 
 | Part | Source | Creepage | Clearance |
 |---|---|---|---|
-| `U2` REM1-0512S | REM1 6/2024 p. 3 PROTECTIONS | **≥ 8 mm** | **≥ 8 mm** |
 | `U6`/`U7` ISO7761F/ISO7762F **DW-16** | SLLSER1H Rev H §5.6 | **> 8 mm** | **> 8 mm** |
 | *(ISO776x **DBQ-16**, contrast)* | SLLSER1H Rev H §5.6 | > 3.7 mm | > 3.7 mm |
+| `U2` IMB0105S12 | XP Power IMB01 data sheet, 30 April 2026, p. 2 | not stated | not stated |
+
+For `U2` the data sheet gives 4000 VAC for 60 s (reinforced, 2 x MOPP at 300 Vrms), an
+isolation capacitance of 20 pF typ (100 kHz, 1 V) and an isolation resistance of at least
+10⁹ Ω at 500 VDC. The board keeps the same 8 mm band under it; its own pad copper is 8.65 mm
+apart across the band (calculated, rule 4 above).
 
 Rule 4 above is therefore a number: **8 mm, pin-to-pin across the gap, on the finished
 board.** On the 64 mm board that is **12.5 % of its length**, an 8.000 mm band across the
 full width. The DBQ row shows that the **DW** package choice is load-bearing.
 
-**And the rule has NO EXCEPTIONS.** The EMC posture is *research harness, no claim*, so the
-REM1 filter's `C2` (470 pF / 6 kVDC), the one component that would cross the barrier
-deliberately, is **not fitted**. Rule 1 stands in its strictest form: **nothing crosses,
-anywhere, on any layer.** The posture is recorded as a `DESIGN NOTE - EMC POSTURE` block in
-`CONVEY.kicad_sch`.
+**And the rule has NO EXCEPTIONS.** The EMC posture is *research harness, no claim*: no
+capacitor is fitted across the barrier, and no input filter for the converter's surge and
+EFT ratings is fitted either (see [7]). Rule 1 stands in its strictest form: **nothing
+crosses, anywhere, on any layer.** The posture is recorded as a `DESIGN NOTE - EMC POSTURE`
+block in `CONVEY.kicad_sch`.
 
-> **Inference, flagged as inference.** RECOM rating the part 2×MOPP at 250 VAC *and*
-> specifying 8 mm creepage and clearance is corroborating evidence that 8 mm is the right
-> order for that condition. It is **not** a substitute for reading IEC 60601-1's own table if
-> a compliance claim is ever made.
+> **Inference, flagged as inference.** TI rating the DW-16 isolators 2 MOPP at 250 Vrms
+> *and* specifying more than 8 mm creepage and clearance is corroborating evidence that 8 mm
+> is the right order for that condition. It is **not** a substitute for reading IEC 60601-1's
+> own table if a compliance claim is ever made.
 
 ### What the board claims, and the mounting holes
 
-**Isolation: 2 MOPP at 250 Vrms by component ratings** (REM1-0512S, ISO776x), limited by
-those components. The board is **not certified** and makes **no IEC 60601 claim**. The board
+**Isolation: 2 MOPP at 250 Vrms by component ratings** (IMB0105S12 at 300 Vrms, ISO776x
+DW-16 at 250 Vrms, data sheets), limited by the lower of the two. The board is **not certified** and makes **no IEC 60601 claim**. The board
 keeps an 8.000 mm copper-free band across its full 64 mm width on all four layers, checked
 on the gerber plots by `hardware/kicad/verify_gerber_barrier.py`.
 
@@ -401,12 +407,14 @@ standoffs and washers are required, at least at the patient-side holes `H3`/`H4`
 from the data-sheet equations (calculation): current limit **0.46 A** (`R63` = 2 kΩ),
 under-voltage lock-out **4.17 V** rising and over-voltage lock-out **5.73 V** rising
 (`R60`/`R61`/`R62` = 51 k / 5.6 k / 15 k, all 0.1 %), inrush slope 4.2 mV/µs (`C67` =
-10 nF). A 9 V or 12 V adaptor therefore locks out instead of reaching `U9` (TLV702, 6 V
-absolute maximum on `IN`) or `U2` (REM1, input range 5 V ±10 %). REM1 **Note 5** recommends
-a T1A slow-blow fuse where input over-current protection is required; the eFuse current limit
-covers that here. **Worst case, the OVLO trips at 5.83 V** (threshold range 1.17 V to
+10 nF). The inrush slope charges `C46` + `C66` (32 µF on `V_IN_F`) at about 134 mA
+(calculation, 32 µF × 4.2 mV/µs), while `U2` starts into its own output capacitors; the two
+together may briefly reach the 0.46 A limit (calculation, not tested; to be scoped at the
+first power-up, `10_bringup_plan.md`). A 9 V or 12 V adaptor therefore locks out instead of reaching `U9` (TLV702, 6 V
+absolute maximum on `IN`) or `U2` (IMB0105S12, input range 4.5 V to 5.5 V; input surge 9 V
+for 100 ms maximum, IMB01 p. 2). **Worst case, the OVLO trips at 5.83 V** (threshold range 1.17 V to
 1.22 V, SLVSET8A p. 7; calculation), above the TLV702's recommended maximum input of 5.5 V
-(absolute maximum 6 V, SLVSAG6D p. 4) and the REM1's input range of 5 V ±10 % (REM1 p. 1): a voltage at `U11` between
+(absolute maximum 6 V, SLVSAG6D p. 4) and the IMB0105S12's input range of 4.5 V to 5.5 V (IMB01 p. 2): a voltage at `U11` between
 5.5 V and the OVLO trip passes to `V_IN_F`, leaving `U9` and `U2` outside their recommended
 conditions but inside the TLV702's absolute maximum. Use a 5 V supply. `D6` sits **ahead of
 `U11`** because the TPS2596 has no reverse-polarity
@@ -438,7 +446,7 @@ Datasheet: SBVS121E Rev E (`DATASHEETS.md`).
 > (SBVS121E §9.1.4); they lower noise and raise low-frequency PSRR, and LDO stability with
 > them fitted is confirmed only at bring-up. `C64`/`C65` (22 µF, 25 V, 0805) are the input
 > capacitors; the data sheet asks for at least 2.2 µF at `IN`, and a 10 µF 0805 part keeps
-> less than that at the 11 to 12.5 V of `V_ISO_IN`. **Pin 7 is `DNC` and must not
+> less than that at the 12 V nominal of `V_ISO_IN`. **Pin 7 is `DNC` and must not
 > be routed to any net, including GND**, not the same as pin 3 (`NC`), which may be grounded.
 
 **`V_ISO_IN` has a floor for optimal LDO performance.** SBVS121E: dropout headroom
@@ -450,13 +458,24 @@ V_ISO_IN ≥ 5.0 + 0.6 + 1.0 = 6.6 V
 ```
 
 So `U2` **cannot** be a 5 V→5 V module, there is no headroom to regulate AVDD. `U2` is the
-**REM1-0512S**: 5 V in, 12 V out nominal, unregulated. Read from the REM1 *Deviation vs.
-Load* curve at 5 V in and the board's estimated 25 to 35 % load (`11_part_selection.md` §5),
-`V_ISO_IN` sits at **about 12.3 to 12.4 V at this board's load** (read from the REM1
-deviation-versus-load curve, +2.5 % to +3 %). The REM1 input is `V_IN_F`, below 5 V by the `D6` drop;
-at 4.65 V in, the line regulation of 1.2 % typ per 1 % of V_in (REM1 p. 3) gives about
-**11.3 V** (calculation). It rises toward +24 % (about 14.9 V) at no load; the LDOs
-accept up to 36 V.
+**XP Power IMB0105S12**: 5 V in, 12 V and 84 mA out nominal, unregulated (IMB01 data sheet,
+30 April 2026). Its data sheet gives an initial set accuracy of ±3 % max, line regulation
+of ±1.5 % max over the 4.5 V to 5.5 V input range and load regulation of ±10 % max from 10 %
+to full load. Added as worst cases, `V_ISO_IN` stays between **about 10.3 V and 13.7 V**
+(calculation, 12 V ± 14.5 %) while the load is at least 10 % (8.4 mA); the board's
+estimated 24 to 32 mA (`11_part_selection.md` §5) is about 28 to 38 % of the rating. The `U2` input is `V_IN_F`,
+below 5 V by the `D6` drop (about 4.65 V, estimate), which is inside the converter's input
+range.
+
+**Below 10 % load the data sheet gives no output voltage.** It states a minimum load of 10 %
+*"required for regulation"* and that the converter *"may enter burst mode"* at 12 to 28 kHz
+at light load (IMB01 p. 2). That condition exists at power-up, before the LDOs and the
+ADS1299 draw current. `R66` (2.4 kΩ, 1206, `V_ISO_IN` to `AVSS`, **not fitted**) is a dummy
+load for that case: fitted, it draws 5 mA and dissipates 60 mW at 12 V (calculation). `10_bringup_plan.md` Step 0c (*Isolated converter: start-up and light-load regulation*)
+measures `V_ISO_IN` with the ADS1299 powered down and decides whether to fit it. The capacitors on `V_ISO_IN` are rated 25 V and the LDOs accept up to 36 V; the light-load
+voltage itself is known only once the board is built. The capacitance on the rail (`C48`,
+`C64`, `C65`: 54 µF nominal) is inside the converter's 220 µF maximum capacitive load
+(IMB01 p. 1).
 
 **The barrier is populated by default, not a DNP variant.** That is what makes a 5 V
 adaptor acceptable as well as a power bank: an adaptor is mains-referenced, so a procedural
@@ -470,9 +489,10 @@ I_DVDD  = 1.00 mA @ 3.3 V =  3.3 mW
 ADS1299 total               39.0 mW   (matches §7.5 "Power dissipation … 39 mW typ")
 + bias amplifier, oscillator, divider, isolators, IMU, host regulator → budget ≥ 250 mW
 ```
-> This is a first-order estimate. The isolated DC-DC's efficiency (REM1-0512S: 84 % typ at
-> full load, data sheet; lower at light load) dominates the input-side figure and is not
-> included here.
+> This is a first-order estimate. The isolated DC-DC dominates the input-side figure and is
+> not included here: the IMB0105S12 data sheet gives 80 % typical efficiency, and an input
+> current of 50 mA at no load and 252 mA at full load, at 5 V in (IMB01 p. 1). At this board's
+> light load its efficiency is not stated.
 
 OpenHardwareExG puts a resettable fuse, an over-voltage crowbar and a Zener clamp on its
 patient rails. CONVEY protects the input instead (`D6`, `U11`), and the patient rails are fed
@@ -536,7 +556,7 @@ applied honestly. **Almost everything is a register write.**
 | **Bias reroute / measure** | **Hardware** - `JP2` | Joins BIASOUT to BIASIN for the §9.3.2.4.1 options (bias drive rerouted to an input, or measured). The loop itself is closed by `R17`/`C20` and the electrodes. `BIASIN` may float when unused (SBAS499C §10.1.1, p. 61), and the reference firmware never sets `BIAS_MEAS` or selects a `BIASIN` multiplexer setting, so the shunt position has no effect on normal acquisition. Fit the shunt only to use those options |
 | **Unused-input AVDD tie** | **None** (`R26`-`R41` do not exist) | §10.1.1 applies to *unused* inputs; **CONVEY uses all 8 channels** under CONVEY-MAP-1.0, so there are none |
 | **SRB1/SRB2 unused tie** | **None** (`R42`/`R43` do not exist) | Both SRB pins are wired to electrodes (`J4`), so they are in use |
-| **BIASREF bypass** | **Hardware** - `C45`, **DNP** | Footprint kept as an option; `BIASREF` is unused while `BIASREF_INT = 1`. Flagged with KiCad's `(dnp yes)` attribute, absent from the BOM, no solder paste. Four more unfitted footprints are bench-tuning positions: `C71` (bias loop), `C72`/`C73` (SRB1/SRB2), `C74` (clock) |
+| **BIASREF bypass** | **Hardware** - `C45`, **DNP** | Footprint kept as an option; `BIASREF` is unused while `BIASREF_INT = 1`. Flagged with KiCad's `(dnp yes)` attribute, absent from the BOM, no solder paste. Four more unfitted footprints are bench-tuning positions: `C71` (bias loop), `C72`/`C73` (SRB1/SRB2), `C74` (clock); a fifth, `R66`, is the optional dummy load on `V_ISO_IN` ([7]) |
 | Mode select (sEMG/EEG/ECG) | **Firmware - register sets only** | There is no mode-select header (`J6` does not exist): the electrodes sit at fixed sites, so a mode jumper has no use, and this table's own conclusion is that mode select is a register write. **GPIO1-4 are unused and pulled down**, which is the plain datasheet case (`05_netlist_table.md` §8). |
 
 **One mode jumper: `JP2`.** (`JP3` is a solder jumper on the `J1` 3.3 V pin, open by default;
@@ -557,7 +577,7 @@ power-up level from two independent mechanisms.
 ## Design authority
 
 The KiCad files in `hardware/kicad/` are the design: `CONVEY.kicad_sch` (schematic),
-`CONVEY.net` (exported netlist: **155 components, 100 connected nets in 129 net entries**),
+`CONVEY.net` (exported netlist: **156 components, 100 connected nets in 129 net entries**),
 `CONVEY.kicad_pcb` (board) and the project libraries `CONVEY.pretty` / `CONVEY.3dshapes`. The
 fabrication outputs are in `hardware/fab/`. `hardware/kicad/verify_board.py --gate` checks the
 board against the schematic and runs DRC and ERC.
@@ -565,7 +585,7 @@ board against the schematic and runs DRC and ERC.
 This specification gives the reasoning block by block; `05_netlist_table.md` mirrors
 `CONVEY.net` pin by pin and is checked against it. **No part has a guessed pin**: every
 pin was read from the part's own datasheet (`DATASHEETS.md`), including the isolated
-DC-DC `U2` (RECOM REM1-0512S), whose SIP-7 pinout is not standardised between vendors.
+DC-DC `U2` (XP Power IMB0105S12), whose SIP-7 pinout is not standardised between vendors.
 
 > **`U10` is the TPS3808G30, not the G33.** Its threshold is the only difference; pinout,
 > package and footprint are the same. The lowest `DVDD_3V3` the LDO accuracy (−2.5 %) and the

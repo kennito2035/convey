@@ -6,7 +6,7 @@
 	(paper "User" 1836.1 929.6)
 	(title_block
 		(date "2026-12-13")
-		(rev "52")
+		(rev "53")
 	)
 	(lib_symbols
 		(symbol "4xxx:4040"
@@ -2007,7 +2007,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "CONVEY:REM1-0512S"
+		(symbol "CONVEY:IMB0105S12"
 			(pin_names
 				(offset 0.254)
 			)
@@ -2027,7 +2027,7 @@
 					(justify left)
 				)
 			)
-			(property "Value" "REM1-0512S"
+			(property "Value" "IMB0105S12"
 				(at -7.62 -7.62 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -2038,7 +2038,7 @@
 					(justify left)
 				)
 			)
-			(property "Footprint" "CONVEY:REM1-0512S_SIP7"
+			(property "Footprint" "CONVEY:IMB0105S12_SIP7"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -2049,7 +2049,7 @@
 					)
 				)
 			)
-			(property "Datasheet" "https://recom-power.com/pdf/Medline_DC-DC/REM1.pdf"
+			(property "Datasheet" ""
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -2060,7 +2060,7 @@
 					)
 				)
 			)
-			(property "Description" "1W 5V-12V isolated DC/DC, reinforced 5.2kVDC 2xMOPP medical, SIP7 (RECOM REM1)"
+			(property "Description" "1W 5V-12V isolated DC/DC, reinforced 4kVAC, 2xMOPP 300Vrms medical, SIP7 (XP Power IMB0105S12)"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -2071,7 +2071,7 @@
 					)
 				)
 			)
-			(symbol "REM1-0512S_0_1"
+			(symbol "IMB0105S12_0_1"
 				(rectangle
 					(start -7.62 5.08)
 					(end 7.62 -5.08)
@@ -2084,7 +2084,7 @@
 					)
 				)
 			)
-			(symbol "REM1-0512S_1_1"
+			(symbol "IMB0105S12_1_1"
 				(pin power_in line
 					(at -10.16 1.27 0)
 					(length 2.54)
@@ -7493,7 +7493,7 @@
 		)
 		(uuid "295a4722-7f27-41e1-b059-e13eff1152cc")
 	)
-	(text "DESIGN NOTE - EMC POSTURE\n\nU2 (REM1-0512S) IS DELIBERATELY RUN OUTSIDE ITS CERTIFIED EMC CONFIGURATION.\n\nThe REM1 datasheet's Class B EN55011 / IEC 60601-1-2 (4th Ed.) rating is conditional:\nit requires an external LC filter -  L1  22 uH in series in +Vin,  and\nC2  470 pF / 6 kVDC  from module +Vin to +Vout, i.e. ACROSS THE ISOLATION BARRIER.\nNEITHER IS FITTED, BY DECISION. This is a research harness; no EMC or IEC 60601\ncompliance is claimed. Conducted emissions may exceed EN55011 Class B.\n\nSAFETY ISOLATION IS UNAFFECTED AND UNCONDITIONAL:\nreinforced, 5.2 kVDC / 4 kVAC for 1 min, 2xMOPP at 250 VAC working voltage.\nThe filter was never part of the safety rating.\n\nCONSEQUENCE FOR LAYOUT:  NO component and no copper crosses the isolation barrier.\nThe >= 8 mm creepage/clearance keep-out has NO EXCEPTIONS on any of the 4 layers.\n(8 mm is specified independently by U2 and by the ISO776x DW-16 package.)\n\nDo not fit C2 later without re-opening BOTH the barrier keep-out AND the patient\nleakage question - 470 pF passes ~37 uA at 250 V / 50 Hz across the barrier.\n\nRationale and sources: REM1 datasheet p. 3 (PROTECTIONS); hardware/docs/04_schematic_spec.md, isolation section."
+	(text "DESIGN NOTE - EMC POSTURE\n\nU2 IS DELIBERATELY RUN OUTSIDE ITS RATED EMC CONFIGURATION.\n\nThe IMB0105S12 data sheet (XP Power, 30 April 2026) rates emissions to EN55011 Class A only,\nwith 47 uF / 16 V 1210 X5R at the input (application note), and needs an external\n330 uF + 1.5KE7.5CA input filter for surge and EFT immunity. This board fits C66 = 22 uF and\nno surge filter, by decision. This is a research harness; no EMC or IEC 60601\ncompliance is claimed.\n\nSAFETY ISOLATION IS UNAFFECTED AND UNCONDITIONAL:\nreinforced, 4 kVAC for 60 s, 2xMOPP at 300 Vrms working voltage (IMB0105S12).\nNo filter part was ever part of the safety rating.\n\nCONSEQUENCE FOR LAYOUT:  NO component and no copper crosses the isolation barrier.\nThe >= 8 mm creepage/clearance keep-out has NO EXCEPTIONS on any of the 4 layers\n(8 mm is set by the ISO776x DW-16 package and kept for U2).\n\nNever fit a capacitor across the barrier: it re-opens BOTH the barrier keep-out AND the\npatient leakage question - 470 pF passes ~37 uA at 250 V / 50 Hz across the barrier.\n\nRationale and sources: XP IMB01 data sheet (30 April 2026) p. 2 and p. 4; hardware/docs/04_schematic_spec.md, isolation section."
 		(exclude_from_sim no)
 		(at 1422.146 333.502 0)
 		(effects
@@ -7670,7 +7670,7 @@
 		)
 		(uuid "e3f1fc2e-ba2f-4610-b0b5-0cef495c35f4")
 	)
-	(text "V_IN -> D6 (reverse polarity) -> U11 eFuse -> V_IN_F\n\nTPS2596 has NO reverse-polarity protection (VIN abs min -0.3 V) so D6 stays upstream.\n\nOVLO: V_OV = 1.2 V x (R60+R61+R62)/R62 = 5.73 V (5.58..5.83 V with 0.1 % R + ref 1.17..1.22 V);\nUVLO: 1.2 V x Rtot/(R61+R62) = 4.17 V rising / 3.82 V falling.\n\nILIM = 903/R63 + 0.0112 = 0.46 A (R63 = 2k);  dVdt: SR = 42000/C67[pF] = 4.2 mV/us -> 5 V in 1.2 ms, inrush into 20 uF = 84 mA (SLVSET8A p.22, p.28).\n\nC68 = IN bypass (p.30: 0.001..0.1 uF). FLT open-drain, unused. PAD = GND. EN pin at 19 V in = 5.5 V (< 6 V rec., 7 V abs max).\n\nC64/C65: 22 uF X5R 25 V 0805 at the TPS7A4901 IN pins (V_ISO_IN ~12.4 V); about 3.8 uF effective\nat 12.4 V bias, typical, read from the Murata curve (TPS7A49 needs 2.2 uF minimum).  C66: 10 uF at REM1 +Vin."
+	(text "V_IN -> D6 (reverse polarity) -> U11 eFuse -> V_IN_F\n\nTPS2596 has NO reverse-polarity protection (VIN abs min -0.3 V) so D6 stays upstream.\n\nOVLO: V_OV = 1.2 V x (R60+R61+R62)/R62 = 5.73 V (5.58..5.83 V with 0.1 % R + ref 1.17..1.22 V);\nUVLO: 1.2 V x Rtot/(R61+R62) = 4.17 V rising / 3.82 V falling.\n\nILIM = 903/R63 + 0.0112 = 0.46 A (R63 = 2k);  dVdt: SR = 42000/C67[pF] = 4.2 mV/us -> 5 V in 1.2 ms,\ninrush into C46 + C66 (32 uF) = 134 mA (SLVSET8A p.22, p.28).\n\nC68 = IN bypass (p.30: 0.001..0.1 uF). FLT open-drain, unused. PAD = GND. EN pin at 19 V in = 5.5 V (< 6 V rec., 7 V abs max).\n\nC64/C65: 22 uF X5R 25 V 0805 at the TPS7A4901 IN pins (V_ISO_IN about 12 V); about 3.8 uF effective\nat 12.4 V bias, typical, read from the Murata curve (TPS7A49 needs 2.2 uF minimum).  C66: 22 uF X5R 25 V 0805 at U2 +Vin."
 		(exclude_from_sim no)
 		(at 1068.07 871.982 0)
 		(effects
@@ -7681,7 +7681,7 @@
 		)
 		(uuid "e490e89f-c710-4fde-bff1-41535252548f")
 	)
-	(text "CAUTION - BLOCKS 9 AND 10 ARE ON OPPOSITE SIDES OF THE ISOLATION BARRIER.\nC58 = U6 VCC1, C57 = U7 VCC1  (pin 1, HOST side).  C60 = U6 VCC2, C59 = U7 VCC2  (pin 16, ISOLATED side).\n\nThe same two chips. Opposite sides of a reinforced 5.2 kVDC barrier.\nC61 / C62 / C63 = U8 VDD (0.1u + 2.2u) and VDDIO (10n), host side - TDK DS-000347 Table 11.\n\nAT LAYOUT: these two groups must end up >= 8 mm apart with NO copper between them, on any of\nthe 4 layers. Each cap goes hard against its own pin. DO NOT place C57-C63 as one group -\nthe row below is a drawing convenience, NOT a placement hint."
+	(text "CAUTION - BLOCKS 9 AND 10 ARE ON OPPOSITE SIDES OF THE ISOLATION BARRIER.\nC58 = U6 VCC1, C57 = U7 VCC1  (pin 1, HOST side).  C60 = U6 VCC2, C59 = U7 VCC2  (pin 16, ISOLATED side).\n\nThe same two chips. Opposite sides of a reinforced isolation barrier.\nC61 / C62 / C63 = U8 VDD (0.1u + 2.2u) and VDDIO (10n), host side - TDK DS-000347 Table 11.\n\nAT LAYOUT: these two groups must end up >= 8 mm apart with NO copper between them, on any of\nthe 4 layers. Each cap goes hard against its own pin. DO NOT place C57-C63 as one group -\nthe row below is a drawing convenience, NOT a placement hint."
 		(exclude_from_sim no)
 		(at 1422.4 546.354 0)
 		(effects
@@ -7725,6 +7725,17 @@
 			(justify left bottom)
 		)
 		(uuid "f689f6e6-ad22-4f5f-9099-86b7c4a83513")
+	)
+	(text "R66 not fitted: dummy load for U2 (IMB0105S12 needs 10 %\nload, 8.4 mA, to regulate; it may burst at light load).\nFit 2.4k 1206 (5 mA, 60 mW at 12 V) if V_ISO_IN is above\n14 V or bursts with the ADS1299 powered down (bring-up 0d)."
+		(exclude_from_sim no)
+		(at 1222 770 0)
+		(effects
+			(font
+				(size 2 2)
+			)
+			(justify left bottom)
+		)
+		(uuid "3f7fbde3-748c-42fd-8319-485a3c92a0de")
 	)
 	(no_connect
 		(at 411.48 481.33)
@@ -9023,6 +9034,16 @@
 			(type default)
 		)
 		(uuid "3e1849ea-b9a6-4de2-b5cd-15a9684aacb7")
+	)
+	(wire
+		(pts
+			(xy 1270 807.72) (xy 1270 803.91)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3e67c407-9aad-47b6-bd3b-2beb5766baa9")
 	)
 	(wire
 		(pts
@@ -12396,6 +12417,16 @@
 	)
 	(wire
 		(pts
+			(xy 1270 796.29) (xy 1270 792.48)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fb417581-6bd7-484e-9d60-fe57e8147eb8")
+	)
+	(wire
+		(pts
 			(xy 68.58 105.41) (xy 73.66 105.41)
 		)
 		(stroke
@@ -13410,6 +13441,28 @@
 		(uuid "1870d6d4-0e86-4abb-9774-4cb70923ca68")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 219.71 664.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "V_ISO_IN"
+		(shape bidirectional)
+		(at 1270 792.48 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "18ecee86-e41c-47d3-8629-a0ce86ae9b24")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 1270 792.48 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20484,6 +20537,28 @@
 			)
 		)
 	)
+	(global_label "AVSS"
+		(shape bidirectional)
+		(at 1270 807.72 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "d0bcb594-36c3-4495-8cf0-b1846e6fc461")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 1270 807.72 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
 	(global_label "GND_HOST"
 		(shape bidirectional)
 		(at 1454.15 205.74 90)
@@ -26599,6 +26674,85 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:R")
+		(at 1270 800.1 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp yes)
+		(uuid "423f40ae-72d5-4f11-beca-92baa942beb5")
+		(property "Reference" "R66"
+			(at 1267.46 798.83 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "2.4k"
+			(at 1267.46 801.37 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
+			(at 1270 776.478 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 1270 800.1 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 1270 800.1 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "b9cfee51-fb13-49e9-89b8-50ead251f039")
+		)
+		(pin "2"
+			(uuid "dc7f6647-e87f-41f9-b4bc-a6e13b8d159a")
+		)
+		(instances
+			(project "CONVEY"
+				(path "/0d3ece91-dc68-47f5-83a2-7bb3723e9560"
+					(reference "R66")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:C")
 		(at 219.71 375.92 0)
 		(unit 1)
@@ -31002,7 +31156,7 @@
 		)
 	)
 	(symbol
-		(lib_id "CONVEY:REM1-0512S")
+		(lib_id "CONVEY:IMB0105S12")
 		(at 824.23 655.32 0)
 		(unit 1)
 		(body_style 1)
@@ -31022,7 +31176,7 @@
 				)
 			)
 		)
-		(property "Value" "REM1-0512S"
+		(property "Value" "IMB0105S12"
 			(at 824.23 647.954 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -31032,7 +31186,7 @@
 				)
 			)
 		)
-		(property "Footprint" "CONVEY:REM1-0512S_SIP7"
+		(property "Footprint" "CONVEY:IMB0105S12_SIP7"
 			(at 824.23 655.32 0)
 			(hide yes)
 			(show_name no)
@@ -31344,7 +31498,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10u"
+		(property "Value" "22u"
 			(at 1167.13 801.37 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -33351,7 +33505,7 @@
 		(dnp no)
 		(uuid "c28e6552-d7c1-449c-b251-24df97c0e293")
 		(property "Reference" "Y1"
-			(at 315.722 461.264 0)
+			(at 311.222 461.264 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -33360,8 +33514,8 @@
 				)
 			)
 		)
-		(property "Value" "ASEM1-2.048MHZ"
-			(at 315.722 463.55 0)
+		(property "Value" "SX3M2.048M20F30TNN"
+			(at 311.222 463.55 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects

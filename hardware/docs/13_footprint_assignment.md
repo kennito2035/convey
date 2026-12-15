@@ -1,4 +1,4 @@
-# CONVEY Footprint assignment, all 155 components
+# CONVEY Footprint assignment, all 156 components
 
 > **Design document.** It uses facial sEMG as its worked use case, so it speaks of facial
 > electrode sites. The acquisition chain it specifies is modality-agnostic: CONVEY records EEG, surface EMG or ECG by configuration and montage. The assignment tables in §3
@@ -22,7 +22,8 @@ listing recorded in `../fab/SOURCING_NOTES.md`**, and the derivation is given.
 
 ## 1. Assembly strategy - read this first, it drives everything
 
-**`U2` cannot be surface-mounted.** The REM1-0512S is SIP-7 through-hole only (REM1 p. 5).
+**`U2` cannot be surface-mounted.** The XP Power IMB0105S12 is SIP-7 through-hole only
+(IMB01 data sheet p. 4).
 There is no SMD option, so **this board is inherently mixed-technology** and JLCPCB's
 SMT-only Economic service cannot build it complete.
 
@@ -32,9 +33,9 @@ SMT-only Economic service cannot build it complete.
 |---|---|---|
 | SMD parts in the BOM and the placement file: every fitted passive and IC except the THT module `U2`, plus `Y1`, `D1`-`D8`, `FB1` and `NB1` | **137** | JLCPCB |
 | THT (`U2`, `J1`, `J2`, `J3`, `J4`, `J5`, `JP2`) | **7** | by hand |
-| Unfitted footprints (`C45`, `C71`-`C74`): no part, no solder paste | 5 | nobody |
+| Unfitted footprints (`C45`, `C71`-`C74`, `R66`): no part, no solder paste | 6 | nobody |
 | Board features with no part: `H1`-`H4` (unplated M3 holes), `JP3` (solder jumper, open), `TP4` (test pad) | 6 | - |
-| **Total in the netlist** | **155** | |
+| **Total in the netlist** | **156** | |
 
 The BOM (`../fab/CONVEY_bom_jlcpcb.csv`) carries the 144 fitted designators on 51 lines; the
 placement file (`../fab/CONVEY_cpl_jlcpcb_top.csv`) carries the 137 SMD designators. The three
@@ -59,8 +60,8 @@ cables pulled by a moving head. THT barrels resist strain in a way SMD tabs do n
 | Board, **64 × 64** | **4096** |
 | − isolation barrier band (8 × 64, no copper on all 4 layers; `U2`/`U6`/`U7` sit across it) | −512 |
 | **Usable for the other parts and all routing** | **3584** |
-| courtyard of those parts (computed from the board file) | **≈ 1515** |
-| **courtyard fill** | **≈ 42 %** |
+| courtyard of those parts (computed from the board file) | **≈ 1525** |
+| **courtyard fill** | **≈ 43 %** |
 
 79 footprints are **0402** (53 capacitors, 26 resistors), about 1.7 mm² of courtyard each
 (≈ 133 mm² in all). At 0805 (about 6.5 mm² each) the same parts would take about 510 mm², on a design that also has to route 16 differential input
@@ -82,13 +83,13 @@ in `../fab/SOURCING_NOTES.md` (all at or above the spec in this table).
 |---|---|---|---|---|---|
 | C1-C3, C8, C10, C14, C18, C49, C55, C57-C61, C68 | 15 | 100 nF | X7R, ≥ 25 V | `Capacitor_SMD:C_0402_1005Metric` | Max rail seen is 5 V |
 | C4, C5, C7, C12, C16, C17, C19, C47 | 8 | 1 µF | X5R, 16 V | `Capacitor_SMD:C_0402_1005Metric` | Supply-pin and VCAP2-VCAP4 capacitors on ≤ 5 V rails. **X5R, not C0G - see §4.3** |
-| C6, C9, C11, C13, C46, C50, C66 | 7 | 10 µF | X5R, **25 V** | `Capacitor_SMD:C_0805_2012Metric` | 0805 not 0603 - DC-bias derating on a 0603 part is severe |
-| C64, C65 | 2 | 22 µF | X5R, **25 V** | `Capacitor_SMD:C_0805_2012Metric` | TPS7A49 input capacitors on `V_ISO_IN` (about 11.3 V to 12.4 V); 22 µF so that more than 2.2 µF remains under DC bias, see §4.1 |
-| **C48** | 1 | 10 µF | X7R, **25 V** | `Capacitor_SMD:C_1206_3216Metric` (ext.) | **See §4.1 - `V_ISO_IN` rises toward +24 % (about 14.9 V) at no load** |
+| C6, C9, C11, C13, C46, C50 | 6 | 10 µF | X5R, **25 V** | `Capacitor_SMD:C_0805_2012Metric` | 0805 not 0603 - DC-bias derating on a 0603 part is severe |
+| C64, C65, C66 | 3 | 22 µF | X5R, **25 V** | `Capacitor_SMD:C_0805_2012Metric` | `C64`/`C65`: TPS7A49 input capacitors on `V_ISO_IN` (12 V nominal); 22 µF so that more than 2.2 µF remains under DC bias, see §4.1. `C66`: `U2` input on `V_IN_F`, beside pins 1 and 2 (the converter's application note uses 47 µF there for its EMC rating; no EMC claim is made) |
+| **C48** | 1 | 10 µF | X7R, **25 V** | `Capacitor_SMD:C_1206_3216Metric` (ext.) | **See §4.1 - `V_ISO_IN` is unregulated and unspecified below 10 % load** |
 | **C15** | 1 | 100 µF | **polymer tantalum**, 6.3 V (Panasonic POSCAP 6TPE100MAZB, B case) | `Capacitor_SMD:C_1210_3225Metric` (ext.) | VCAP1 needs a nonferroelectric part (ADS1299 §11). The B-case part fits the 1210 land. **Polarised: pad 1 = `+` = `VCAP1`, marked in silkscreen** |
 | **C20** | 1 | **1 nF** | **C0G/NP0**, 50 V | `Capacitor_SMD:C_0603_1608Metric` | Bias-loop feedback with `R17` (pole 159 Hz) |
 | C21-C28 | 8 | **4.7 nF** | **C0G/NP0**, 50 V | `Capacitor_SMD:C_0603_1608Metric` (ext.) | Differential input filter - C0G required in the signal path |
-| C29-C44 | 16 | **470 pF** | **C0G/NP0**, 50 V | `Capacitor_SMD:C_0402_1005Metric` | Common-mode input filter, C0G. External-source line in the BOM |
+| C29-C44 | 16 | **470 pF** | **C0G/NP0**, 50 V | `Capacitor_SMD:C_0402_1005Metric` | Common-mode input filter, C0G (Murata GRM1555C1H471JA01D) |
 | C51 | 1 | 22 pF | **C0G**, 50 V | `Capacitor_SMD:C_0402_1005Metric` | Sets the CLKIN edge rate with R52 - timing, so C0G |
 | C52, C53, C56, C63, C67, C69, C70 | 7 | 10 nF | X7R, 50 V | `Capacitor_SMD:C_0402_1005Metric` | **Not** signal path - LDO NR/SS, oscillator bypass, IMU VDDIO, eFuse dV/dt, LDO feed-forward (`C69`, `C70`). X7R is fine |
 | C54 | 1 | 100 pF | **C0G**, 50 V | `Capacitor_SMD:C_0402_1005Metric` | Sets `U10`'s reset delay - timing accuracy, so C0G |
@@ -98,13 +99,14 @@ in `../fab/SOURCING_NOTES.md` (all at or above the spec in this table).
 | C72, C73 *(DNP)* | 2 | 470 pF | (C0G if fitted) | `Capacitor_SMD:C_0402_1005Metric` | `SRB1`/`SRB2` to `AVSS` tuning positions |
 | C74 *(DNP)* | 1 | 10 pF | (C0G if fitted) | `Capacitor_SMD:C_0402_1005Metric` | `CLK_2M048` to `DGND` tuning position, behind `R50` (330 Ω). 10 pF is the footprint's nominal value; if the clock at `U1` pin 37 rings, fit 2.2 pF to 22 pF C0G, smallest first, then check levels and edges as in `10_bringup_plan.md` Step 3. See `04_schematic_spec.md` [5] |
 
-The five unfitted positions have no solder-paste opening, so a stencil leaves them bare.
+The five unfitted capacitor positions, and the unfitted `R66` below, have no solder-paste
+opening, so a stencil leaves them bare.
 
-### Resistors, plus the two 0 Ω links (49)
+### Resistors, plus the two 0 Ω links (50, of which 1 unfitted)
 
 | Refs | Qty | Value | Tolerance | Footprint | Why |
 |---|---|---|---|---|---|
-| R1-R16, R18-R20 | 19 | 5.11 kΩ | **0.1 %**, 25 ppm thin film | `Resistor_SMD:R_0805_2012Metric` (ext.) | **Keep 0805 - these sit in the ESD path** from the electrodes through `D1`-`D5`; an 0805 absorbs residual pulse energy better than an 0402. External-source line in the BOM |
+| R1-R16, R18-R20 | 19 | 5.11 kΩ | **0.1 %**, 25 ppm thin film | `Resistor_SMD:R_0805_2012Metric` (ext.) | **Keep 0805 - these sit in the ESD path** from the electrodes through `D1`-`D5`; an 0805 absorbs residual pulse energy better than an 0402 |
 | **R53, R54** | 2 | 324 kΩ / 100 kΩ | **1 % / 0.1 %** | `Resistor_SMD:R_0402_1005Metric` | **`U3` (AVDD) feedback divider - see §4.2** |
 | **R55, R56** | 2 | 178 kΩ / 100 kΩ | **1 % min** | `Resistor_SMD:R_0402_1005Metric` | **`U4` (DVDD) feedback divider - see §4.2** |
 | **R60, R61, R62** | 3 | 51 kΩ / 5.6 kΩ / 15 kΩ | **0.1 %** | `Resistor_SMD:R_0402_1005Metric` | `U11` UVLO/OVLO divider; 0.1 % keeps the over-voltage lock-out window tight |
@@ -115,6 +117,7 @@ The five unfitted positions have no solder-paste opening, so a stencil leaves th
 | R52 | 1 | 1 kΩ | 1 % | `Resistor_SMD:R_0402_1005Metric` | CLKIN edge-rate RC |
 | R63 | 1 | 2 kΩ | 1 % | `Resistor_SMD:R_0402_1005Metric` | `U11` current limit (0.46 A) |
 | R58, R59 | 2 | 1.5 kΩ / 330 Ω | 1 % | `Resistor_SMD:R_0603_1608Metric` | POWER and STATUS LED resistors |
+| R66 *(DNP)* | 1 | 2.4 kΩ | (0.25 W if fitted) | `Resistor_SMD:R_1206_3216Metric` | Dummy load on `V_ISO_IN` for `U2`'s 10 % minimum load, §4.1. 1206 because, fitted, it dissipates 60 mW at 12 V (calculation), close to an 0402's usual 62.5 mW rating |
 | **FB1** | 1 | 0 Ω | - | `Resistor_SMD:R_0805_2012Metric` | 0805 **on purpose**: `FB1` is 0 Ω by default with a ferrite as an option (`05_netlist_table.md` §1a), and 0805 accepts either a link or a standard bead without a respin |
 | **NB1** | 1 | 0 Ω | - | `Resistor_SMD:R_0805_2012Metric` | Spec'd 0805. It is the single `AVSS`↔`DGND` star bond and carries return current |
 
@@ -123,18 +126,18 @@ The five unfitted positions have no solder-paste opening, so a stencil leaves th
 | Refs | Qty | Part | Footprint | Note |
 |---|---|---|---|---|
 | U1 | 1 | ADS1299IPAG | `Package_QFP:TQFP-64_10x10mm_P0.5mm` | stock footprint |
-| **U2** | 1 | REM1-0512S | `CONVEY:REM1-0512S_SIP7` | project footprint, authored from REM1 p. 5 (§4.5). THT |
+| **U2** | 1 | IMB0105S12 | `CONVEY:IMB0105S12_SIP7` | project footprint, authored from the IMB01 data sheet p. 4 (§4.5). THT, hand-soldered; bought separately, not placed by the assembler |
 | U3, U4 | 2 | TPS7A4901 (DGN) | `CONVEY:TPS7A4901_HVSSOP-8-1EP_3x3mm_P0.65mm_ThermalVias` | project copy of the stock HVSSOP-8 thermal-via footprint, paste reduced so it avoids the open thermal vias. **PowerPAD = pin 9 on `AVSS` - see §4.8** |
-| **U5** | 1 | SN74HC4040**PW** | `Package_SO:TSSOP-16_4.4x5mm_P0.65mm` | **§4.4.** External-source line (LCSC stocks the SOIC only) |
+| **U5** | 1 | SN74HC4040**PW** | `Package_SO:TSSOP-16_4.4x5mm_P0.65mm` | **§4.4.** Order SN74HC4040**PWR**; the SOIC `D` version does not fit this land |
 | U6, U7 | 2 | ISO7761FDW / ISO7762FDW | `CONVEY:SOIC-16W_7.5x10.3mm_P1.27mm_8mmCreepage` | project copy of the stock SOIC-16W footprint with the inboard pad edges pulled in to give 8.000 mm pad-to-pad across the barrier (the stock land pattern gives 7.25 mm). **DW only.** SLLSER1H rates both DW and DBQ reinforced per DIN EN IEC 60747-17 (VDE 0884-17), but only DW-16 carries the 5000 V_RMS UL 1577 rating (DBQ 3000 V_RMS), the 2 MOPP rating per CSA/IEC 60601-1 at 250 V_RMS and the > 8 mm creepage and clearance (DBQ > 3.7 mm); CQC rates DBQ basic insulation only |
 | U8 | 1 | ICM-42688-P | `CONVEY:ICM-42688-P_LGA-14_3x2.5mm_P0.5mm` | project footprint |
 | U9 | 1 | TLV70233 | `Package_TO_SOT_SMD:SOT-23-5` | stock |
 | U10 | 1 | TPS3808G30 | `Package_TO_SOT_SMD:SOT-23-6` | stock |
 | U11 | 1 | TPS259631DDAR | `CONVEY:Texas_HTSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.95x4.9mm_Mask2.4x3.1mm_ThermalVias` | project copy of the stock HTSOP-8 footprint (HSOIC-8 PowerPAD, DDA), with a solid zone connection on the thermal vias |
-| D1-D5 | 5 | TPD4E1B06**DRL** | `Package_TO_SOT_SMD:SOT-563` | DRL only - the DCK variant has a different pinout. External-source line. Pin 1 orientation of all five is to be checked in the assembly preview before ordering |
+| D1-D5 | 5 | TPD4E1B06**DRL** | `Package_TO_SOT_SMD:SOT-563` | DRL only (`TPD4E1B06DRLR`) - the DCK variant has a different pinout. Pin 1 orientation of all five is to be checked in the assembly preview before ordering |
 | **D6** | 1 | B5819W Schottky, **40 V / 1 A** | `Diode_SMD:D_SOD-123` | §4.6. WARNING: **`K` is pin 1**; the cathode band faces `U11` |
 | D7, D8 | 2 | red / blue LED | `LED_SMD:LED_0603_1608Metric` | POWER and STATUS. Pad 1 = cathode |
-| **Y1** | 1 | ASEM1-2.048MHZ-LR-T | `CONVEY:ASEM1-2.048MHZ_3.2x2.5mm` | project footprint. Order the full part number `ASEM1-2.048MHZ-LR-T`; the bare part number is an incomplete orderable. External-source line |
+| **Y1** | 1 | SX3M2.048M20F30TNN (SCTF) | `CONVEY:ASEM1-2.048MHZ_3.2x2.5mm` | project footprint for a 3.2 × 2.5 mm 4-pad oscillator; pin order 1 tri-state, 2 GND, 3 output, 4 V_DD (SCTF data sheet p. 4). Its pads (0.9 × 1.0 mm at 2.10 × 1.90 mm centres) cover the part's terminals |
 
 ### Connectors, jumpers, holes and test pad (12)
 
@@ -149,7 +152,7 @@ The five unfitted positions have no solder-paste opening, so a stencil leaves th
 | H1-H4 | 4 | `MountingHole:MountingHole_3.2mm_M3` | **Unplated** M3 holes, no pad, no net, with a 4.0 mm copper keepout on all layers. Use nylon screws, standoffs and washers, at least at `H3`/`H4` on the patient side: metal hardware linking a host-side and a patient-side hole would leave only about 1 mm of creepage |
 | TP4 | 1 | `TestPoint:TestPoint_Pad_D1.5mm` | `BIASREF` test pad, about 6 mm left of the `U1` body. Bare pad, no 3D model by design |
 
-**Total: 74 + 49 + 20 + 12 = 155.** Plus the board-only fiducials `FID1`-`FID3`
+**Total: 74 + 50 + 20 + 12 = 156.** Plus the board-only fiducials `FID1`-`FID3`
 (`Fiducial:Fiducial_1mm_Mask2mm`).
 
 ---
@@ -158,19 +161,22 @@ The five unfitted positions have no solder-paste opening, so a stencil leaves th
 
 ### 4.1  `C48` must be 25 V
 
-**The REM1 is an unregulated converter.** REM1 p. 3, *Deviation vs. Load*, `REM1-xx12S`
-curve `0512`: at **0 % load the output sits ≈ +24 %** above nominal, falling to ~+4 % by 10 %
-load. Output accuracy is ±5 % max and 12 V load regulation 5 % typ / 8 % max over
-10-100 % load.
+**The IMB0105S12 is an unregulated converter.** Its data sheet (IMB01 p. 2) gives a set
+accuracy of ±3 % max, line regulation of ±1.5 % max and load regulation of ±10 % max from
+10 % to full load. Added, that puts `V_ISO_IN` at **about 10.3 V to 13.7 V** between 10 % and
+full load (calculation, 12 V ± 14.5 %); the board's estimated load is above 10 %
+(`11_part_selection.md` §5).
 
-**At power-on the isolated load is essentially zero until `U3`/`U4` and the ADS1299 start
-drawing, so `V_ISO_IN` transiently rises toward 12 × 1.24 ≈ 14.9 V.** In operation it sits at
-about 12.3 to 12.4 V at this board's load (read from the REM1 deviation-versus-load curve at
-the estimated 25 to 35 % load and 5 V in), and
-about 11.3 V with 4.65 V at the REM1 input (calculation; `11_part_selection.md` §5).
+**Below 10 % load the data sheet gives no output voltage.** It states the 10 % minimum load
+as *"required for regulation"*, and the converter may run in burst mode at 12 to 28 kHz at
+light load. At power-on the isolated load is small until `U3`/`U4` and the ADS1299 start
+drawing. The unfitted `R66` (2.4 kΩ, 1206) is the dummy load for that case; `10_bringup_plan.md`
+Step 0c (*Isolated converter: start-up and light-load regulation*) decides whether to fit it from
+`V_ISO_IN` measured with the ADS1299 powered down.
 
 - `C48` (10 µF on `V_ISO_IN`, at the `U2` output) therefore needs **≥ 25 V**, not the 16 V
-  that the operating voltage alone would suggest. 10 µF/25 V X7R is a **1206** part.
+  that the nominal 12 V alone would suggest: 25 V covers the specified range with margin, and
+  the unspecified light-load voltage is checked at bring-up. 10 µF/25 V X7R is a **1206** part.
 - `C64`/`C65`, the LDO input capacitors on the same rail, are 22 µF **25 V** X5R 0805. At
   this voltage an X5R part keeps only part of its capacitance. On the manufacturers' typical
   curves a 4.7 µF 25 V 0603 part keeps under 1 µF at 12.6 V (Murata, listed in
@@ -226,18 +232,24 @@ through-hole).
 shows area is the binding constraint, and it is SMD so JLCPCB places it. `N` is disqualified -
 it would add an eighth hand-soldered part for no benefit.
 
-The board has the TSSOP-16 land, so the order must be **SN74HC4040PWR**. LCSC stocks only the
-SOIC (`D`) variant, which does not fit this land; the BOM lists `U5` as an external-source
-part for that reason.
+The board has the TSSOP-16 land, so the order must be **SN74HC4040PWR**. The SOIC (`D`)
+variant does not fit this land; the BOM line names the `PWR` part.
 
-### 4.5 `U2` - the one footprint that had to be obtained
+### 4.5 `U2` - the converter footprint
 
-**KiCad 10 ships no REM1 footprint** (it has R-78, R5xxx, RCD-24, RPA60, RPMx), and **SIP-7
-pinouts and footprints are not standardised between vendors**. `CONVEY:REM1-0512S_SIP7` is a
-third-party footprint (SnapEDA) checked against **REM1 p. 5**: body **19.6 × 6.0 × 10.2 mm**,
-**7 positions on a 2.54 mm grid spanning 15.24 mm**, and only pins **1, 2, 6, 7** exist
-(`+Vin`, `−Vin`, `−Vout`, `+Vout`). Positions 3 to 5 have no hole and no copper, so `U2` puts no
-copper inside the barrier band: pins 1/2 sit on the host side, pins 6/7 on the isolated side.
+**KiCad 10 ships no footprint for this module** (it has R-78, R5xxx, RCD-24, RPA60, RPMx), and
+**SIP-7 pinouts and footprints are not standardised between vendors**.
+`CONVEY:IMB0105S12_SIP7` is a project footprint drawn from the **IMB01 data sheet p. 4**: body
+**22.0 × 7.5 mm, 12.5 mm high including 0.5 mm end feet**, pins 0.5 mm in diameter on a
+2.54 mm grid, pin 1 3.5 mm from the body end and the pin row 2.0 mm from the back face, and
+only pins **1, 2, 6, 7** exist (`+Vin`, `−Vin`, `−Vout`, `+Vout`; 2.54 mm, 10.16 mm, 2.54 mm
+apart). Pads are 1.508 mm with 1.0 mm drills. The courtyard is the body plus the data sheet's
+0.5 mm case tolerance plus 0.25 mm. Positions 3 to 5 have no hole and no copper, so `U2` puts
+no copper inside the barrier band: pins 1/2 sit on the host side, pins 6/7 on the isolated
+side, with 8.65 mm of bare board between the pin 2 and pin 6 pads (calculation).
+
+The library also holds `CONVEY:REM1-0512S_SIP7`, the land of the RECOM REM1-0512S (same pins
+and the same four holes); no part on the board uses it.
 
 ### 4.6 `D6` → SOD-123, and it carries a warning
 
@@ -316,14 +328,14 @@ Every pad/pin pair matches; no footprint in this design has an unconnected pad.
 | Footprint | Parts | Model |
 |---|---|---|
 | `CONVEY:TPS7A4901_HVSSOP-8-1EP_…_ThermalVias` | U3, U4 | stock `MSOP-8-1EP_3x3mm_P0.65mm_EP1.68x1.88mm.step` - mechanically the same 3 × 3 mm MSOP-8 body |
-| `CONVEY:ASEM1-2.048MHZ_3.2x2.5mm` | Y1 | vendor model in `hardware/kicad/CONVEY.3dshapes/` |
+| `CONVEY:ASEM1-2.048MHZ_3.2x2.5mm` | Y1 | Abracon vendor model of a body the same size, in `hardware/kicad/CONVEY.3dshapes/` |
 | `CONVEY:JST_ZH_B2B-ZR_1x02_P1.50mm_Vertical` | J3, J4 | JST's own model in `CONVEY.3dshapes/` (KiCad 10 ships none for ZH) |
-| `CONVEY:REM1-0512S_SIP7` | U2 | vendor model in `CONVEY.3dshapes/` |
+| `CONVEY:IMB0105S12_SIP7` | U2 | simplified body drawn for the project from the data-sheet dimensions, `IMB0105S12.step` in `CONVEY.3dshapes/` |
 | `CONVEY:ICM-42688-P_LGA-14_3x2.5mm_P0.5mm` | U8 | vendor model in `CONVEY.3dshapes/` |
 | everything else, including `J5` (JST PH) and `U11` | | KiCad 10 stock models |
 
-`TestPoint` has no model tag by design. Origins and hashes of the vendor models are in
-`DATASHEETS.md`. **None of these affects fabrication**; they serve the 3D render and
+`TestPoint` has no model tag by design. Origins and hashes of the models in
+`CONVEY.3dshapes/` are in `DATASHEETS.md`. **None of these affects fabrication**; they serve the 3D render and
 mechanical clearance checks only.
 
 ---
@@ -333,22 +345,25 @@ mechanical clearance checks only.
 1. **Supply decoupling, per rail, from the netlist.** Every ADS1299 supply meets §11's
    *"10-µF and 0.1-µF per supply"*: `AVDD_5V` 10 µF (`C6`) + 3 × 1 µF + 3 × 0.1 µF ·
    `AVDD1_5V` 10 µF + 0.1 µF · `DVDD_3V3` 2 × 10 µF + 1 µF + 5 × 0.1 µF + 10 nF ·
-   `V3V3_HOST` 1 µF + 2.2 µF + 3 × 0.1 µF + 10 nF · `V_ISO_IN` 3 × 10 µF.
+   `V3V3_HOST` 1 µF + 2.2 µF + 3 × 0.1 µF + 10 nF · `V_ISO_IN` 10 µF + 2 × 22 µF.
    `05_netlist_table.md` §1a maps each part to its pin.
 2. **ADS1299 §6 names no dielectric for the VCAP pins**, see §4.3.
-3. **`C46` sits on `V_IN_F`** at the `U9` input; `C66` is its twin at the `U2` input.
-4. **`V_ISO_IN` rises toward +24 % (about 14.9 V) at no load**, which sets the 25 V rating of every capacitor
-   on that rail. See §4.1.
+3. **`C46` sits on `V_IN_F`** at the `U9` input (10 µF); `C66` (22 µF) is at the `U2` input.
+   Together they are the 32 µF the eFuse's inrush slope charges.
+4. **`V_ISO_IN` is about 10.3 V to 13.7 V between 10 % and full load and unspecified below**
+   (calculation from the data-sheet limits), which sets the 25 V rating of every capacitor on
+   that rail. See §4.1.
 
 ---
 
 ## 7. Cost note for JLCPCB
 
-**50 BOM lines.** The parts likely to be **Extended** are those flagged (ext.) above (0.1 %
+**51 BOM lines.** The parts likely to be **Extended** are those flagged (ext.) above (0.1 %
 5.11 kΩ 0805, 4.7 nF C0G 0603, 10 µF 25 V 1206, the 100 µF polymer tantalum) and the 0.1 %
 0402 resistors.
-Six lines come from outside LCSC (the 5.11 kΩ 0.1 % resistors, the 470 pF C0G capacitors,
-`D1`-`D5`, `U5`, `U6` and `Y1`; see `../fab/SOURCING_NOTES.md`). JLCPCB charges a
+Every line carries a JLCPCB/LCSC number except the two generic headers `J2` and `JP2`. `U2`
+is bought separately and soldered by hand; `U6` and `U7` go through JLCPCB's global
+sourcing (see `../fab/SOURCING_NOTES.md`). JLCPCB charges a
 per-unique-Extended-part fee, so expect a modest surcharge rather than a per-piece cost.
 **Do not "simplify" by dropping the 0.1 % resistors or the C0G caps to save it** - both are
 load-bearing (input matching in the ESD path, and signal-path distortion).

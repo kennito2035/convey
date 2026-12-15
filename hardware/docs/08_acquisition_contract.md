@@ -11,7 +11,7 @@ Part 1 covers the signal and its transport, Part 2 the compute envelope the host
 design needs both.
 
 Acquisition configuration version: **`CONVEY-ACQ-2.0.0-A`** (format defined in §9)
-Board: **CONVEY hardware Rev 52** (board letter `A` in the version string) · AFE: ADS1299IPAG ·
+Board: **CONVEY hardware Rev 53** (board letter `A` in the version string; nothing in the signal path or visible to the firmware differs from the board the string was defined for) · AFE: ADS1299IPAG ·
 Date: 2026-12-13
 
 ---

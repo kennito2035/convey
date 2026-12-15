@@ -77,25 +77,25 @@ GLOBAL_FPT = os.path.join(_kicad_config_home(), "10.0", "fp-lib-table")
 # mounting holes with no copper and DELIBERATELY no net: two corners land in the HOST region and
 # two in the ISOLATED one, so a plated or netted hole would let a metal chassis or metal hardware
 # bridge GND_HOST and AVSS across the isolation barrier.
-# Counts: 158 footprints (155 netlist parts plus 3 board-only fiducials), 100 real nets, 29
-# unconnected-* auto-nets (one per no_connect pin), 526 pads of which 513 carry a net, 149
+# Counts: 159 footprints (156 netlist parts plus 3 board-only fiducials), 100 real nets, 29
+# unconnected-* auto-nets (one per no_connect pin), 528 pads of which 515 carry a net, 150
 # footprints with a 3D model.
-EXP = dict(footprints=158, components=155, real_nets=100, unconnected_nets=29,
+EXP = dict(footprints=159, components=156, real_nets=100, unconnected_nets=29,
            # H1-H4's pads are TRUE net-0 on the board (not single-node unconnected-(Hx) auto-nets):
            # netless is the stronger form of the no-chassis-bond safety property.
-           pads=526, pads_netted=513, copper_layers=4,
+           pads=528, pads_netted=515, copper_layers=4,
            board=(94.5, 42.5, 158.5, 106.5), corner_r=5.0, band=(60.0, 68.0),  # 64 x 64 mm
-           straddlers={"U2", "U6", "U7"}, models_ok=149,
+           straddlers={"U2", "U6", "U7"}, models_ok=150,
            # mounting holes, test pad, solder jumper and fiducials are copper only
            no_model={"TP4", "H1", "H2", "H3", "H4", "JP3", "FID1", "FID2", "FID3"},
            # footprints that exist on the board only (attr board_only), not in the netlist
            board_only={"FID1", "FID2", "FID3"},
            # part STEP models from CONVEY.3dshapes whose X rotation section 6 checks (J3 and J4
-           # JST ZH, U2 REM1-0512S, U8 ICM-42688-P, Y1 ASEM1). Anti-vacuity for the rotation check.
+           # JST ZH, U2 IMB0105S12, U8 ICM-42688-P, Y1 ASEM1). Anti-vacuity for the rotation check.
            vendor_models=5,
            # DRC warnings accepted as cosmetic (silkscreen only), by type, with --severity-all
            # --all-track-errors. ANY other warning type, or another count, is a FAIL.
-           drc_warnings={"silk_overlap": 47, "text_height": 18, "silk_edge_clearance": 9},
+           drc_warnings={"silk_overlap": 47, "text_height": 18, "silk_edge_clearance": 8},
            # mounting-hole footprints (library MountingHole:*) on the board
            mounting_holes={"H1", "H2", "H3", "H4"},
            # radius around each mounting-hole centre that must hold NO copper of any kind
@@ -108,7 +108,7 @@ EXP = dict(footprints=158, components=155, real_nets=100, unconnected_nets=29,
            rule_areas=5,
            # parts that are on the board but NOT fitted: attr dnp on the footprint, dnp
            # property in the netlist, absent from the BOM and from the placement file.
-           unfitted={"C45", "C71", "C72", "C73", "C74"},
+           unfitted={"C45", "C71", "C72", "C73", "C74", "R66"},
            # netlist parts that are never in the BOM besides the unfitted ones (bare holes,
            # the solder jumper, the test pad).
            not_in_bom={"H1", "H2", "H3", "H4", "JP3", "TP4"},
@@ -118,7 +118,7 @@ EXP = dict(footprints=158, components=155, real_nets=100, unconnected_nets=29,
            in2_tracks={},
            # the revision in the board title block. Every gerber and the job file carry it, so
            # it must equal the revision being ordered.
-           rev="52",
+           rev="53",
            # BOM parts that are soldered by hand and therefore NOT in the placement file.
            hand_solder={"J1", "J2", "J3", "J4", "J5", "JP2", "U2"},
            # The only copper zones of the board: (net, layer). Each must fill as ONE piece.
@@ -126,7 +126,7 @@ EXP = dict(footprints=158, components=155, real_nets=100, unconnected_nets=29,
            # Filled area of each plane in mm2 (design values of this board) and the tolerance. Islands
            # are removed on fill, so a shrunk outline or a cut-off region would still be ONE piece: the
            # area pins it.
-           plane_area={"AVSS In1.Cu": 2102.19, "GND_HOST In1.Cu": 841.80, "DGND In2.Cu": 2075.35, "V3V3_HOST In2.Cu": 828.92},
+           plane_area={"AVSS In1.Cu": 2102.19, "GND_HOST In1.Cu": 842.21, "DGND In2.Cu": 2074.55, "V3V3_HOST In2.Cu": 828.80},
            plane_area_tol=0.5)
 
 # DRC rule_severities keys that must be "error" in CONVEY.kicad_pro. With STRICT_SEVERITIES True
@@ -686,7 +686,8 @@ check("rotated footprints carry that rotation on every pad", not padrot,
 # per-model rotation under which a kicad-cli render shows each body on top of the board,
 # lid and markings up, not a uniform value.
 STEP_ROT = {"ASEM1-2.048MHZ.step": -90.0, "ICM-42688-P.step": -90.0,
-            "JST_ZH_B2B-ZR_1x02.step": -90.0, "REM1-0512S.step": -90.0}
+            "JST_ZH_B2B-ZR_1x02.step": -90.0, "REM1-0512S.step": -90.0,
+            "IMB0105S12.step": 0.0}  # built in the KiCad frame (z up), body on top of the board
 badrot, vendor_seen = [], 0
 for r, mods in MODELS.items():
     for mb in mods:                 # every model entry of the footprint
@@ -759,8 +760,8 @@ if sev_warn and not STRICT_SEVERITIES:
 
 # ---------------- 7b. TRACK WIDTH CONVENTION ----------------
 # Loads (data sheet, typical): ADS1299 IAVDD 7.14 mA, IDVDD 1 mA (SBAS499C p. 11); ASEM1
-# oscillator 7 mA (15 mA max, no load); REM1-0512S 12 V x 84 mA at 84 % efficiency, so about
-# 0.24 A from 5 V at full load (estimate). IPC-2221 external layer, 1 oz, 10 C rise (estimate):
+# oscillator 7 mA (15 mA max, no load); IMB0105S12 12 V x 84 mA at 80 % efficiency (data sheet typ.), so about
+# 0.25 A from 5 V at full load (calculated). IPC-2221 external layer, 1 oz, 10 C rise (estimate):
 # 0.127 mm = 0.53 A, 0.20 = 0.74 A, 0.30 = 1.0 A, 0.45 = 1.34 A. No net on this board is limited
 # by current capacity; the convention exists for robustness (etch yield, nicks, mask
 # registration) and supply impedance.
