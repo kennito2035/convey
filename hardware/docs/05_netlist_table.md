@@ -551,7 +551,7 @@ match datasheet. (But seem to work fine for us.)"*
 |---|---|---|---|
 | `CLK_OSC` | D | **`Y1.3`** (OUT), `R50.1` | Oscillator output |
 | `CLK_2M048` | D | `R50.2`, `U1.37`, **`U5.10`** (CLK), `R64.1`, `C74.1` **(DNP)** | **2.048 MHz** master, via `R50 = 330 Ω` series. `R64` = 100 kΩ to `DGND` holds the clock inputs low while `Y1`'s output is disabled; `C74` (unfitted, 0402) to `DGND` is a bench-tuning position for the clock edge: 2.2 pF to 22 pF C0G, starting with the smallest value, only if the clock at `U1` pin 37 rings (10 pF is the footprint's nominal value). The oscillator is rated for a 15 pF load at its output pin (SCTF data sheet, p. 1); `C74` sits behind `R50`, which limits the edge current to 3.3 V / 330 Ω = 10 mA (calculation). After fitting it, check the levels and edges at `U1` pin 37 as in `10_bringup_plan.md` Step 3 (`04_schematic_spec.md` [5]). |
-| `CLK_32K` | D | **`U5.2`** (Q_F, ÷64), **`U7.11`** (ISO7762 ch E input) | Crosses the barrier to `U7.6` → `R52` → `U8.9` (IMU CLKIN). **`R52`/`C51` are mandatory** - see §9 edge rate |
+| `CLK_32K` | D | **`U5.2`** (Q_F, ÷64), **`U7.11`** (ISO6762F-Q1 ch E input) | Crosses the barrier to `U7.6` → `R52` → `U8.9` (IMU CLKIN). **`R52`/`C51` are mandatory** - see §9 edge rate |
 | `CLKSEL` | D | `U1.52`, `R21.1`, **`U7.14`** (`OUTB`) | 10 kΩ to DGND ⇒ **CLKSEL = 0 = external clock**, and host-drivable across the barrier |
 | `PWR_GOOD` | D | **`U10.1`** (RESET, open-drain), **`Y1.1`** (tri-state/OE), `R51.1` | Gates the oscillator until DVDD is stable. **`R51` is a pull-UP** - see §7a |
 
@@ -748,20 +748,18 @@ Signals crossing, with direction relative to the patient-isolated domain:
 
 **Requirement: ≥7 forward + ≥3 reverse channels, 3.3 V both sides, reinforced rating.**
 
-**Selected: `U6` = ISO7761F-DW (5F/1R), `U7` = ISO7762F-DW (4F/2R) = 9F/3R**,
-two spare forward channels. Reinforced per DIN EN IEC 60747-17, 5000 V_RMS in **DW**.
-Pins below are read from TI **SLLSER1H** Rev H, Table 4-1 (`DATASHEETS.md`).
+**Selected (updated 2026-12-21): `U6` = ISO6761FQDWRQ1 (5F/1R), `U7` = ISO6762FQDWRQ1 (4F/2R) = 9F/3R**,
+two spare forward channels, pin-for-pin drop-in AEC-Q100 replacements for the original ISO7761F-DW / ISO7762F-DW baseline. Reinforced per DIN EN IEC 60747-17 (VDE 0884-17), 5000 V_RMS UL 1577, 2 MOPP at 250 Vrms (CSA IEC 60601-1) in **DW-16**.
+Pins below match TI **SLLSFK2C** Rev C (and baseline SLLSER1H Rev H, Table 4-1, `DATASHEETS.md`).
 
-> WARNING: **DW, not DBQ.** The SSOP (DBQ-16) variant of the same die is rated **3000 V_RMS** and
-> is not a drop-in substitute for a patient-connected barrier. Specify `ISO7761FDW` /
-> `ISO7762FDW` explicitly in the BOM.
+> WARNING: **DW-16 only.** Never substitute a narrower-body package (such as DBQ-16 in the ISO776x family, rated 3000 V_RMS with > 3.7 mm creepage) across a patient-connected barrier. Specify `ISO6761FQDWRQ1` / `ISO6762FQDWRQ1` explicitly in the BOM.
 >
 > WARNING: **F suffix is load-bearing.** Without it, outputs default **high** on power/signal loss.
 > ADS1299 §11.1 requires all digital inputs low before power-up; the F variants deliver that
-> in silicon (t_DO 0.3 µs max below V_CC = 1.7 V). `R44`-`R49` stay, they cover the window
-> before the isolator's own supply is valid.
+> in silicon (t_DO 0.1 µs typ / 0.3 µs max below V_CC = 1.2 V per SLLSFK2C §6.18). `R44`-`R49` stay, they cover the window
+> before the isolator's own supply is valid (including the ISO676x-Q1 1.05 to 2.25 V power-up ramp, SLLSFK2C Table 8-2 note 2).
 
-### `U6` - ISO7761F (5 forward, 1 reverse)
+### `U6` - ISO6761FQDWRQ1 (5 forward, 1 reverse)
 
 `VCC1` = 1 · `GND1` = 8 · `GND2` = 9 · `VCC2` = 16
 
@@ -774,7 +772,7 @@ Pins below are read from TI **SLLSER1H** Rev H, Table 4-1 (`DATASHEETS.md`).
 | E | **6** IN | `nPWDN` | **11** OUT | `nPWDN_ISO` | → |
 | F | **7** OUT | `nDRDY` | **10** IN | `nDRDY_ISO` | ← |
 
-### `U7` - ISO7762F (4 forward, 2 reverse)
+### `U7` - ISO6762FQDWRQ1 (4 forward, 2 reverse)
 
 `VCC1` = 1 · `GND1` = 8 · `GND2` = 9 · `VCC2` = 16
 
@@ -791,21 +789,21 @@ Pins below are read from TI **SLLSER1H** Rev H, Table 4-1 (`DATASHEETS.md`).
 > outputs (13, 12) are left open.
 >
 > **`CLK_32K` is on channel E and `SPI_DOUT` on F, adjacent.** Channel-to-channel skew is
-> 4.4 ns and the SPI is not sampled on the 32 kHz edge, so this is acceptable, but if
+> 6 ns max (`SLLSFK2C` §6.18) and the SPI is not sampled on the 32 kHz edge, so this is acceptable, but if
 > layout allows, keeping a ground trace between the two output tracks costs nothing.
 
 **Propagation-delay budget for the clock channel.** The 32.000 kHz CLKIN crosses one
 isolator channel. Isolator propagation delay is a *fixed* offset, not jitter, so it
-shifts the IMU sampling phase by a constant that calibrates out. For the selected part,
-t_PD max is **18.5 ns** at 3.3 V against the
-**31.25 µs** CLKIN period = **0.059 % of one cycle**. Pulse-width distortion, the number
-that actually matters, is **5.9 ns max** → duty shifts 50 % → 50.019 %.
+shifts the IMU sampling phase by a constant that calibrates out. For the selected ISO6762FQDWRQ1 (`SLLSFK2C` §6.18),
+t_PD max is **18 ns** at 3.3 V against the
+**31.25 µs** CLKIN period = **0.058 % of one cycle**. Pulse-width distortion, the number
+that actually matters, is **7 ns max** → duty shifts 50 % → 50.022 %.
 
 ### WARNING: Edge rate - `R52`/`C51` are mandatory, not optional
 
-ISO776x output rise/fall at 3.3 V is **1 ns typ, 3 ns max**. ICM-42688-P version 1.6 **§3.7**
-specifies `tRiseRTC` **minimum 5 ns**. The isolator drives the IMU's CLKIN **1.7-5× faster
-than its specified floor**, so the edge must be slowed at the IMU end:
+ISO676x-Q1 output rise/fall at 3.3 V is **3.2 ns max** (`SLLSFK2C` §6.18; predecessor ISO776x was 1 ns typ, 3 ns max). ICM-42688-P version 1.6 **§3.7**
+specifies `tRiseRTC` **minimum 5 ns**. The isolator drives the IMU's CLKIN faster
+than its specified floor, so the edge must be slowed at the IMU end:
 
 ```
 U7.6 ──[ R52 1 kΩ ]──┬── U8.9  (IMU CLKIN)

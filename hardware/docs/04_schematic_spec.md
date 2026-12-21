@@ -267,24 +267,13 @@ Requirement: **≥7 forward + ≥3 reverse channels, 3.3 V both sides, reinforce
 | ISO → HOST (3) | `DOUT`, `nDRDY`, **`CLK_32K`** |
 
 **Selected (updated 2026-12-21): `U6` = ISO6761FQDWRQ1 (5F/1R), `U7` = ISO6762FQDWRQ1 (4F/2R), pin-for-pin drop-in AEC-Q100 replacements for ISO7761F-DW / ISO7762F-DW (SLLSFK2C; same DW-16 package, > 8 mm creepage, F fail-safe low, 5,000 Vrms, 2 MOPP at 250 Vrms).**
-Reinforced per DIN EN IEC 60747-17, **5000 V_RMS in the DW package**, the DBQ (SSOP)
-variant of the same die is 3000 V_RMS and is **not** a substitute for a patient-connected
-barrier. The **F suffix** defaults outputs LOW on power/signal loss, which satisfies ADS1299
-§11.1 in silicon. Full pin map: `05_netlist_table.md` §9; reasoning: `11_part_selection.md`
-§2. Datasheet: SLLSER1H Rev H (`DATASHEETS.md`).
+Reinforced per DIN EN IEC 60747-17, **5000 V_RMS in the DW-16 package** (`SLLSFK2C` Rev C; `> 8 mm` creepage and clearance; DBQ-16 SSOP variants of the predecessor ISO776x family are 3000 V_RMS and are **not** substitutes for a patient-connected barrier). The **F suffix** defaults outputs LOW on power/signal loss, which satisfies ADS1299 §11.1 in silicon. Full pin map: `05_netlist_table.md` §9; reasoning: `11_part_selection.md` §2. Datasheet: TI **SLLSFK2C** Rev C (historical baseline: SLLSER1H Rev H, `DATASHEETS.md`).
 
 **Key spec to check when selecting:** pulse-width distortion, not propagation delay. Delay
 is a fixed offset that calibrates out; distortion on the 32.000 kHz channel directly
-corrupts the IMU's clock. For the selected part: t_PD **18.5 ns max** and PWD **5.9 ns max**
-at 3.3 V, against a **31.25 µs** CLKIN period (2.048 MHz ÷ 64 = 32.000 kHz), 0.059 % and
-0.019 % respectively.
+corrupts the IMU's clock. For the selected ISO676x-Q1 part at 3.3 V (`SLLSFK2C` §6.18): t_PD **11 ns typ, 18 ns max** and PWD **7 ns max**, against a **31.25 µs** CLKIN period (2.048 MHz ÷ 64 = 32.000 kHz), 0.058 % and 0.022 % respectively.
 
-> WARNING: **Edge rate.** ISO776x output rise/fall is **1 ns typ, 3 ns max**; ICM-42688-P
-> version 1.6 §3.7 specifies `tRiseRTC` **minimum 5 ns**. Unfiltered, the isolator would
-> drive the IMU's CLKIN 1.7-5× faster than its floor. `R52` (1 kΩ) + `C51` (22 pF) at the
-> **IMU end** slows the edge to ~48 ns. On the board `C51` sits 1.1 mm from `U8.9` and `R52`
-> between the two parts (7.5 mm from `U8.9`, 9.3 mm from `U7.6`, pad centre to pad centre).
-> See `11_part_selection.md` §6.
+> WARNING: **Edge rate.** ISO676x-Q1 output rise/fall at 3.3 V is **3.2 ns max** (`SLLSFK2C` §6.18; predecessor ISO776x was 1 ns typ, 3 ns max); ICM-42688-P version 1.6 §3.7 specifies `tRiseRTC` **minimum 5 ns**. Unfiltered, the isolator would drive the IMU's CLKIN faster than its minimum edge-time floor. `R52` (1 kΩ) + `C51` (22 pF) at the **IMU end** slows the edge to ~48 ns. On the board `C51` sits 1.1 mm from `U8.9` and `R52` between the two parts (7.5 mm from `U8.9`, 9.3 mm from `U7.6`, pad centre to pad centre). See `11_part_selection.md` §6.
 
 ### Barrier keep-out - binding layout rule
 
@@ -292,8 +281,8 @@ at 3.3 V, against a **31.25 µs** CLKIN period (2.048 MHz ÷ 64 = 32.000 kHz), 0
 connection.**
 
 The parts supply the isolation (data-sheet ratings): `U2` **XP Power IMB0105S12** is
-reinforced, 4 kVAC for 60 s, **2 x MOPP at 300 Vrms**; `U6`/`U7` **ISO7761FDW / ISO7762FDW**
-are reinforced per DIN EN IEC 60747-17 in the **DW** body. **A PCB layout can throw all of
+reinforced, 4 kVAC for 60 s, **2 x MOPP at 300 Vrms**; `U6`/`U7` **ISO6761FQDWRQ1 / ISO6762FQDWRQ1**
+are reinforced per DIN EN IEC 60747-17 (VDE 0884-17) and rated 2 MOPP at 250 Vrms (CSA IEC 60601-1) in the **DW-16** body. **A PCB layout can throw all of
 that away.**
 
 ```
@@ -339,7 +328,7 @@ that away.**
 
 | Part | Source | Creepage | Clearance |
 |---|---|---|---|
-| `U6`/`U7` ISO7761F/ISO7762F **DW-16** | SLLSER1H Rev H §5.6 | **> 8 mm** | **> 8 mm** |
+| `U6`/`U7` ISO6761FQDWRQ1 / ISO6762FQDWRQ1 **DW-16** | SLLSFK2C Rev C | **> 8 mm** | **> 8 mm** |
 | *(ISO776x **DBQ-16**, contrast)* | SLLSER1H Rev H §5.6 | > 3.7 mm | > 3.7 mm |
 | `U2` IMB0105S12 | XP Power IMB01 data sheet, 30 April 2026, p. 2 | not stated | not stated |
 

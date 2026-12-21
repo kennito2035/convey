@@ -458,7 +458,7 @@ An IMU on the same SPI bus would normally share MISO with the ADC, using its own
 
 Bus sharing relies on a de-selected slave releasing MISO to high-impedance. The ADS1299 does
 that correctly. But its `DOUT` reaches the host **through the isolation barrier**, and the
-**ISO7762 has no output-enable**, its pin list is only `INx`, `OUTx`, `VCC1/2`, `GND1/2`.
+**ISO6762F-Q1 (like the baseline ISO7762) has no output-enable**, its pin list is only `INx`, `OUTx`, `VCC1/2`, `GND1/2`.
 Its output is push-pull and **drives continuously whenever it is powered**, regardless of
 what the ADS1299 is doing.
 

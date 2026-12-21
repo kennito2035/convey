@@ -2,7 +2,7 @@
 
 **An open, patient-isolated, 8-channel biosignal acquisition board (EEG · surface EMG · ECG)**
 
-Independent open-hardware project · Hardware Rev 53 · KiCad 10 · Report state: 16 December 2026
+Independent open-hardware project · Hardware Rev 53 · KiCad 10 · Report state: 21 December 2026
 
 > **Read this first.** CONVEY is a complete design that passes its automated checks and has **not
 > been fabricated**: no board has been built, powered or measured. Every performance figure in this
@@ -420,7 +420,7 @@ an estimate. PCB fabrication plus SMT assembly plus shipping to the Philippines 
 - Check with a real JST ZH plug that it cannot seat, even partly, on the JST PH power header J5.
 - Confirm the electrode positions of the chosen montage on a real face.
 - In the assembly preview, check pin 1 of D1 to D5 (and the other polarity marks listed in the ordering README).
-- Have nylon screws, standoffs and washers for the mounting holes, at least H3/H4.
+- Have non-conductive nylon mounting hardware for `H1` to `H4` (nylon M3 standoffs/screws/washers for open bench mounting, or PA66 nylon M2.5 pan-head screws and optional 0.80 mm nylon washers for enclosure inserts; never metal hardware linking host-side and patient-side holes).
 
 **What only a built board can confirm**, and what is on the board for it:
 

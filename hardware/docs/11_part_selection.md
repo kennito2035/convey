@@ -20,7 +20,7 @@ below is taken from the data sheet of the part.
 
 | Block | Part | Status | Pins |
 |---|---|---|---|
-| Digital isolators `U6`, `U7` | **ISO7761F-DW + ISO7762F-DW** | **SELECTED** | Read - §2 |
+| Digital isolators `U6`, `U7` | **ISO6761FQDWRQ1 + ISO6762FQDWRQ1** | **SELECTED** (updated 2026-12-21; pin-for-pin drop-in for ISO7761F-DW + ISO7762F-DW) | Read - §2 |
 | Electrode TVS `D1`-`D5` | **TPD4E1B06-DRL** | **SELECTED** | Read - §3 |
 | Isolated LDOs `U3`, `U4` | **TPS7A4901-DGN ×2** | **SELECTED** | Read - §4 |
 | Isolated DC-DC `U2` | **XP Power IMB0105S12** | **SELECTED** | Read - §5 |
@@ -41,51 +41,48 @@ From `05_netlist_table.md`: **7 forward** (host → isolated) and **3 reverse**.
 
 ---
 
-## 2. Digital isolators - ISO7761F + ISO7762F
+## 2. Digital isolators - ISO6761FQDWRQ1 + ISO6762FQDWRQ1
 
-**Source:** TI **SLLSER1H**, ISO776x, Rev H (`DATASHEETS.md`).
+**Source:** TI **SLLSFK2C**, ISO676x-Q1, Rev C (updated 2026-12-21 to stocked JLCPCB Extended parts replacing out-of-stock ISO7761FDWR / ISO7762FDWR; historical baseline TI SLLSER1H Rev H, `DATASHEETS.md`).
 
 ### Why this pair
 
-The ISO776x family is one die with four pin-out variants. Decoded from the Rev H pin table
-(pins 1-8 = side 1, pins 9-16 = side 2):
+The ISO676x-Q1 family shares the same 16-pin DW channel-direction mapping as the ISO776x family (pins 1-8 = side 1, pins 9-16 = side 2):
 
 | Device | Forward | Reverse |
 |---|---|---|
-| ISO7760 | 6 | 0 |
-| **ISO7761** | **5** | **1** |
-| **ISO7762** | **4** | **2** |
-| ISO7763 | 3 | 3 |
+| ISO6760-Q1 | 6 | 0 |
+| **ISO6761-Q1** | **5** | **1** |
+| **ISO6762-Q1** | **4** | **2** |
+| ISO6763-Q1 | 3 | 3 |
 
-**ISO7761 (5F/1R) + ISO7762 (4F/2R) = 9 forward + 3 reverse.** Covers 7F + 3R with two
+**ISO6761F-Q1 (5F/1R) + ISO6762F-Q1 (4F/2R) = 9 forward + 3 reverse.** Covers 7F + 3R with two
 forward channels spare and reverse exactly filled.
 
 ### Verified against requirements
 
-| Requirement | Datasheet | Verdict |
+| Requirement | Datasheet (`SLLSFK2C` Rev C) | Verdict |
 |---|---|---|
-| Reinforced | *"Reinforced insulation per DIN EN IEC 60747-17"*; up to 5000 V_RMS | PASS **use DW (SOIC-16) = 5000 V_RMS**; DBQ (SSOP-16) is 3000 V_RMS |
-| 3.3 V both sides | §5.16 characterises V_CC1 = V_CC2 = 3.3 V ±10 % | PASS |
-| Propagation delay | **6 / 12 / 18.5 ns** (min/typ/max) at 3.3 V | PASS 18.5 ns = **0.059 %** of the 31.25 µs CLKIN period |
-| Pulse-width distortion | **0.5 ns typ, 5.9 ns max** | PASS duty shifts 50 % → 50.019 % worst case |
-| Channel-to-channel skew | 4.4 ns | PASS |
+| Reinforced | *"Reinforced insulation per DIN EN IEC 60747-17 (VDE 0884-17)"*; **5000 V_RMS** UL 1577, **2 MOPP at 250 Vrms** (CSA IEC 60601-1), > 8 mm creepage/clearance in **DW-16** | PASS **use DW-16 (`ISO6761FQDWRQ1` / `ISO6762FQDWRQ1`)** |
+| 3.3 V both sides | §6.11 and §6.18 characterise V_CC1 = V_CC2 = 3.3 V ±10 % (steady rails sit inside 2.25-5.5 V) | PASS (scope 1.05-2.25 V ramp at bring-up Step 1 per Table 8-2 note 2) |
+| Propagation delay | **11 ns typ, 18 ns max** at 3.3 V (§6.18) | PASS 18 ns = **0.058 %** of the 31.25 µs CLKIN period |
+| Pulse-width distortion | **7 ns max** at 3.3 V (§6.18) | PASS duty shifts 50 % → 50.022 % worst case |
+| Channel-to-channel skew | **6 ns max** at 3.3 V (§6.18) | PASS |
 
 ### The F suffix is not optional
 
-*"the default output is high for devices without suffix F and low for devices with suffix
-F"*, with default-output delay t_DO = **0.2 µs typ / 0.3 µs max** after V_CC falls below
-1.7 V.
+For ISO676x-Q1 devices, default output is high without suffix F and **low with suffix F** (Table 8-1), with default-output delay t_DO = **0.1 µs typ / 0.3 µs max** after V_CC falls below 1.2 V (§6.18).
 
 ADS1299 §11.1 requires *"Before device power up, all digital and analog inputs must be
 low."* **The F variants deliver that in silicon.** `R44`-`R49` (10 kΩ pull-downs on the
-isolated side) cover the window before the isolator's own supply is valid, but the F suffix
+isolated side) cover the window before the isolator's own supply is valid (including the ISO676x-Q1 1.05 to 2.25 V ramp window), and the F suffix
 removes the failure mode where a powered host drives a floating barrier high.
 
-### Pin map - read from SLLSER1H Rev H, Table 4-1
+### Pin map - identical for ISO676x-Q1 (`SLLSFK2C`) and ISO776x (`SLLSER1H`)
 
 Both parts, 16-pin: `VCC1` = 1, `GND1` = 8, `GND2` = 9, `VCC2` = 16.
 
-| Channel | ISO7761 IN | ISO7761 OUT | ISO7762 IN | ISO7762 OUT |
+| Channel | ISO6761-Q1 IN | ISO6761-Q1 OUT | ISO6762-Q1 IN | ISO6762-Q1 OUT |
 |---|---|---|---|---|
 | A | 2 | 15 | 2 | 15 |
 | B | 3 | 14 | 3 | 14 |
@@ -100,10 +97,10 @@ Bold = reverse channel (input on side 2, output on side 1).
 
 | Part | Channel | Signal | Direction |
 |---|---|---|---|
-| `U6` ISO7761F | A-E | `SPI_SCLK`, `SPI_DIN`, `nCS`, `nRESET`, `nPWDN` | forward |
-| `U6` ISO7761F | F | `nDRDY` | reverse |
-| `U7` ISO7762F | A-D | `START`, `CLKSEL`, *(2 spare, inputs tied to `GND_HOST`)* | forward |
-| `U7` ISO7762F | E, F | **`CLK_32K`**, `SPI_DOUT` | reverse |
+| `U6` ISO6761FQDWRQ1 | A-E | `SPI_SCLK`, `SPI_DIN`, `nCS`, `nRESET`, `nPWDN` | forward |
+| `U6` ISO6761FQDWRQ1 | F | `nDRDY` | reverse |
+| `U7` ISO6762FQDWRQ1 | A-D | `START`, `CLKSEL`, *(2 spare, inputs tied to `GND_HOST`)* | forward |
+| `U7` ISO6762FQDWRQ1 | E, F | **`CLK_32K`**, `SPI_DOUT` | reverse |
 
 > `CLK_32K` is on `U7` channel E and `SPI_DOUT` on F, adjacent: a continuously toggling
 > 32 kHz channel next to the SPI return path is the one crosstalk case worth watching, and
@@ -289,11 +286,11 @@ load is known only on the built board. LDO dissipation rises with the input: at 
 
 | Source | Parameter | Value |
 |---|---|---|
-| ISO776x SLLSER1H §5.16 (3.3 V) | Output rise time `tr`, fall time `tf` | **1 ns typ, 3 ns max** |
+| ISO676x-Q1 SLLSFK2C §6.18 (3.3 V) | Output rise time `tr`, fall time `tf` | **3.2 ns max** (baseline ISO776x: 1 ns typ, 3 ns max) |
 | ICM-42688-P version 1.6 **§3.7** | `tRiseRTC`, RTC clock rise time | **min 5 ns**, max 500 ns |
 
 `CLK_32K` crosses the barrier **ISO → HOST** and lands directly on the IMU's CLKIN pin
-(`U8` is on the host side). **The isolator's edge is 1.7-5× faster than the IMU's specified
+(`U8` is on the host side). **The isolator's edge is faster than the IMU's specified
 minimum.** The 5 ns figure is a *minimum*, not a maximum, TI/InvenSense are specifying a
 floor on edge rate, and driving it faster is out-of-spec operation.
 
@@ -305,7 +302,7 @@ Everything else on that path passes: `tHIGHRTC` needs ≥ 1 µs and gets 15.625 
 Slow the edge at the **IMU end** of the net:
 
 ```
-U7.6 (ISO7762 OUTE) ──[ R52 1 kΩ ]──┬── U8.9  (IMU CLKIN)
+U7.6 (ISO6762F-Q1 OUTE) ──[ R52 1 kΩ ]──┬── U8.9  (IMU CLKIN)
                                     │
                                   [ C51 22 pF ]
                                     │

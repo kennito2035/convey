@@ -174,8 +174,7 @@ gerbers and the job file) and the netlist `hardware/kicad/CONVEY.net` (156 compo
    - `verify_gerber_barrier.py`: expect `BARRIER ON THE PLOTS: CLEAN`.
    - `check_tvs_inline.py CONVEY.kicad_pcb`: expect `RESULT: PASS (19 of 19 lines in line ...)`, every
      patient line passes through its TVS pad before its series resistor.
-3. LCSC numbers and stock re-verified in the JLCPCB preview (`U6`/`U7` bought in full through global
-   sourcing; no substitute for `C64`/`C65`/`C66`), and the IMB0105S12 for `U2` on hand.
+3. LCSC numbers and stock re-verified in the JLCPCB preview (`U6` `C5216367` and `U7` `C5216383` stocked Extended parts; no substitute for `C64`/`C65`/`C66`), and the IMB0105S12 for `U2` on hand.
 4. The quote tool accepts Standard assembly (black mask + ENIG), with rails on the left and right
    edges if it requires them (see "Edge rails" above); otherwise use the fallback above.
 5. ZHR-2 plug test on a PH header done: it must not seat, even partly.
@@ -187,7 +186,7 @@ gerbers and the job file) and the netlist `hardware/kicad/CONVEY.net` (156 compo
    (calculated, the three limits added). Murata's typical curve gives 3.8 uF at 12.4 V and 3.1 uF at
    15 V; a 10 uF 25 V 0805 part keeps about 1.8 uF at 12.6 V (see `SOURCING_NOTES.md`).
 7. Pin 1 of `D1` to `D5` checked in the assembly preview (see the rotation review above).
-8. Nylon screws, standoffs and washers on hand for `H3`/`H4` (preferably all four holes).
+8. Non-conductive nylon mounting hardware on hand for `H1` to `H4` (nylon M3 standoffs/screws/washers for open bench mounting, or PA66 nylon M2.5 pan-head screws and optional 0.80 mm nylon washers matching enclosure inserts; never metal across the barrier).
 9. Host firmware: use the reference firmware in [`firmware/`](../../firmware/README.md) or one that
    follows the same rules (power-up wait, clock and lead-off limits, bias cutoff). It reports
    `CONVEY-ACQ-3.0.0-M8` by default (`CONVEY-ACQ-3.0.0-B8` for `-DCONVEY_BIPOLAR_FIXTURE`); it passed

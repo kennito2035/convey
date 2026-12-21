@@ -164,6 +164,7 @@ set to 1.5 times the measured time from `nPWDN` release to 1.1 V. The `U10` supe
 | **V(VCAP1) rise to 1.1 V** | scope it from the `nPWDN` release (expect a time of the order of a second, not milliseconds) | **must exceed 1.1 V before RESET is released**; record the time for the firmware wait |
 | VCAP2, VCAP3, VCAP4 DC | DMM at `C16`, `C17`/`C18`, `C19` to AVSS, after the device is out of power-down | record the three values; a value near 0 V or near AVDD points at a missing or shorted capacitor |
 | LDO output stability | scope `AVDD_5V` at `U3` pin 1 and `DVDD_3V3` at `U4` pin 1, AC coupled, while switching a load step (for example `START`/`RDATAC` on and off) | no sustained ringing or oscillation. `C69`/`C70` (10 nF feed-forward across `R53`/`R55`, SBVS121E §9.1.4) are fitted, and `C11` (the `U4` output capacitor) returns to AVSS at `U4`. If an output rings, record it and repeat with that feed-forward capacitor removed: an experiment, not a known fix |
+| `ISO676x-Q1` isolator ramp (`U6`/`U7`) | scope `nPWDN_ISO` and `nRESET_ISO` on the isolated side during power-up ramp through 1.05 to 2.25 V (`SLLSFK2C` Table 8-2 note 2) | clean low state once `DVDD_3V3` crosses 2.25 V (well before `U10` enables `Y1` at 2.79 V and before firmware releases `nPWDN` after `RAILS_SETTLE_MS`) |
 | `V_ISO_IN` with the ADS1299 running | DMM and scope across `C48`, as in Step 0c item 2 | about 12 V, steady ripple; record both readings (Step 0c item 4) |
 | VREFP − VREFN | - | see Step 3 |
 
@@ -219,7 +220,7 @@ short, `0x51`, or physically short each pair) so anything recorded is board nois
 | 1 | Record 30 s, board completely still. This is the noise floor | Flat; matches the Step 4 noise figure | - |
 | 2 | **Tap the PCB firmly near `C15`** with a fingernail, ~10 taps | No visible transient above the floor | Sharp spikes time-locked to each tap ⇒ **piezoelectric coupling confirmed** |
 | 3 | Flex the board gently by hand (do not crack it) | No baseline shift | Baseline steps with flex |
-| 4 | Mount on a head, record 30 s of **silent** articulation of the target vocabulary | Nothing above the floor on shorted inputs | Movement-correlated artifact ⇒ **the failure mode that matters** |
+| 4 | Mount on an isolated mechanical vibration fixture (hold all human/head mounting until independent electrical safety review), record 30 s of simulated motion on shorted inputs | Nothing above the floor on shorted inputs | Movement-correlated artifact ⇒ **the failure mode that matters** |
 
 **Test 4 is the one that decides it.** Tests 2 and 3 are more severe than real use; passing 2
 and 3 means 4 will pass. If 2 fails but 4 is clean, the coupling is acceptable for this application -
@@ -372,21 +373,23 @@ thermometer.
 
 ---
 
-## Step 7 - Lead-off detection
+## Step 7 - Lead-off detection (optional fixture check; disabled in default M8)
+
+> **Rev 53 M8 note:** Default `CONVEY-ACQ-3.0.0-M8` keeps `LOFF_SENSP = 0x00` and `LOFF_SENSN = 0x00` (active lead-off disabled, `MISC1 = 0x20` for shared `SRB1`). Run the register test below only on an isolated bench fixture with dummy loads when characterizing the comparator hardware itself; keep all human connections on hold until independent electrical safety review.
 
 ```
 WREG LOFF     0x04     // COMP_TH=000 (95%/5%), ILEAD_OFF=01 (24 nA), FLEAD_OFF=00 (DC)
 WREG CONFIG4  0x02     // PD_LOFF_COMP=1, enable comparators
 WREG LOFF_SENSP 0xFF
-WREG LOFF_SENSN 0xFF
+WREG LOFF_SENSN 0xFF   // bipolar B8 fixture only; keep 0x00 in M8 (SRB1) mode
 WREG CHnSET   0x50     // normal electrode input, gain 12
 ```
 
 | Condition | `LOFF_STATP` / `LOFF_STATN` | Verdict |
 |---|---|---|
-| No electrodes connected | **all bits set** | PASS |
-| All electrodes on skin, good prep | **all bits clear** | PASS |
-| One electrode lifted | only that channel's bit sets | PASS - proves per-channel resolution |
+| No fixture leads connected | **all bits set** | PASS |
+| All fixture dummy loads connected | **all bits clear** | PASS |
+| One fixture lead opened | only that channel's bit sets | PASS - proves per-channel resolution |
 | Bits stay clear with nothing connected | **FAIL** - comparators not enabled, or `CONFIG4` not written |
 | Bits stay set with good contact | Check skin prep and gel before suspecting the board; then check the 5.11 kΩ series resistors |
 
@@ -402,7 +405,9 @@ bias amplifier, not after.
 
 ---
 
-## Step 8 - Full-path measurement with electrodes
+## Step 8 - Full-path measurement on an isolated fixture (hold all human connections)
+
+> **Rev 53 M8 hold:** Earlier on-skin checks in Steps 8 and 8B are superseded until independent electrical safety review and commissioning pass. Run full-path checks on an isolated disconnected fixture with calibrated stimulus and representative source impedances first. For default M8 (`CONVEY-ACQ-3.0.0-M8`), write `MISC1 = 0x20` (`SRB1`), `BIAS_SENSP = 0xFF`, and `BIAS_SENSN = 0x00` (P-only bias sensing is a bench hypothesis); use `MISC1 = 0x00` and `BIAS_SENSN = 0xFF` only for a separate `-DCONVEY_BIPOLAR_FIXTURE` B8 comparison.
 
 The first measurement that exercises the TVS, the 5.11 kΩ series resistors, the RC network (4.7 nF
 across each input pair, 470 pF from each input to AVSS) and the bias loop together. On every one of
@@ -410,8 +415,9 @@ the 19 patient lines the TVS pad sits between the connector pin and the series r
 
 ```
 WREG CONFIG3 0xEC      // internal ref + BIASREF_INT=1 + PD_BIAS=1 (bias amp ON)
-WREG BIAS_SENSP <active channel mask>
-WREG BIAS_SENSN <active channel mask>
+WREG MISC1   0x20      // M8 default: shared SRB1 reference (0x00 for B8 bipolar fixture)
+WREG BIAS_SENSP 0xFF   // active P channel mask
+WREG BIAS_SENSN 0x00   // M8 P-only bias hypothesis (0xFF for B8 bipolar fixture)
 WREG CHnSET  0x50      // normal input, gain 12
 ```
 
@@ -429,11 +435,7 @@ WREG CHnSET  0x50      // normal input, gain 12
 | Bias fault cutoff | with the bias amplifier on, lift one electrode so that its channel goes to the rail: the firmware must switch the bias amplifier off (`PD_BIAS = 0`) | **Required before any use on a person.** With `R18` = 5.11 kΩ a single fault can drive up to about 1 mA of DC through the patient (5 V across 5.11 kΩ, design estimate; less through real skin). The firmware cutoff is the mitigation: a channel at 99 % of full scale or more for 250 ms, see [`firmware/README.md`](../../firmware/README.md) |
 | BIASREF at `TP4` | DMM from `TP4` (x 117.8, y 84.2, beside `U1`, silk `B_REF`) to AVSS | record the value. With `BIASREF_INT = 1` the bias reference is generated inside the ADS1299 as (AVDD + AVSS)/2 (SBAS499C, CONFIG3 bit 3) and the `BIASREF` pin is not used. `TP4` gives probe access to that pin; `C45` (unfitted, 100 nF to AVSS) is the footprint for an external-reference experiment |
 
-**SRB inputs and `C72`/`C73`.** Bipolar sEMG does not use SRB1 or SRB2. When SRB1 or SRB2 is used as a
-reference input (the EEG preset of the reference firmware uses SRB1), fit `C72` (SRB1 to AVSS, at
-x 105.0, y 91.7, beside `R19`) or `C73` (SRB2 to AVSS, at x 105.0, y 97.6, beside `R20`) with 470 pF C0G
-0402, the same value as the channel input capacitors `C29` to `C44`, so that the reference input is
-filtered like the channel inputs.
+**SRB inputs and `C72`/`C73`.** Bipolar B8 sEMG does not use SRB1 or SRB2, whereas **default Rev 53 M8 (`CONVEY-ACQ-3.0.0-M8`, `MISC1 = 0x20`) and the EEG preset both use `SRB1` (`J4.1` via `R19`) as the shared reference input**. Both `C72` (SRB1 to AVSS, at x 105.0, y 91.7, beside `R19`) and `C73` (SRB2 to AVSS, at x 105.0, y 97.6, beside `R20`) ship unfitted. Leave `C72` unfitted for baseline M8 fixture characterization with unequal source impedances, then evaluate fitting 470 pF C0G 0402 on `C72` (matching `C29` to `C44`) as a controlled bench experiment and log the choice before freezing the configuration.
 
 ---
 
@@ -521,7 +523,7 @@ Once Steps 0-9 pass, stamp and freeze:
 
 1. Firmware reports `CONVEY-ACQ-3.0.0-M8` by default (`CONVEY-ACQ-3.0.0-B8` for `-DCONVEY_BIPOLAR_FIXTURE`) to a `VERSION` command.
 2. Every recording header carries that string plus the register dump actually in force.
-3. Photograph the harness on the subject and record electrode positions.
+3. Photograph the fixture or harness setup and record all assembly, firmware, and lead identifiers (do not connect to a person until independent electrical safety review and commissioning pass).
 4. **From this point the `major`-class parameters in [`08_acquisition_contract.md`](08_acquisition_contract.md) §9 are
    frozen.** Changing one means recollecting the corpus. Fitting `C71` to `C73` changes the bias loop
    or the reference-input network, so settle Steps 8 and 8B before this freeze.
@@ -535,7 +537,7 @@ Once Steps 0-9 pass, stamp and freeze:
   clock chain, DRDY, LDO outputs and bias-loop stability
 - Ag/AgCl electrodes and conductive gel
 - A host running the acquisition firmware with raw-frame logging
-- Nylon M3 screws, standoffs and washers (Step 0) and a JST ZH plug for the `J5` check (Step 0b)
+- Non-conductive nylon mounting hardware for the 3.2 mm NPTH `H1` to `H4` holes (nylon M3 screws, standoffs and washers for open bench mounting, or PA66 nylon M2.5 pan-head screws and optional 0.80 mm nylon washers matching M2.5 enclosure inserts; never use metal hardware across the barrier) and a genuine JST `ZHR-2` plug for the `J5` non-mating check (Step 0b)
 - A bench supply with an adjustable current limit (300 mA for power-up, 0.8 A for the one
   short-circuit row of Step 0b)
 - C0G 0402 capacitors for the tuning footprints: 1 nF, 2.2 nF and 3.3 nF (`C71`), 470 pF (`C72`,
