@@ -1,3 +1,5 @@
+> [Rev 53 M8 acquisition contract](08_acquisition_contract.md): The default M8 firmware uses eight positive inputs, shared SRB1 and separate BIAS, with a 1 kHz IMU target and active lead-off disabled. This supersedes old acquisition defaults and body tests. Fixtures only until independent electrical safety review.
+
 # CONVEY Board Bring-Up Plan
 
 > **Design document, written before the board exists.** It uses facial sEMG as its worked use
@@ -517,7 +519,7 @@ that removes the ringing.
 
 Once Steps 0-9 pass, stamp and freeze:
 
-1. Firmware reports `CONVEY-ACQ-2.0.0-A` to a `VERSION` command.
+1. Firmware reports `CONVEY-ACQ-3.0.0-M8` by default (`CONVEY-ACQ-3.0.0-B8` for `-DCONVEY_BIPOLAR_FIXTURE`) to a `VERSION` command.
 2. Every recording header carries that string plus the register dump actually in force.
 3. Photograph the harness on the subject and record electrode positions.
 4. **From this point the `major`-class parameters in [`08_acquisition_contract.md`](08_acquisition_contract.md) §9 are

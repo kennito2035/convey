@@ -24,7 +24,7 @@
 //   - DRDY watchdog: no frame for 8 frame periods stops acquisition and powers the ADC down
 //   - IMU clock watchdog: reports when the IMU timestamp counter stops following 32 kHz
 //  Serial commands (single characters):
-//   n  normal electrode input, gain 12, 4 kSPS (sEMG/ECG default)     e  EEG preset: gain 24, 250 SPS, SRB1
+//   n  M8 sEMG, gain 12, 4 kSPS, SRB1 (isolated fixture only)     e  EEG preset: gain 24, 250 SPS, SRB1
 //   s  shorted-input noise test (bring-up Step 4)                    t  internal test signal (Step 5)
 //   c  CSV output (default)   b  binary output   r  dump ADS registers   i  IMU WHO_AM_I + sample
 //   v  version (the word VERSION works too)   a  re-arm the bias amplifier after a cutoff   h  help
@@ -43,7 +43,14 @@
 // network is a MAJOR field: this board has 5.11 k per leg, 4.7 nF differential, 470 pF common
 // mode, so data from this build must not be mixed with CONVEY-ACQ-1.x data. Copy this string into the header
 // of every recording.
-static const char VERSION[] = "CONVEY-ACQ-2.0.0-A";
+// Separate builds prevent an accidental live montage change via the serial port.
+#ifdef CONVEY_BIPOLAR_FIXTURE
+static const char VERSION[] = "CONVEY-ACQ-3.0.0-B8";
+static const char NORMAL_NAME[] = "B8 bipolar gain12 4kSPS";
+#else
+static const char VERSION[] = "CONVEY-ACQ-3.0.0-M8";
+static const char NORMAL_NAME[] = "M8 SRB1 gain12 4kSPS";
+#endif
 
 // ---- safety settings: change them here and nowhere else ----
 // Bias cutoff (rule 4). A channel counts as "at the rail" at 99 % of full scale.
@@ -84,27 +91,38 @@ static uint8_t ring[RING][ads::FRAME_BYTES];
 static volatile uint16_t head = 0, tail = 0;
 static volatile uint32_t drdy_count = 0, drdy_rejected = 0, overrun = 0;
 static volatile uint32_t last_edge_us = 0, holdoff_us = DRDY_HOLDOFF_MAX_US;
-static volatile bool drdy_flag = false;
+// Single producer (ISR). Capture the accepted edge index before SPI and retain it in the ring.
+static uint32_t consumed_edge = 0;
+static uint16_t edge_seq[RING];
 
 // Rule 9: a ringing DRDY edge must not be taken for two frames.
 void IRAM_ATTR on_drdy() {
   uint32_t t = (uint32_t)esp_timer_get_time();
   if ((uint32_t)(t - last_edge_us) < holdoff_us) { drdy_rejected = drdy_rejected + 1; return; }
   last_edge_us = t;
-  drdy_flag = true;
   drdy_count = drdy_count + 1;
 }
 
-static ads::Settings cfg;
-static const char* cfg_name = "normal gain12 4kSPS";
+// Rev 53 M8 bench profile. J2 P inputs only, J4.1 SRB1 and separate J3.1 bias.
+// Do not duplicate the shared reference eight times in the feedback sum.
+static ads::Settings normal_settings() {
+  ads::Settings s;
+#ifndef CONVEY_BIPOLAR_FIXTURE
+  s.misc1 = ads::MISC1_SRB1;
+  s.bias_sensn = 0;
+#endif
+  return s;
+}
+static ads::Settings cfg = normal_settings();
+static const char* cfg_name = NORMAL_NAME;
 static Fault fault = F_NONE;
 static bool acquiring = false;
 static bool binary = false;
 static bool imu_ok = false, imu_rtc = false;
 static bool bias_on = false, bias_locked = false;
-static uint16_t seq = 0;
 static int gain = 12;
 static uint32_t period_us = 250, wd_limit_us = 2000, wd_arm_us = 0;
+static bool wd_armed = false;
 static uint32_t frames_read = 0, bad_status = 0, tx_dropped = 0;
 static uint32_t last_rate_us = 0, last_rate_count = 0, last_fault_msg_ms = 0;
 static uint32_t rail_acc_us[8], rail_last_us = 0, bad_run = 0;
@@ -135,7 +153,7 @@ static void lock_store(bool v) { nvs.begin("convey", false); nvs.putBool("bias_l
 static void acq_stop() {
   detachInterrupt(digitalPinToInterrupt(PIN_DRDY));     // rule 6: no DRDY interrupt outside acquisition
   acquiring = false;
-  drdy_flag = false;
+  consumed_edge = drdy_count;
   ads::stop_continuous();
 }
 
@@ -153,7 +171,7 @@ static void acq_start() {
   uint32_t now = now_us();
   rail_last_us = now;
   last_edge_us = now;
-  wd_arm_us = now + DRDY_START_GRACE_US;
+  wd_armed = false; wd_arm_us = now + DRDY_START_GRACE_US;
   last_rate_us = now; last_rate_count = drdy_count;
   attachInterrupt(digitalPinToInterrupt(PIN_DRDY), on_drdy, FALLING);
   acquiring = true;
@@ -165,7 +183,7 @@ static void acq_start() {
 // §9.4.3), and the board may be without power, in which case no J1 line may stay high.
 static void enter_fault(Fault f, const char* detail) {
   detachInterrupt(digitalPinToInterrupt(PIN_DRDY));
-  acquiring = false; drdy_flag = false;
+  acquiring = false; consumed_edge = drdy_count;
   ads::power_down();
   spi.end();
   j1_all_safe();
@@ -184,7 +202,7 @@ static void bias_cutoff(int ch, int32_t code) {
   ads::resume_continuous();
   lock_store(true);                      // after the amplifier is off: the flash write takes milliseconds
   uint32_t now = now_us();
-  last_edge_us = now; wd_arm_us = now + DRDY_START_GRACE_US;
+  last_edge_us = now; wd_armed = false; wd_arm_us = now + DRDY_START_GRACE_US;
   Serial.printf("\n# FAULT bias_cutoff: channel %d pinned at a rail (code %ld) for %lu ms. Bias amplifier OFF and locked. "
                 "Check the electrodes, then send 'a' to re-arm.\n", ch + 1, (long)code, (unsigned long)(RAIL_STUCK_US / 1000));
 }
@@ -326,7 +344,12 @@ void setup() {
   }
 
   if (imu_present) {
-    imu::configure_100hz();
+    imu::configure_1khz();
+    if (imu::rreg(imu::REG_GYRO_CONFIG0) != imu::GYRO_CONFIG0_VALUE ||
+        imu::rreg(imu::REG_ACCEL_CONFIG0) != imu::ACCEL_CONFIG0_VALUE) {
+      enter_fault(F_CONFIG, "IMU range or 1 kHz ODR readback failed");
+      return;
+    }
     float hz = 0;
     imu_rtc = imu::enable_clkin_checked(&hz);        // rule 3: RTC mode only with a confirmed 32 kHz clock
     Serial.printf("# IMU clock: timestamp counter runs at %.0f counts/s -> %s\n", hz,
@@ -335,7 +358,7 @@ void setup() {
     imu_ok = true;
   }
 
-  apply("normal gain12 4kSPS");
+  apply(NORMAL_NAME);
   help();
 }
 
@@ -350,7 +373,7 @@ static void handle_command(char c) {
   }
   if (fault != F_NONE) return;            // nothing below may touch the board in the FAULT state
   switch (c) {
-    case 'n': cfg = ads::Settings{}; gain = 12; apply("normal gain12 4kSPS"); break;
+    case 'n': cfg = normal_settings(); gain = 12; apply(NORMAL_NAME); break;
     case 'e': cfg = ads::Settings{}; cfg.config1 = ads::CONFIG1_250SPS; cfg.chset = ads::CHSET_G24_NORMAL;
               cfg.misc1 = ads::MISC1_SRB1; gain = 24; apply("EEG gain24 250SPS SRB1"); break;
     case 's': cfg = ads::Settings{}; cfg.config3 = ads::CONFIG3_REF_ONLY; cfg.chset = ads::CHSET_G12_SHORT; gain = 12;
@@ -369,12 +392,12 @@ static void handle_command(char c) {
 }
 
 // Rule 6: once a second, latch the IMU timestamp counter and compare its rate with the host
-// clock. One short SPI transaction per ADC frame, started just after an IMU sample was read, so
-// the register bank is back at 0 long before the next IMU read (every 40th frame).
+// clock. Strobe immediately after an IMU read, use phases 1/2/3 to select/read/restore.
+// A sequence gap cancels a partial watch before any subsequent bank-0 sample read.
 static void imu_clock_watch(uint16_t phase) {
   switch (ts_step) {
     case 0:
-      if (phase == 5 && millis() - ts_last_ms >= 1000) {
+      if (phase == 0 && millis() - ts_last_ms >= 1000) {
         imu::tmst_strobe(); ts_cur_us = now_us(); ts_last_ms = millis(); ts_step = 1;
       }
       break;
@@ -413,8 +436,10 @@ void loop() {
   }
   if (!acquiring) return;
 
-  if (drdy_flag) {
-    drdy_flag = false;
+  const uint32_t edge = drdy_count;
+  if (edge != consumed_edge) {
+    consumed_edge = edge;
+    edge_seq[head] = (uint16_t)edge;
     uint16_t next = (head + 1) % RING;
     if (next == tail) { overrun = overrun + 1; tail = (tail + 1) % RING; }   // drop oldest
     if (ads::read_frame(ring[head])) {
@@ -429,15 +454,19 @@ void loop() {
     }
   }
 
-  // Drain one frame per loop iteration; read the IMU every 40th ADC frame (100 Hz at 4 kSPS)
+  // The stream uses the accepted DRDY index, including across bad ADS status and ring loss.
   if (tail != head) {
+    const uint16_t seq = edge_seq[tail];
     const uint8_t* f = ring[tail];
     tail = (tail + 1) % RING;
-    seq++;
     imu::Sample s{}; bool have_imu = false;
-    uint16_t phase = seq % 40;
+    const uint16_t phase = seq % 4;
+    if (ts_step && ts_step != phase) {
+      imu::select_bank(0);
+      ts_step = 0;
+    }
     if (imu_ok && phase == 0) have_imu = imu::read(s);
-    else if (imu_rtc) imu_clock_watch(phase);
+    if (imu_rtc) imu_clock_watch(phase);
 
     if (binary) {
       BinFrame bf; bf.seq = seq;
@@ -467,7 +496,10 @@ void loop() {
   // serial port cannot trip this by itself. Read the edge time first, then the clock.
   uint32_t last = last_edge_us;
   uint32_t now = now_us();
-  if ((int32_t)(now - wd_arm_us) >= 0 && (uint32_t)(now - last) > wd_limit_us) {
+  // Compare the deadline only during startup. A signed deadline check becomes
+  // negative again after 2^31 us, well within one paced recording.
+  if (!wd_armed && (int32_t)(now - wd_arm_us) >= 0) wd_armed = true;
+  if (wd_armed && (uint32_t)(now - last) > wd_limit_us) {
     bool unpowered = ads::lines_look_unpowered();
     enter_fault(unpowered ? F_ISO_UNPOWERED : F_DRDY_LOST, unpowered ? "" : "no DRDY edge for 8 frame periods");
     return;

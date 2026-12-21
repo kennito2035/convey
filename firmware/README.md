@@ -1,3 +1,5 @@
+> **Rev 53 training rig:** [M8 acquisition, wiring and safety hold](../hardware/docs/08_acquisition_contract.md) supersedes earlier acquisition defaults and all person-connected instructions including Steps 8 and 8B. Fixtures only. The rear enclosure is for data collection. The behind-ear product is future work.
+
 # CONVEY reference host firmware - ESP32-S3
 
 > **REFERENCE FIRMWARE, compiles, NOT tested on hardware.** The CONVEY board has not been
@@ -51,14 +53,14 @@ short (< 15 cm), 2 MHz SPI.
    connected" keeps the bias amplifier off. The shorted-input and test-signal modes always run
    with the bias amplifier off, because the cutoff cannot see the electrodes in those modes.
 6. **Configure**: `CONFIG3 0xEC` (internal reference + bias amplifier), 150 ms, `CONFIG1 0x92`
-   (4000 SPS), `CONFIG2 0xC0`, `CH1..8SET 0x50` (gain 12, normal input), `BIAS_SENSP/N 0xFF`,
-   `LOFF`, `MISC1` (SRB1 only in the EEG preset). The writes are guarded, see the next section.
-7. **IMU clock**: 100 Hz ODR, gyro ±500 dps (65.5 LSB per dps), accelerometer ±4 g (8192 LSB per g), low-noise mode, `TMST_CONFIG 0x39` (`TMST_RES = 1`, timestamp
+   (4000 SPS), `CONFIG2 0xC0`, `CH1..8SET 0x50` (gain 12, normal input), `M8 BIAS_SENSP/N 0xFF/0x00`,
+   `LOFF`, `MISC1` (0x20 in M8 or EEG, 0x00 for B8 or internal test). The writes are guarded, see the next section.
+7. **IMU clock**: 1000 Hz ODR, gyro ±500 dps (65.5 LSB per dps), accelerometer ±4 g (8192 LSB per g), low-noise mode, `TMST_CONFIG 0x39` (`TMST_RES = 1`, timestamp
    registers readable). RTC mode + pin 9 = CLKIN is switched on and the timestamp counter is
    measured against the host clock for 100 ms. 32 000 counts per second (±2 %) keeps RTC mode;
    anything else switches it off again and says so.
 8. **Stream**: `START` + `RDATAC`; the DRDY ISR flags a frame, the loop reads 27 bytes into a
-   64-deep ring; the IMU is read every 40th frame between ADC frames; output is CSV
+   64-deep ring; the IMU is read every fourth accepted edge in M8 or B8 between ADC frames; output is CSV
    (`seq, LOFF status, ch1..ch8 µV, [ax ay az gx gy gz]`) or a CRC-8 binary frame of 46 bytes.
 9. **Diagnostics**: once a second the DRDY rate (expect 4000 ± 1 Hz), frames not read,
    rejected edges, bad status words, overruns and frames dropped at the serial port. In binary
@@ -91,10 +93,7 @@ hold-off settings, `RAILS_SETTLE_MS`) are at the top of the sketch; the power-up
 
 ## Version
 
-The firmware answers `v` (or the word `VERSION`) with `# VERSION CONVEY-ACQ-2.0.0-A` and prints
-the same line at start-up. The major number is 2 because the input RC network of this board
-(5.11 kΩ per leg, 4.7 nF differential, 470 pF common mode) differs from the one that the 1.x
-configuration describes. Put the string in the header of every recording and do not mix 1.x and 2.x data.
+The default version at boot and on `v` is `CONVEY-ACQ-3.0.0-M8`. Normal mode measures eight P inputs against SRB1. A separate `-DCONVEY_BIPOLAR_FIXTURE` build reports `CONVEY-ACQ-3.0.0-B8` for eight local P/N pairs. Stamp every recording. Never pool profiles. Sequence advances on accepted DRDY edges and wraps at 65536. Use native USB CDC for 4 kSPS binary. Scheduled IMU reads do not carry hardware timestamps.
 
 Serial commands (921600 baud): `n` normal gain 12 / 4 kSPS · `e` EEG preset (gain 24, 250 SPS,
 SRB1) · `s` shorted-input noise test (Step 4; expect ≈ 0.65 µV_RMS ≈ 14.5 codes RMS) · `t` internal
@@ -108,7 +107,7 @@ line is `# IMUCLK locked`, `lost`, `unlocked` or `no_imu`:
 
 | Answer | Meaning |
 |---|---|
-| `locked` | The IMU runs from the board's 32 kHz clock, so its samples keep a fixed timing relation to the ADC. |
+| `locked` | The counter rate is consistent with the 32 kHz clock. Independently verify sample timing and freshness. |
 | `lost` | It was locked and the 32 kHz clock is no longer seen. |
 | `unlocked` | The 32 kHz clock was not confirmed at start-up; the IMU runs from its own oscillator. |
 | `no_imu` | The IMU did not answer, or the firmware is in the FAULT state. |
@@ -158,7 +157,9 @@ arduino-cli upload  --fqbn esp32:esp32:esp32s3:CDCOnBoot=cdc -p COM5 firmware/co
 In the Arduino IDE: Tools, USB CDC On Boot, Enabled. Leave the setting out (or Disabled) to get
 the UART port instead, for bring-up at a terminal.
 
-Build log (2026-12-13, esp32 core 3.3.12, `--warnings all`, zero warnings in the sketch, both builds):
+The 2026-12-17 native USB builds compiled at 326681 bytes for M8 and 326669 for B8. Each passed 27 simulator scenarios, including DRDY loss after the signed timer half-range. These builds have no physical validation.
+
+Archived pre-M8 build log (2026-12-13, esp32 core 3.3.12, `--warnings all`, zero warnings in the sketch, both builds):
 
 ```
 esp32:esp32:esp32s3:CDCOnBoot=cdc

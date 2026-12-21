@@ -189,4 +189,5 @@ gerbers and the job file) and the netlist `hardware/kicad/CONVEY.net` (156 compo
 8. Nylon screws, standoffs and washers on hand for `H3`/`H4` (preferably all four holes).
 9. Host firmware: use the reference firmware in [`firmware/`](../../firmware/README.md) or one that
    follows the same rules (power-up wait, clock and lead-off limits, bias cutoff). It reports
-   `CONVEY-ACQ-2.0.0-A`; it has not run on hardware yet.
+   `CONVEY-ACQ-3.0.0-M8` by default (`CONVEY-ACQ-3.0.0-B8` for `-DCONVEY_BIPOLAR_FIXTURE`); it passed
+   host simulation but has not run on hardware yet.

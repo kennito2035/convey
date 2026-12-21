@@ -72,14 +72,14 @@ bool reset_and_lock_spi(uint8_t* who, bool* locked_out) {
 //   bit 3 TMST_RES = 1                           bit 0 TMST_EN = 1
 // TMST_RES = 1 means one count per CLKIN period in RTC mode: exactly 32 counts per ms at
 // 32.000 kHz, no 32.768/32.000 = 1.024 scaling (the scaling trap is in the bring-up plan, Step 9).
-void configure_100hz() {
+void configure_1khz() {
   wreg(REG_BANK_SEL, 0);
   wreg(REG_TMST_CONFIG, 0x39);
   // Full scale: the sensor noise (0.028 dps and 0.65 mg RMS in 100 Hz, DS-000347 p. 11 and 12) is
   // above one count at these ranges, so a narrower range would only resolve noise, while ±2 g
   // would leave 1 g of headroom on the axis that carries gravity.
-  wreg(REG_GYRO_CONFIG0,  GYRO_CONFIG0_VALUE);    // ±500 dps, 100 Hz (values and ranges in icm42688.h)
-  wreg(REG_ACCEL_CONFIG0, ACCEL_CONFIG0_VALUE);   // ±4 g, 100 Hz
+  wreg(REG_GYRO_CONFIG0,  GYRO_CONFIG0_VALUE);    // ±500 dps, 1 kHz (values and ranges in icm42688.h)
+  wreg(REG_ACCEL_CONFIG0, ACCEL_CONFIG0_VALUE);   // ±4 g, 1 kHz
   wreg(REG_PWR_MGMT0, 0x0F);                // gyro + accel low-noise mode
   delay(45);                                // gyro start-up: do not access registers for >= 200 us; data valid after ~45 ms
 }

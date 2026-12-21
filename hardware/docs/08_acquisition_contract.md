@@ -1,3 +1,5 @@
+> **Rev 53 training rig** ([reference firmware](../../firmware/README.md)): The default M8 firmware uses eight positive inputs, shared SRB1 and separate BIAS, with a 1 kHz IMU target and active lead-off disabled. This supersedes old acquisition defaults and body tests. Fixtures only until independent electrical safety review.
+
 # CONVEY - hardware-to-software Interface Contract
 
 > **Design document, written before the board exists.** It uses facial sEMG as its worked use
@@ -10,9 +12,9 @@
 Part 1 covers the signal and its transport, Part 2 the compute envelope the host has to meet. A host
 design needs both.
 
-Acquisition configuration version: **`CONVEY-ACQ-2.0.0-A`** (format defined in §9)
-Board: **CONVEY hardware Rev 53** (board letter `A` in the version string; nothing in the signal path or visible to the firmware differs from the board the string was defined for) · AFE: ADS1299IPAG ·
-Date: 2026-12-13
+Acquisition configuration version: **`CONVEY-ACQ-3.0.0-M8`** default Rev 53 M8 profile (`CONVEY-ACQ-3.0.0-B8` for the separate `-DCONVEY_BIPOLAR_FIXTURE` build; supersedes `CONVEY-ACQ-2.0.0-A`; format defined in §9)
+Board: **CONVEY hardware Rev 53** · AFE: ADS1299IPAG ·
+Date: 2026-12-13, reconciled 2026-12-21 for Rev 53 M8/B8 reference firmware
 
 ---
 
@@ -154,28 +156,37 @@ not change with the channel map.
 
 | Source | Use |
 |---|---|
-| `LOFF_STATP[n]` / `LOFF_STATN[n]` | Electrode-off on channel n. **Reject the window.** |
-| `CONFIG3.BIAS_STAT` | Bias electrode disconnected - the common-mode loop is open, so *every* channel is suspect. **Reject the window across all channels.** |
-| Frame-counter gap | Dropped frame. Reject any window spanning the gap. |
+| `LOFF_STATP[n]` / `LOFF_STATN[n]` | Electrode-off on channel n when optional DC lead-off is enabled. **In default M8 (`CONVEY-ACQ-3.0.0-M8`) active lead-off is disabled (`LOFF = 0x00`, `LOFF_SENSP/N = 0x00`), so clean status bits do NOT prove electrode contact or shared SRB1 integrity.** |
+| `CONFIG3.BIAS_STAT` | Bias electrode disconnected - the common-mode loop is open, so *every* channel is suspect. **Reject the window across all channels.** In M8, also treat any suspect shared `SRB1` reference (common jump, open, persistent hum) as a whole-session fault. |
+| Frame-counter gap | Dropped frame (`seq16` gap on accepted DRDY edges). Reject any window spanning the gap. |
 | DC level > 60 % FS (§4) | Saturation risk. Reject. |
 
-Lead-off is configured `LOFF = 0x04` → `COMP_TH = 000` (95 %/5 %), `ILEAD_OFF = 01`
-(**24 nA**), `FLEAD_OFF = 00` (**DC**). DC lead-off is valid here **only because the
-front end is DC-coupled**: a series coupling capacitor would block the DC lead-off current (§4).
+In the default Rev 53 M8 reference firmware (`ads1299.h`), active lead-off is disabled (`LOFF = 0x00`,
+`LOFF_SENSP = 0x00`, `LOFF_SENSN = 0x00`). Earlier bipolar drafts enabled `LOFF = 0x04` (`COMP_TH = 000`
+95 %/5 %, `ILEAD_OFF = 01` **24 nA**, `FLEAD_OFF = 00` **DC**); optional nA DC lead-off remains valid
+electrically only because the front end is DC-coupled (§4), while microamp lead-off currents (6 uA / 24 uA)
+are forbidden by the firmware register guard.
 
 ## 8. Transport bandwidth
 
 ```
-8 channels: 27 B × 4000 = 108 000 B/s = 108.0 kB/s = 864 000 bit/s ≈ 864 kbit/s
-6 channels: 21 B × 4000 =  84 000 B/s =  84.0 kB/s = 672 000 bit/s ≈ 672 kbit/s
+Raw ADS1299 SPI frames:
+  8 channels: 27 B × 4000 = 108 000 B/s = 108.0 kB/s = 864 000 bit/s ≈ 864 kbit/s
+  6 channels: 21 B × 4000 =  84 000 B/s =  84.0 kB/s = 672 000 bit/s ≈ 672 kbit/s
+
+Rev 53 M8/B8 binary USB wire packet (46 B with CRC8, seq16, and six-axis IMU polled every 4th accepted DRDY edge at 1 kHz ODR):
+  8 channels + IMU: 46 B × 4000 = 184 000 payload B/s = 184.0 kB/s = 1 472 000 bit/s ≈ 1.47 Mbit/s
 ```
 
-| Link | Capacity | 8 ch @ 4000 SPS | Verdict |
+| Link | Capacity | Raw 27 B / Wire 46 B @ 4000 SPS | Verdict |
 |---|---|---|---|
-| USB CDC full-speed | 12 Mbit/s raw | 864 kbit/s = **7.2 %** | **Ample** |
-| USB high-speed | 480 Mbit/s | 0.2 % | Ample |
-| **BLE 5.0, 2 Mbit/s PHY** | ~0.2-1.4 Mbit/s sustained in practice | 864 kbit/s | **Not viable.** Even 6 channels at 672 kbit/s is marginal. |
+| Native USB CDC full-speed | 12 Mbit/s raw | 864 kbit/s (7.2 %) / **1.47 Mbit/s (12.3 %)** | **Required for 4 kSPS binary streaming** (test host backpressure on hardware) |
+| USB high-speed | 480 Mbit/s | 0.2 % / 0.3 % | Ample |
+| UART 921600 baud 8N1 | ~92.2 kB/s max | 184.0 kB/s | **Insufficient** for 4 kSPS binary wire packets |
+| **BLE 5.0, 2 Mbit/s PHY** | ~0.2-1.4 Mbit/s sustained in practice | 864 kbit/s raw / 1.47 Mbit/s wire | **Not viable.** Even 6 channels at 672 kbit/s is marginal. |
 | WiFi (ESP32-S3) | ≫ | trivial | Viable, at a power and latency cost |
+
+No IMU FIFO timestamps or independent IMU sequence numbers travel in the 46-byte wire packet; scheduled polling on `seq16 % 4 == 0` must be checked for sample freshness and timing on physical hardware.
 
 > **This is a hard constraint on the wearable.** BLE with Data Length Extension would carry
 > 6 channels at 1 kSPS (21 B × 1000 = 168 kbit/s), but that configuration is ruled out by §1.
@@ -194,11 +205,7 @@ CONVEY-ACQ-<major>.<minor>.<patch>-<board-rev>
                 └── corpus-invalidating change (harness geometry, electrode, coupling, AFE, input network)
 ```
 
-Current: **`CONVEY-ACQ-2.0.0-A`**, the string the reference firmware reports. Major 2 stands for the
-input network of the current board: 5.11 kΩ in series with each input, 4.7 nF across each input pair
-and 470 pF from each input to AVSS (stages 3 and 4 of the filter chain in §11). Strings with major 1
-describe an earlier input network; data recorded as 1.x and as 2.x must not be pooled. `A` is the board
-letter the firmware reports for the current board.
+Current: **`CONVEY-ACQ-3.0.0-M8`** (default Rev 53 M8 build: eight positive `J2` odd-pin inputs referenced against shared `J4.1 SRB1`, separate `J3.1 BIAS`, `MISC1 = 0x20`, `BIAS_SENSP/N = 0xFF/0x00`, active lead-off disabled, 1 kHz IMU poll every 4th accepted DRDY edge). A separate compile-time build (`-DCONVEY_BIPOLAR_FIXTURE`) reports **`CONVEY-ACQ-3.0.0-B8`** for eight local P-N bipolar pairs (`MISC1 = 0x00`, `BIAS_SENSP/N = 0xFF/0xFF`, `J4` disconnected) for fixture comparison only. Major 3 carries the Rev 51-53 input RC network (5.11 kΩ per leg, 4.7 nF differential, 470 pF common mode, stages 3 and 4 of §11) and separates the M8/B8 montages and 46-byte / 1 kHz IMU framing from earlier `CONVEY-ACQ-2.0.0-A` (prior Rev 51-53 bipolar 100 Hz IMU default) and 1.x definitions. Never pool across major versions or across M8 and B8 profiles.
 
 Firmware reports it in response to a `VERSION` command and stamps it into the header of
 every recording. **The host software refuses to pool sessions whose *major* field differs**, and
@@ -217,7 +224,7 @@ warns on a differing *minor* field.
 | **PGA gain** | Recoverable - rescale by the gain ratio, provided no clipping occurred | minor |
 | **Sample rate** | Recoverable - resample, provided the new rate's sinc BW ≥ the old | minor |
 | Lead-off current / thresholds | Recoverable - affects rejection only | minor |
-| IMU full-scale range (gyroscope ±500 dps, accelerometer ±4 g in the reference firmware) | Recoverable - convert to physical units with the scale factor of the range in force (65.5 LSB per dps and 8192 LSB per g at the current range), provided no clipping occurred | minor |
+| IMU full-scale range and ODR (gyroscope ±500 dps, accelerometer ±4 g, 1000 Hz ODR polled every 4th accepted DRDY edge in M8/B8 reference firmware; 100 Hz compatibility view in host Studio) | Range is recoverable by converting to physical units with the scale factor of the range in force (65.5 LSB per dps and 8192 LSB per g), provided no clipping occurred | minor |
 | **Power domain (battery vs adaptor)** | **Treat as major.** It alters the common-mode environment and mains coupling even though the MCU does not. | major |
 | MCU / inference host | **No effect.** Not in the signal chain. This is the whole point of the MCU-agnostic header. | patch |
 
@@ -226,13 +233,13 @@ Anything that does not alter the transfer function: MCU choice, host OS, recordi
 software, session ordering, designer, ambient temperature within spec, battery state of
 charge (while regulated). **Nothing in the AFE, harness, or register set.**
 
-## 10. Channel-to-anatomy map - **DECIDED**
+## 10. Channel-to-anatomy map - **CONVEY-MAP-2.0-M8 (default) and CONVEY-MAP-1.0 (B8 fixture comparison)**
 
-**CONVEY-MAP-1.0, 8 channels, unilateral (right) + midline.** Channels 1-6 cover the main
-facial articulators; channels 7 and 8 add the two regions the only systematic study of this
-task ranked 2nd and 3rd.
+**Active default: `CONVEY-MAP-2.0-M8` (Rev 53 training rig), 8 referential channels, unilateral (right) + midline, 10 contacts total.** Channels 1-8 sit on the eight placement landmarks below using `J2` odd pins `1, 3, 5, 7, 9, 11, 13, 15` (`ELEC_1P` to `ELEC_8P`) referenced against a shared reference on `J4.1` (`SRB1`) plus a separate driven bias electrode on `J3.1` (`BIAS`). Leave `J2` even harness positions unpopulated for M8 (`J3.2` and `J4.2` unused). Surface recordings mix sources across neighboring muscles.
 
-| Ch | Site | Side | IED | Role |
+**Superseded default kept for fixture comparison only: `CONVEY-MAP-1.0` (`CONVEY-ACQ-3.0.0-B8`), 8 bipolar P-N pairs (16 pads + BIAS).** The IED column below applies to B8 bipolar pairs only; M8 uses one sensing pad per channel landmark against shared `SRB1`.
+
+| Ch | Landmark site | Side | B8 fixture IED (not used in M8) | Role |
 |---|---|---|---|---|
 | 1 | Masseter | R | 20 mm | Jaw closure - stop consonants /p b t d k g/, speech gating |
 | 2 | Zygomaticus major | R | 20 mm | Lip-corner retraction - /i e/, fricatives /s ʃ/ |
@@ -243,10 +250,9 @@ task ranked 2nd and 3rd.
 | **7** | **Inner laryngeal** | R | 20 mm | **AlterEgo rank 2** |
 | **8** | **Outer laryngeal / hyoid** | R | 20 mm | **AlterEgo rank 3** |
 
-Bias/reference: mastoid (bony, low EMG), 5.11 kΩ series.
-`BIAS_SENSP` / `BIAS_SENSN` = `0xFF` · `LOFF_SENSP` / `LOFF_SENSN` = `0xFF` ·
-electrodes on `J2` (2 × 8 pins at 2.54 mm, 16 signals), bias electrode on `J3`, SRB1/SRB2 on `J4`
-(JST ZH) · **host-software input dimensionality = 8**
+- **M8 default (`CONVEY-ACQ-3.0.0-M8`, `CONVEY-MAP-2.0-M8`):** `MISC1 = 0x20` (`SRB1` routed to all negative inputs), `BIAS_SENSP = 0xFF`, `BIAS_SENSN = 0x00` (P-only bias derivation, bench hypothesis to validate on fixtures), `LOFF = 0x00`, `LOFF_SENSP/N = 0x00`. Sensing leads on `J2` odd pins `1, 3, 5, 7, 9, 11, 13, 15`, shared `REF` on `J4.1` (`SRB1`), driven `BIAS` on `J3.1` (5.11 kΩ series on every input, REF and BIAS). **Host-software input dimensionality = 8.**
+- **B8 fixture comparison (`CONVEY-ACQ-3.0.0-B8`, `CONVEY-MAP-1.0`):** `MISC1 = 0x00`, `BIAS_SENSP/N = 0xFF/0xFF`, `LOFF_SENSP/N = 0x00`, all 16 `J2` pins populated as 8 P-N pairs (`1/2` to `15/16`), `J4` disconnected, driven `BIAS` on `J3.1`.
+- **Single-ADC limit:** one ADS1299 digitizes 8 simultaneous differences; never treat `J2` P and N pins as 16 independent sites.
 
 ### Why unilateral, and why these sites
 
@@ -304,10 +310,10 @@ For pooling CONVEY recordings with public sEMG corpora:
 | µV per LSB | **0.04470 µV** at gain 12 (full table in §2) |
 | Realized analog band | **DC to about 978 Hz** (−3 dB point of the whole chain, calculated for a zero-impedance source: the sinc³ filter alone is 1048 Hz and the 3.16 kHz input network lowers the combined point to 978 Hz; electrode impedance lowers it further) |
 | Input-referred noise | **0.528 µV_RMS** over 20-500 Hz (incl. front-end resistance) |
-| Electrode configuration | **Bipolar**, differential pairs |
-| Inter-electrode distance | **Determined by CONVEY-MAP-1.0 (§10, decided):** **20 mm** on Ch1, 2, 5, 6, 7, 8 · **15 mm** on Ch3, 4. Subject to confirmation on a real face |
-| Electrode material | Ag/AgCl, wet gel - **area TBD, is a `major` version field** |
-| Reference / bias | Driven bias (RLD) at mastoid, 5.11 kΩ series |
+| Electrode configuration | **Default M8 (`CONVEY-MAP-2.0-M8`):** 8 referential channels (`J2` odd pins vs shared `J4.1 SRB1`, separate `J3.1 BIAS`, 10 contacts). **B8 fixture comparison (`CONVEY-MAP-1.0`):** 8 bipolar P-N pairs (16 pads + BIAS) |
+| Inter-electrode distance | **M8:** single contact per site landmark against shared `SRB1` (physical pad footprint and spacing require measurement on real electrodes). **B8 fixture (`CONVEY-MAP-1.0`):** 20 mm on Ch1, 2, 5, 6, 7, 8 · 15 mm on Ch3, 4 |
+| Electrode material | Ag/AgCl, wet gel - **part, collar diameter and active area TBD (is a `major` version field)** |
+| Reference / bias | **M8:** separate shared `REF` on `J4.1` (`SRB1`) and driven `BIAS` (RLD) on `J3.1`, 5.11 kΩ series each. **B8 fixture:** driven `BIAS` on `J3.1`, `J4` disconnected |
 
 ### Complete filter chain, in order
 

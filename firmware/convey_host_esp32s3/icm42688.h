@@ -24,9 +24,9 @@ constexpr uint8_t WHO_AM_I_EXPECTED = 0x47;   // DS-000347 §14.35
 // (DS-000347 §12.7), so it counts at the CLKIN frequency: 32 000 per second on this board.
 // Full-scale selection, the one place it is defined. FS_SEL is bits 7:5 of GYRO_CONFIG0 (p. 77)
 // and ACCEL_CONFIG0 (p. 78): gyro range = 2000 dps >> FS_SEL, accelerometer range = 16 g >> FS_SEL.
-// Bits 3:0 = 1000 select 100 Hz.
-constexpr uint8_t GYRO_CONFIG0_VALUE  = 0x48;   // FS_SEL 010 = ±500 dps, 65.5 LSB per dps
-constexpr uint8_t ACCEL_CONFIG0_VALUE = 0x48;   // FS_SEL 010 = ±4 g, 8192 LSB per g
+// Bits 3:0 = 0110 select 1 kHz.
+constexpr uint8_t GYRO_CONFIG0_VALUE  = 0x46;   // FS_SEL 010 = ±500 dps, 65.5 LSB per dps
+constexpr uint8_t ACCEL_CONFIG0_VALUE = 0x46;   // FS_SEL 010 = ±4 g, 8192 LSB per g
 constexpr int GYRO_RANGE_DPS = 2000 >> (GYRO_CONFIG0_VALUE >> 5);
 constexpr int ACCEL_RANGE_G  = 16 >> (ACCEL_CONFIG0_VALUE >> 5);
 constexpr float CLKIN_HZ = 32000.0f;
@@ -41,7 +41,7 @@ bool check_id(uint8_t* raw = nullptr);
 // Returns true when WHO_AM_I is right and the I2C-off bits read back; *locked reports the
 // readback alone. Without a confirmed lock the ADS1299 must not be addressed.
 bool reset_and_lock_spi(uint8_t* who = nullptr, bool* locked = nullptr);
-void configure_100hz();       // gyro ±500 dps, accel ±4 g, low-noise, 100 Hz, timestamp registers on. Internal clock.
+void configure_1khz();       // gyro ±500 dps, accel ±4 g, low-noise, 1 kHz, timestamp registers on. Internal clock.
 // RTC mode on, then measure the timestamp counter against the host clock for 100 ms. If it does
 // not count at 32 kHz, RTC mode is switched off again and false is returned.
 bool enable_clkin_checked(float* measured_hz = nullptr);

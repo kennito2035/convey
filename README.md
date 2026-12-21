@@ -1,3 +1,5 @@
+> [Rev 53 M8 acquisition contract](hardware/docs/08_acquisition_contract.md): The default M8 firmware uses eight positive inputs, shared SRB1 and separate BIAS, with a 1 kHz IMU target and active lead-off disabled. This supersedes old acquisition defaults and body tests. Fixtures only until independent electrical safety review.
+
 # CONVEY (open 8-channel EEG · sEMG · ECG acquisition board)
 
 ![CONVEY, angled render](hardware/images/board_iso.png)
@@ -105,7 +107,7 @@ From `hardware/kicad/`, using KiCad's Python (Windows path shown; adjust for you
 
 ## Reference firmware
 
-[`firmware/README.md`](firmware/README.md): ESP32-S3 (Arduino-ESP32 core 3.3), wiring table for J1 (pin 1 left open), the bring-up sequence (safe start → IMU reset with its I2C interface off → PWDN/RESET released, 4 s wait → reset → `(ID & 0x1F) == 0x1E`, a failed check stops with a fault and nothing is streamed → CONFIG3/1/2 → CHnSET → START → RDATAC), DRDY-driven 27-byte frames, IMU on the 32 kHz CLKIN (checked against the host clock), CSV/binary serial output, and safety rules (no clock contention, nA lead-off currents only, bias amplifier cut off when a channel sits at the rail, DRDY watchdog). It reports `CONVEY-ACQ-2.0.0-A` for the input network of this board. It compiles; it has not run on hardware because the hardware does not exist yet. Flowchart: `firmware/docs/FLOWCHART.md`.
+[`firmware/README.md`](firmware/README.md): ESP32-S3 (Arduino-ESP32 core 3.3), wiring table for J1 (pin 1 left open), the bring-up sequence (safe start → IMU reset with its I2C interface off → PWDN/RESET released, 4 s wait → reset → `(ID & 0x1F) == 0x1E`, a failed check stops with a fault and nothing is streamed → CONFIG3/1/2 → CHnSET → START → RDATAC), DRDY-driven 27-byte frames, IMU on the 32 kHz CLKIN (checked against the host clock), CSV/binary serial output, and safety rules (no clock contention, nA lead-off currents only, bias amplifier cut off when a channel sits at the rail, DRDY watchdog). It reports `CONVEY-ACQ-3.0.0-M8` by default (`CONVEY-ACQ-3.0.0-B8` with `-DCONVEY_BIPOLAR_FIXTURE`) for the input network and montage of this board. It compiles and passed host simulation; it has not run on hardware because the hardware does not exist yet. Flowchart: `firmware/docs/FLOWCHART.md`.
 
 ## What is not in this repo
 
