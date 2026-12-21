@@ -443,15 +443,18 @@ select reads high; resets the IMU and switches its I2C interface off before the 
 (the two share SCLK and MOSI); drives the power-up sequence (CLKSEL low → external oscillator;
 PWDN/RESET released, then 4 s for VCAP1; reset pulse), reads the ID register and stops with a fault
 (nothing is streamed) if the ID check fails, checks the bias
-electrode, writes CONFIG3/1/2, CHnSET, BIAS_SENS, LOFF, optionally MISC1 (SRB1) for EEG mode,
-switches the IMU to RTC mode on CLKIN and keeps it only if the IMU's timestamp counter runs at
+electrode, writes CONFIG3/1/2, CHnSET, BIAS_SENS, LOFF and MISC1 (default `CONVEY-ACQ-3.0.0-M8` sets
+`MISC1 = 0x20` for shared SRB1, `BIAS_SENSP/N = 0xFF/0x00` and `LOFF = 0x00`; a separate
+`-DCONVEY_BIPOLAR_FIXTURE` build selects `CONVEY-ACQ-3.0.0-B8` with `MISC1 = 0x00` and `BIAS_SENSP/N = 0xFF/0xFF`),
+switches the IMU to RTC mode on CLKIN (1 kHz ODR, polled every 4th accepted DRDY edge) and keeps it only if the IMU's timestamp counter runs at
 32 kHz against the host clock, issues START + RDATAC, captures 27-byte frames on the DRDY interrupt into a ring buffer and
-streams CSV or CRC-protected binary frames over USB serial; single-key commands switch between
+streams CSV or 46-byte CRC8 binary frames over native USB CDC; single-key commands switch between
 normal, shorted-input and test-signal modes. Register writes are guarded and read back: a CONFIG1
 value that enables the ADS1299's clock output is refused, and so is any µA lead-off current; a
 channel at the rail switches the bias amplifier off, and a lost DRDY stops acquisition. It reports
-`CONVEY-ACQ-2.0.0-A`, the acquisition version for this board's input network. It **compiles**
-(build log in `firmware/README.md`) and **has not run on hardware**.
+`CONVEY-ACQ-3.0.0-M8` by default (`CONVEY-ACQ-3.0.0-B8` in the bipolar fixture build), superseding
+`CONVEY-ACQ-2.0.0-A`. It **compiles and passed 27 host simulator scenarios per profile**
+(record in `firmware/README.md`) and **has not run on hardware** (isolated fixtures only pending independent electrical safety review).
 `software/plot_serial.py` plots the eight channels and the IMU live and has a `--demo` synthetic
 mode. Algorithm flowchart: `firmware/docs/FLOWCHART.md` / `hardware/images/flowchart_firmware.png`.
 
