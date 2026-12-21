@@ -1,7 +1,7 @@
 # Host firmware algorithm - flowchart
 
-Same logic as `convey_host_esp32s3.ino`; register values from `hardware/docs/10_bringup_plan.md`.
-`flowchart_firmware.png` is a rendering of the diagram below.
+Same logic as `convey_host_esp32s3.ino` (Rev 53 M8 default, with `-DCONVEY_BIPOLAR_FIXTURE` B8 option); register values follow `hardware/docs/10_bringup_plan.md`.
+`flowchart_firmware.png` is an earlier rendered diagram snapshot; the Mermaid source below is current.
 
 ```mermaid
 flowchart TD
@@ -17,14 +17,14 @@ flowchart TD
   E --> F{RREG ID<br/>ID & 0x1F == 0x1E ?}
   F -- no --> FX([FAULT: isolated side unpowered<br/>or ADS1299 did not identify])
   F -- yes --> H{IMU WHO_AM_I<br/>== 0x47 ?}
-  H -- yes --> H1[ODR 100 Hz, low-noise mode, TMST_RES = 1<br/>RTC_MODE = 1 · pin 9 = CLKIN<br/>measure timestamp counter for 100 ms]
+  H -- yes --> H1[ODR 1000 Hz, low-noise mode, TMST_RES = 1<br/>RTC_MODE = 1 · pin 9 = CLKIN<br/>measure timestamp counter for 100 ms]
   H1 --> H3{32 000 counts / s ?}
   H3 -- yes --> G
   H3 -- no --> H4[RTC mode off again<br/>report 'CLKIN not confirmed']
   H4 --> G
   H -- no --> H2[IMU disabled for this run]
   H2 --> G[Bias electrode check with bias amplifier off  BIAS_STAT<br/>not connected: bias amplifier stays off]
-  G --> G1[Guarded WREG: CONFIG3 0xEC, wait 150 ms<br/>CONFIG1 0x92 with readback  CLK_EN never set<br/>CONFIG2 0xC0 · CH1..8SET 0x50 · BIAS_SENSP/N 0xFF<br/>LOFF  nA currents only · MISC1]
+  G --> G1[Guarded WREG: CONFIG3 0xEC, wait 150 ms<br/>CONFIG1 0x92 with readback  CLK_EN never set<br/>CONFIG2 0xC0 · CH1..8SET 0x50 · MISC1 0x20 M8 / 0x00 B8<br/>BIAS_SENSP 0xFF, BIAS_SENSN 0x00 M8 / 0xFF B8 · LOFF 0x00]
   G1 -- refused or readback wrong --> FX
   G1 --> I[START = HIGH · RDATAC<br/>attach DRDY falling-edge ISR  hold-off 100 µs]
   I --> L{{Main loop}}
@@ -41,7 +41,7 @@ flowchart TD
   R1 -- no --> L
   R2 --> L
   L --> T{Frame in ring?}
-  T -- yes --> U[Every 40th frame: read IMU 14 bytes<br/>once a second: latch IMU timestamp counter, check 32 kHz]
+  T -- yes --> U[Every 4th accepted edge: read IMU 14 bytes<br/>once a second: latch IMU timestamp counter, check 32 kHz]
   U --> V{Output mode}
   V -- CSV --> X[seq, LOFF status, ch1..8 in µV, IMU<br/>LSB = 2 · 4.5 V / gain / 2²⁴]
   V -- binary --> W[A5 5A · seq16 · ads 27 B · imu 14 B · CRC-8]

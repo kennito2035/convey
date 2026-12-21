@@ -2,25 +2,25 @@
 	(version "E")
 	(design
 		(source "CONVEY.kicad_sch")
-		(date "2026-12-21T18:26:42")
+		(date "2026-12-22T03:56:00")
 		(tool "Eeschema 10.0.1")
 		(sheet
 			(number "1")
 			(name "/")
 			(tstamps "/")
 			(title_block
-				(title)
-				(company)
+				(title "CONVEY - 8-CH ISOLATED BIOSIGNAL AFE")
+				(company "CONVEY Open Hardware (CERN-OHL-S v2)")
 				(rev "53")
-				(date "2026-12-13")
+				(date "2026-12-21")
 				(source "CONVEY.kicad_sch")
 				(comment
 					(number "1")
-					(value "")
+					(value "RESEARCH PROTOTYPE / ISOLATED FIXTURES ONLY")
 				)
 				(comment
 					(number "2")
-					(value "")
+					(value "8.000 mm Barrier | ADS1299 + ICM-42688-P (32 kHz)")
 				)
 				(comment
 					(number "3")
@@ -4602,9 +4602,6 @@
 				(name "exclude_from_bom")
 			)
 			(property
-				(name "exclude_from_pos_files")
-			)
-			(property
 				(name "ki_keywords")
 				(value "mounting hole")
 			)
@@ -4653,9 +4650,6 @@
 			)
 			(property
 				(name "exclude_from_bom")
-			)
-			(property
-				(name "exclude_from_pos_files")
 			)
 			(property
 				(name "ki_keywords")
@@ -4708,9 +4702,6 @@
 				(name "exclude_from_bom")
 			)
 			(property
-				(name "exclude_from_pos_files")
-			)
-			(property
 				(name "ki_keywords")
 				(value "mounting hole")
 			)
@@ -4759,9 +4750,6 @@
 			)
 			(property
 				(name "exclude_from_bom")
-			)
-			(property
-				(name "exclude_from_pos_files")
 			)
 			(property
 				(name "ki_keywords")
@@ -5217,9 +5205,6 @@
 			)
 			(property
 				(name "exclude_from_bom")
-			)
-			(property
-				(name "exclude_from_pos_files")
 			)
 			(property
 				(name "ki_keywords")

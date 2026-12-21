@@ -11,7 +11,7 @@ ADS129x design practice. They are linked, not vendored.
 | **ads1298-breakout** | https://github.com/conorpp/ads1298-breakout (and forks) | Minimal ADS129x decoupling and reference-capacitor placement example. |
 | **Protocentral ADS1293 breakout** (TI ADS1293, a 3-channel biopotential front end) | https://github.com/Protocentral/protocentral_ads1293 | Prior art for an open biopotential front end, credited in `LICENSING.md`. No value, schematic or layout from it is used in the current board. |
 | **TI ADS1299EEG-FE EVM user guide** (SLAU443B) | https://www.ti.com/lit/ug/slau443b/slau443b.pdf | TI's own layout practice for the part: decoupling, reference, bias electrode handling. |
-| **Kapur, Kapur & Maes, "AlterEgo" (ACM IUI 2018)** | https://doi.org/10.1145/3172944.3172977 | The only systematic electrode-site study we found for facial/laryngeal sEMG; used to choose the *example* sEMG montage (CONVEY-MAP-1.0). Not a hardware source. |
+| **Kapur, Kapur & Maes, "AlterEgo" (ACM IUI 2018)** | https://doi.org/10.1145/3172944.3172977 | The only systematic electrode-site study we found for facial/laryngeal sEMG; used to choose the *example* sEMG montage (`CONVEY-MAP-2.0-M8` and earlier `CONVEY-MAP-1.0`). Not a hardware source. |
 | **KiCad 10 stock libraries** | https://gitlab.com/kicad/libraries | Symbols, footprints and 3D models (KiCad Libraries License, CC-BY-SA 4.0 + exception). |
 
 Standards referenced in the design notes: IEC 60601-1 (2×MOPP / reinforced isolation rationale),
