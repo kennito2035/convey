@@ -55,10 +55,10 @@ gerbers and the job file) and the netlist `hardware/kicad/CONVEY.net` (156 compo
   `JP2`. Lines that need care: 5.11 kOhm 0.1 % 25 ppm 0805 thin film (x19, Yageo RT0805BRD075K11L,
   C865574), 470 pF C0G 0402 (x16, Murata GRM1555C1H471JA01D, C76971), TPD4E1B06**DRLR** (x5,
   C1972953; never the DCKR package, which has a different pinout), SN74HC4040**PWR** (TSSOP,
-  C2682105), ISO7761**FDWR** (C5216451) and ISO7762**FDWR** (C5216457). **`U6` and `U7` are placed
-  by JLCPCB**, but JLCPCB held only 1 of each on 2026-12-16: buy the full quantity of both through
-  JLCPCB global sourcing before placing the assembly order (one part number cannot mix sources in
-  one order). Re-read all stock at checkout. Plus the standing rule: a genuine TDK ICM-42688-P only.
+  C2682105), **ISO6761FQDWRQ1** (C5216367) and **ISO6762FQDWRQ1** (C5216383). **`U6` and `U7` are
+  placed directly by JLCPCB** from JLCPCB stock (428 and 9,820 in stock on 2026-12-21; F-suffix
+  fail-safe low, DW-16 reinforced, 2 MOPP at 250 Vrms per CSA IEC 60601-1; never non-F or DBQ).
+  Re-read all stock at checkout. Plus the standing rule: a genuine TDK ICM-42688-P only.
 - **`U2` is bought separately.** Its BOM line carries LCSC C6061795, which had no stock; buy the
   XP Power IMB0105S12 from Mouser (209-IMB0105S12) and solder it by hand (see the hand-solder kit
   below). It is not in the CPL.
@@ -122,9 +122,9 @@ gerbers and the job file) and the netlist `hardware/kicad/CONVEY.net` (156 compo
   own zero orientation, so the placement file carries corrections for them: `C15` +180, `Y1` -90,
   `U3`/`U4` -90, `U5` -90, `U9` +180, `U10` +180, `U11` -90 (degrees, counter-clockwise positive),
   read in the JLCPCB preview; with them, every placed polarized part showed its mark on pad 1.
-  `U6`/`U7` carry -90 as well (same convention as `U5`) but were not in that preview: check them
-  there before ordering. Correct the placement file rather than JLCPCB's editor, so a re-upload
-  keeps the fix.
+  `U6`/`U7` carry -90 as well, visually confirmed in the JLCPCB 3D placement preview on 2026-12-21
+  (molded pin-1 dot aligned with pad 1). Correct the placement file rather than JLCPCB's editor,
+  so a re-upload keeps the fix.
 - **CPL frame**: coordinates are in the Gerber frame (Y negative). If the preview shows a vertical
   mirror, use JLCPCB's align tool; do not hand-edit the CSV.
 - **`J1` pin names are on the bottom silkscreen** (vertical, mirrored to read from the back, centred on
@@ -134,8 +134,9 @@ gerbers and the job file) and the netlist `hardware/kicad/CONVEY.net` (156 compo
 ## Safety-critical notes
 
 - **Isolation rating:** 2 MOPP at 250 Vrms by component ratings (IMB0105S12: 4 kVAC for 60 s,
-  reinforced, 2 x MOPP at 300 Vrms, 20 pF, data sheet p. 2; ISO776x), component-limited, not
-  certified, no IEC 60601 claim.
+  reinforced, 2 x MOPP at 300 Vrms, 20 pF, data sheet p. 2; ISO6761FQDWRQ1 / ISO6762FQDWRQ1:
+  5,000 Vrms UL 1577, reinforced VDE 0884-17, 2 MOPP at 250 Vrms per CSA IEC 60601-1, SLLSFK2C),
+  component-limited, not certified, no IEC 60601 claim.
 - **Mounting hardware:** `H1` to `H4` are unplated and carry NO net, but unplated holes alone do NOT
   make metal hardware safe. With metal hardware linking a host-side hole (`H1`/`H2`) and a patient-side
   hole (`H3`/`H4`), only about 1 mm of creepage would remain across the barrier. **Use nylon screws,
@@ -155,8 +156,8 @@ gerbers and the job file) and the netlist `hardware/kicad/CONVEY.net` (156 compo
   shares ground and signals only. Never connect a host 3V3 output to `J1` pin 1. Bridging `JP3` makes
   `J1` pin 1 a 3.3 V OUTPUT for a host that has no supply of its own, limited to **50 mA**. That is a
   conservative design limit, not a part limit. `U9` (TLV70233, SOT-23-5) is rated 300 mA (SLVSAG6D
-  p. 4) and already supplies about 21 mA on the board (host sides of `U6` and `U7`, 10.3 mA and 9.4 mA
-  maximum at 3.3 V, SLLSER1H pp. 15-16; the IMU, 0.88 mA typical; the `R65` pull-up, 0.33 mA). Heat
+  p. 4) and already supplies about 21 mA on the board (host sides of `U6` and `U7`, 10.3 mA and 9.6 mA
+  maximum at 3.3 V, SLLSFK2C section 6.12; the IMU, 0.88 mA typical; the `R65` pull-up, 0.33 mA). Heat
   binds first: at 5.5 V in (the TLV702 maximum recommended input) and 40 degrees C ambient
   (assumption), R_thetaJA = 249.2 degrees C/W (p. 4) allows (125 - 40) / 249.2 / (5.5 - 3.3) = 155 mA in
   total. With 50 mA at `J1` the total is about 71 mA and the junction stays near 80 degrees C

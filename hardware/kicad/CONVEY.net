@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "CONVEY.kicad_sch")
-		(date "2026-12-21T14:20:27")
+		(date "2026-12-21T18:26:42")
 		(tool "Eeschema 10.0.1")
 		(sheet
 			(number "1")
@@ -8472,7 +8472,7 @@
 		)
 		(comp
 			(ref "U6")
-			(value "ISO7761FDW")
+			(value "ISO6761FQDWRQ1")
 			(footprint "CONVEY:SOIC-16W_7.5x10.3mm_P1.27mm_8mmCreepage")
 			(fields
 				(field
@@ -8568,7 +8568,7 @@
 		)
 		(comp
 			(ref "U7")
-			(value "ISO7762FDW")
+			(value "ISO6762FQDWRQ1")
 			(footprint "CONVEY:SOIC-16W_7.5x10.3mm_P1.27mm_8mmCreepage")
 			(fields
 				(field

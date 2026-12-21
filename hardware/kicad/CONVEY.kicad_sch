@@ -25944,7 +25944,7 @@
 				)
 			)
 		)
-		(property "Value" "ISO7762FDW"
+		(property "Value" "ISO6762FQDWRQ1"
 			(at 141.732 657.352 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -32603,7 +32603,7 @@
 				)
 			)
 		)
-		(property "Value" "ISO7761FDW"
+		(property "Value" "ISO6761FQDWRQ1"
 			(at 64.262 657.352 0)
 			(show_name no)
 			(do_not_autoplace no)

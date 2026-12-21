@@ -145,7 +145,7 @@ reinforced, 2 x MOPP at 300 Vrms; isolation capacitance 20 pF typical; input 4.5
 10 % for regulation; burst mode at 12 to 28 kHz at light load; maximum capacitive load 220 uF;
 emissions EN55011 Class A with the input filter of its application note (47 uF at the input of the
 5 V models). The board's own rating stays component-limited: 2 MOPP at 250 Vrms by component ratings
-(IMB0105S12: 2 x MOPP at 300 Vrms; ISO776x), not certified, no IEC 60601 claim. No EMC claim is made:
+(IMB0105S12: 2 x MOPP at 300 Vrms; ISO6761FQDWRQ1 / ISO6762FQDWRQ1, drop-in replacements for ISO776xF with the same CSA IEC 60601-1 2 MOPP at 250 Vrms rating), not certified, no IEC 60601 claim. No EMC claim is made:
 C66 is 22 uF, not the 47 uF of the application note, and the note's surge and EFT filter is not fitted.
 U2's pads face each other across the band 8.652 mm apart (calculated: 10.16 mm pin pitch minus the 1.508 mm pads).
 

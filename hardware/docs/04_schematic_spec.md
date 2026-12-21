@@ -266,7 +266,7 @@ Requirement: **≥7 forward + ≥3 reverse channels, 3.3 V both sides, reinforce
 | HOST → ISO (7) | `SCLK`, `DIN`, `nCS`, `nRESET`, `nPWDN`, `START`, `CLKSEL` (optional) |
 | ISO → HOST (3) | `DOUT`, `nDRDY`, **`CLK_32K`** |
 
-**Selected: `U6` = ISO7761F-DW (5F/1R), `U7` = ISO7762F-DW (4F/2R).**
+**Selected (updated 2026-12-21): `U6` = ISO6761FQDWRQ1 (5F/1R), `U7` = ISO6762FQDWRQ1 (4F/2R), pin-for-pin drop-in AEC-Q100 replacements for ISO7761F-DW / ISO7762F-DW (SLLSFK2C; same DW-16 package, > 8 mm creepage, F fail-safe low, 5,000 Vrms, 2 MOPP at 250 Vrms).**
 Reinforced per DIN EN IEC 60747-17, **5000 V_RMS in the DW package**, the DBQ (SSOP)
 variant of the same die is 3000 V_RMS and is **not** a substitute for a patient-connected
 barrier. The **F suffix** defaults outputs LOW on power/signal loss, which satisfies ADS1299

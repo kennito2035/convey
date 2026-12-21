@@ -8877,7 +8877,7 @@
 		(layer "F.Cu")
 		(uuid "58528351-3b31-4cb9-afa5-6956d4daf9da")
 		(at 121 64 -90)
-		(descr "SOIC-16W (JEDEC MS-013AA) with the land pattern trimmed for an 8 mm isolation barrier. Pads 1.675 x 0.6 mm at x = +/-4.8375 instead of the stock 2.05 x 0.6 mm at +/-4.65: the outboard edge is unchanged at 5.675, the inboard edge is pulled from 4.325 to exactly 4.000, giving 8.000 mm pad-to-pad across the barrier (stock gives 7.250 and intrudes 0.375 mm into the keep-out at each end). 1.675 mm of pad still seats a ~1.0 mm SOIC-16W lead foot. Package geometry, silkscreen, courtyard, fab layer and 3D model are unchanged from the stock Package_SO:SOIC-16W_7.5x10.3mm_P1.27mm. For CONVEY U6 (ISO7761F) and U7 (ISO7762F), both in the DW package, which straddle the host/isolated barrier. Body creepage per TI SLLSER1H is >8 mm lead-to-lead; the stock land pattern, not the package, is what falls short of 8 mm.")
+		(descr "SOIC-16W (JEDEC MS-013AA) with the land pattern trimmed for an 8 mm isolation barrier. Pads 1.675 x 0.6 mm at x = +/-4.8375 instead of the stock 2.05 x 0.6 mm at +/-4.65: the outboard edge is unchanged at 5.675, the inboard edge is pulled from 4.325 to exactly 4.000, giving 8.000 mm pad-to-pad across the barrier (stock gives 7.250 and intrudes 0.375 mm into the keep-out at each end). 1.675 mm of pad still seats a ~1.0 mm SOIC-16W lead foot. Package geometry, silkscreen, courtyard, fab layer and 3D model are unchanged from the stock Package_SO:SOIC-16W_7.5x10.3mm_P1.27mm. For CONVEY U6 (ISO6761FQDWRQ1) and U7 (ISO6762FQDWRQ1), both in the DW-16 package, which straddle the host/isolated barrier. Body creepage per TI SLLSER1H is >8 mm lead-to-lead; the stock land pattern, not the package, is what falls short of 8 mm.")
 		(tags "SOIC SO isolation barrier creepage")
 		(property "Reference" "U6"
 			(at 0 -6.1 0)
@@ -8891,7 +8891,7 @@
 				)
 			)
 		)
-		(property "Value" "ISO7761FDW"
+		(property "Value" "ISO6761FQDWRQ1"
 			(at 0 6.1 0)
 			(layer "F.Fab")
 			(uuid "2a16f1ec-7be8-455c-b8ea-dc9a69d86f72")
@@ -9342,7 +9342,7 @@
 		(layer "F.Cu")
 		(uuid "59a0115b-659c-4227-a73f-33338268318f")
 		(at 134 64 -90)
-		(descr "SOIC-16W (JEDEC MS-013AA) with the land pattern trimmed for an 8 mm isolation barrier. Pads 1.675 x 0.6 mm at x = +/-4.8375 instead of the stock 2.05 x 0.6 mm at +/-4.65: the outboard edge is unchanged at 5.675, the inboard edge is pulled from 4.325 to exactly 4.000, giving 8.000 mm pad-to-pad across the barrier (stock gives 7.250 and intrudes 0.375 mm into the keep-out at each end). 1.675 mm of pad still seats a ~1.0 mm SOIC-16W lead foot. Package geometry, silkscreen, courtyard, fab layer and 3D model are unchanged from the stock Package_SO:SOIC-16W_7.5x10.3mm_P1.27mm. For CONVEY U6 (ISO7761F) and U7 (ISO7762F), both in the DW package, which straddle the host/isolated barrier. Body creepage per TI SLLSER1H is >8 mm lead-to-lead; the stock land pattern, not the package, is what falls short of 8 mm.")
+		(descr "SOIC-16W (JEDEC MS-013AA) with the land pattern trimmed for an 8 mm isolation barrier. Pads 1.675 x 0.6 mm at x = +/-4.8375 instead of the stock 2.05 x 0.6 mm at +/-4.65: the outboard edge is unchanged at 5.675, the inboard edge is pulled from 4.325 to exactly 4.000, giving 8.000 mm pad-to-pad across the barrier (stock gives 7.250 and intrudes 0.375 mm into the keep-out at each end). 1.675 mm of pad still seats a ~1.0 mm SOIC-16W lead foot. Package geometry, silkscreen, courtyard, fab layer and 3D model are unchanged from the stock Package_SO:SOIC-16W_7.5x10.3mm_P1.27mm. For CONVEY U6 (ISO6761FQDWRQ1) and U7 (ISO6762FQDWRQ1), both in the DW-16 package, which straddle the host/isolated barrier. Body creepage per TI SLLSER1H is >8 mm lead-to-lead; the stock land pattern, not the package, is what falls short of 8 mm.")
 		(tags "SOIC SO isolation barrier creepage")
 		(property "Reference" "U7"
 			(at 0 -6.1 0)
@@ -9356,7 +9356,7 @@
 				)
 			)
 		)
-		(property "Value" "ISO7762FDW"
+		(property "Value" "ISO6762FQDWRQ1"
 			(at 0 6.1 0)
 			(layer "F.Fab")
 			(uuid "61b4bdac-c3a2-4f6f-8879-47170ee5a306")

@@ -1087,8 +1087,8 @@ pad `TP4`). The three fiducials `FID1`-`FID3` exist only on the board.
 | U2 | 1 | `IMB0105S12` | `CONVEY:IMB0105S12_SIP7` | fitted | isolated DC-DC, 5 V to 12 V (XP Power) |
 | U3, U4 | 2 | `TPS7A4901` | `CONVEY:TPS7A4901_HVSSOP-8-1EP_3x3mm_P0.65mm_ThermalVias` | fitted | isolated LDOs, AVDD 5 V and DVDD 3.3 V |
 | U5 | 1 | `SN74HC4040` | `Package_SO:TSSOP-16_4.4x5mm_P0.65mm` | fitted | ÷64 counter |
-| U6 | 1 | `ISO7761FDW` | `CONVEY:SOIC-16W_7.5x10.3mm_P1.27mm_8mmCreepage` | fitted | isolator, 5 forward / 1 reverse |
-| U7 | 1 | `ISO7762FDW` | `CONVEY:SOIC-16W_7.5x10.3mm_P1.27mm_8mmCreepage` | fitted | isolator, 4 forward / 2 reverse |
+| U6 | 1 | `ISO6761FQDWRQ1` | `CONVEY:SOIC-16W_7.5x10.3mm_P1.27mm_8mmCreepage` | fitted | isolator, 5 forward / 1 reverse (drop-in replacement for ISO7761FDW) |
+| U7 | 1 | `ISO6762FQDWRQ1` | `CONVEY:SOIC-16W_7.5x10.3mm_P1.27mm_8mmCreepage` | fitted | isolator, 4 forward / 2 reverse (drop-in replacement for ISO7762FDW) |
 | U8 | 1 | `ICM-42688-P` | `CONVEY:ICM-42688-P_LGA-14_3x2.5mm_P0.5mm` | fitted | IMU |
 | U9 | 1 | `TLV70233` | `Package_TO_SOT_SMD:SOT-23-5` | fitted | host 3.3 V LDO |
 | U10 | 1 | `TPS3808G30` | `Package_TO_SOT_SMD:SOT-23-6` | fitted | DVDD supervisor |

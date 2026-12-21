@@ -27,7 +27,7 @@
 
 ## Trademarks
 
-ADS1299, TPS2596, TPS7A49, ISO7761/ISO7762 are Texas Instruments products; ICM-42688-P is a TDK
+ADS1299, TPS2596, TPS7A49, ISO6761-Q1/ISO6762-Q1 and ISO7761/ISO7762 are Texas Instruments products; ICM-42688-P is a TDK
 InvenSense product; REM1 is a RECOM product; IMB01 is an XP Power product; OpenBCI and Cyton are trademarks of OpenBCI. CONVEY is
 not affiliated with any of them.
 

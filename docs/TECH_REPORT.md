@@ -21,7 +21,7 @@ analog domain (electrodes, ADC, reference, clock, low-noise regulators) is separ
 host-side digital domain (MCU header, IMU, input protection) by an **8.000 mm barrier band
 with no copper on any of the four layers**; power crosses it through an isolated DC/DC converter
 sold for medical use (XP Power IMB0105S12, 4000 VAC for 60 s, reinforced, per its data sheet) and signals through
-reinforced digital isolators (ISO7761F / ISO7762F, 5000 V_RMS isolation rating per their data sheet).
+reinforced digital isolators (ISO6761FQDWRQ1 / ISO6762FQDWRQ1, 5000 V_RMS isolation rating per their data sheet).
 By these component ratings the isolation is 2 MOPP at 250 V_RMS; it is component-limited and not
 certified. The same acquisition chain records EEG, surface EMG or ECG:
 sample rate (the ADS1299 offers 250 SPS to 16 kSPS; this design and its firmware use up to
@@ -112,8 +112,8 @@ flowchart LR
     S["TPS3808 supervisor gates the oscillator until DVDD is good"] --> Y
   end
   subgraph BAR["8 mm BARRIER: no copper on any of the 4 layers"]
-    I1["ISO7761F: 5 channels to the patient side, 1 to the host"]
-    I2["ISO7762F: 4 channels to the patient side (2 used), 2 to the host"]
+    I1["ISO6761F-Q1: 5 channels to the patient side, 1 to the host"]
+    I2["ISO6762F-Q1: 4 channels to the patient side (2 used), 2 to the host"]
     X["IMB0105S12: 5 V to 12 V isolated DC/DC, 4 kVAC"]
   end
   subgraph H["HOST DOMAIN"]
@@ -131,7 +131,7 @@ flowchart LR
 </details>
 
 *Figure 1: Block diagram (`hardware/images/block_diagram.png`). Only two things cross the barrier: isolated
-power (IMB0105S12) and isolated signals (ISO776x). Renders: `hardware/images/board_iso.png`, `zoom_barrier.png`.*
+power (IMB0105S12) and isolated signals (ISO676xF-Q1). Renders: `hardware/images/board_iso.png`, `zoom_barrier.png`.*
 
 ![Angled render](../hardware/images/board_iso.png)
 
@@ -242,9 +242,9 @@ Anatomy 378 and 1220) and a CC0 10-20 map. Montage is a cable, not a board chang
 | Measure | Implementation | Source |
 |---|---|---|
 | Creepage / clearance | **8.000 mm** band (board y 60-68 mm) across the full width, **no tracks, vias, pads or pours on any of the 4 layers**; enforced by a KiCad rule area and checked twice (Section 9): on the board by geometry (the rule area on all four layers across the full width; only U2, U6 and U7 straddle the band, the isolator pads facing each other across exactly 8.000 mm and the DC/DC pads across 8.652 mm; the supply and ground nets of each side stay on that side; no track, via or plane fill in the band) and on the Gerber and drill files | design rule, `verify_board.py --gate`, `verify_gerber_barrier.py` |
-| Signal isolation | ISO7761F (5 forward / 1 reverse) + ISO7762F (4 forward / 2 reverse), DW package = **reinforced** insulation (DIN EN IEC 60747-17), **5000 V_RMS** isolation rating, 2 MOPP at 250 V_RMS working voltage per IEC 60601-1 (component certifications listed in the data sheet); F-suffix = outputs default **low** when the host side is unpowered, so the ADC is held in reset/power-down if the host is dark | SLLSER1H |
+| Signal isolation | ISO6761FQDWRQ1 (5 forward / 1 reverse) + ISO6762FQDWRQ1 (4 forward / 2 reverse), DW-16 package = **reinforced** insulation (DIN EN IEC 60747-17), **5000 V_RMS** isolation rating, 2 MOPP at 250 V_RMS working voltage per CSA/IEC 60601-1 (component certifications listed in the data sheet); F-suffix = outputs default **low** when the host side is unpowered, so the ADC is held in reset/power-down if the host is dark | SLLSFK2C |
 | Power isolation | XP Power **IMB0105S12**, 1 W, reinforced, 4000 VAC for 60 s, 2 x MOPP at 300 V_RMS, 20 pF typ isolation capacitance; emissions EN55011 Class A only with the input filter of its application note, which is not fully fitted here (22 µF at the input against 47 µF, no surge filter), so no EMC claim is made | XP Power IMB01 data sheet (30 April 2026) pp. 2-4 |
-| Rating of the board | **2 MOPP at 250 V_RMS by component ratings** (IMB0105S12: 2 x MOPP at 300 V_RMS; ISO776x): component-limited, not certified, no IEC 60601 claim | design statement |
+| Rating of the board | **2 MOPP at 250 V_RMS by component ratings** (IMB0105S12: 2 x MOPP at 300 V_RMS; ISO676xF-Q1): component-limited, not certified, no IEC 60601 claim | design statement |
 | Electrode ESD | TPD4E1B06 in line on all 19 patient lines, ahead of the series resistors, ±12 kV contact / ±15 kV air (IEC 61000-4-2 level 4 exceeded) | SLVSBQ8E, `check_tvs_inline.py` |
 | Mechanical | Mounting holes H1-H4 are **unplated**, with a 4.0 mm copper keepout on all layers. Unplated holes alone do not make metal hardware safe: metal linking a host-side hole (H1, H2) and a patient-side hole (H3, H4) would leave only about 1 mm of creepage (estimate). Nylon screws, standoffs and washers are required at least at H3/H4; never join a host-side and a patient-side hole through metal | design rule, keepouts checked by `verify_board.py --gate`; ordering README |
 | Connectors | The 5 V input J5 is a JST PH 2-pin header (2.0 mm pitch), the bias and SRB electrodes use JST ZH (1.5 mm pitch), so an electrode plug is not meant to fit the power input (to be confirmed with a real plug before ordering). J1 (host) and J2 (electrodes) are both 2.54 mm headers: never plug the electrode housing onto J1 | design rule, ordering README |
@@ -328,7 +328,7 @@ assumes a 32.768 kHz RTC, so values must be scaled by 32.768/32.000 = 1.024 (DS-
 with `TMST_RES = 1` the count is exactly 32 per millisecond with no scaling. The reference
 firmware uses the latter. The board provides **separate MISO lines** for the ADC and the IMU
 (J1 pins 5 and 14). The ADS1299 itself releases DOUT to high impedance whenever its CS is high
-(SBAS499C §9.5.2), but DOUT reaches J1 through an ISO7762F output, which is push-pull and has no
+(SBAS499C §9.5.2), but DOUT reaches J1 through an ISO6762FQDWRQ1 output, which is push-pull and has no
 enable: that line is driven all the time, so the IMU's SDO cannot share it. SCLK and MOSI are shared,
 so the host reads the IMU between DRDY frames. R65 (10 kΩ) pulls the IMU chip select up to the host-side 3.3 V,
 so the IMU stays deselected while the host pin is still an input.
@@ -487,7 +487,7 @@ holes H1 to H4 and the fiducials FID1 to FID3. Highlights:
 | C69, C70 | 10 nF | LDO feed-forward capacitors |
 | C64, C65, C66 | 22 µF 25 V 0805 | LDO input capacitors; DC/DC input capacitor |
 | U5 | TI SN74HC4040PWR | ÷64 clock divider |
-| U6, U7 | TI ISO7761FDWR / ISO7762FDWR | reinforced digital isolators |
+| U6, U7 | TI ISO6761FQDWRQ1 / ISO6762FQDWRQ1 | AEC-Q100 reinforced digital isolators (50 Mbps, 5 kV_RMS, 2 MOPP at 250 V_RMS) |
 | U8 | TDK ICM-42688-P | 6-axis IMU with CLKIN |
 | U9 | TI TLV702 | host 3.3 V |
 | U10 | TI TPS3808G30 | supervisor / oscillator gate |
@@ -511,7 +511,7 @@ Full list: `hardware/fab/CONVEY_bom_jlcpcb.csv`; provenance: `hardware/fab/SOURC
 
 Datasheets (document numbers, revisions, URLs and SHA-256 of the copies used):
 `hardware/docs/DATASHEETS.md`. Open-hardware prior art and standards referenced:
-`hardware/docs/REFERENCES.md`. Primary: TI SBAS499C (ADS1299), SLLSER1H (ISO776x), SLVSET8A
+`hardware/docs/REFERENCES.md`. Primary: TI SBAS499C (ADS1299), SLLSFK2C (ISO676x-Q1; SLLSER1H historical baseline), SLVSET8A
 (TPS2596), SBVS121E (TPS7A49), SCLS160E (SN74HC4040), SBVS050M (TPS3808), SLVSBQ8E
 (TPD4E1B06), SLVSAG6D (TLV702); XP Power IMB01 series (30 April 2026); SCTF Multi Voltage MHz Crystal Oscillator (revision
 05/12/2026); TDK DS-000347 v1.6;
