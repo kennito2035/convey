@@ -21,9 +21,9 @@ arduino-cli upload  --fqbn esp32:esp32:esp32s3:CDCOnBoot=cdc -p COM5 firmware/co
 - **Native USB (`CDCOnBoot=cdc`)**: required for 4 kSPS binary (184 kB/s). UART0 at 921,600 baud (92 kB/s) maxes out at 1 kSPS binary or 250 SPS CSV and drops half the frames at 4 kSPS.
 - **2026-12-17 verified builds:** M8 326,681 bytes, B8 326,669 bytes, **27/27 simulator scenarios passed** per profile (no hardware test yet).
 
-## Wiring (`J1` -> ESP32-S3 DevKitC-1)
+## Wiring (`J1` -> Waveshare ESP32-S3-Zero / ESP32-S3-DevKitC-1)
 
-Power the board's host side from **`J5` (5 V)**, not the ESP32. **Leave `J1` pin 1 disconnected** (`JP3` stays open). Keep leads under 15 cm (2 MHz SPI).
+Power the board's host side from **`J5` (5 V)**, not the ESP32. **Leave `J1` pin 1 disconnected** (`JP3` stays open). Keep leads under 15 cm (2 MHz SPI). All 12 signal lines (`GPIO 2` to `GPIO 13`) sit on the 18-pin side headers of the Waveshare ESP32-S3-Zero (avoiding underside solder pad `GPIO 14`) and also match ESP32-S3-DevKitC-1 headers.
 
 | J1 | Net | ESP32-S3 GPIO | | J1 | Net | ESP32-S3 GPIO |
 |---|---|---|---|---|---|---|
@@ -32,7 +32,7 @@ Power the board's host side from **`J5` (5 V)**, not the ESP32. **Leave `J1` pin
 | 3 | `SPI_SCLK` | 12 | | 11 | `CLKSEL_H` (drive LOW) | 5 |
 | 4 | `SPI_MOSI` | 11 | | 12 | `nCS_IMU` | 4 |
 | 5 | `SPI_MISO` (ADS1299) | 13 | | 13 | `IMU_INT1` | 3 |
-| 6 | `nCS` (ADS1299) | 10 | | 14 | `SPI_MISO_IMU` | 14 |
+| 6 | `nCS` (ADS1299) | 10 | | 14 | `SPI_MISO_IMU` | 2 |
 | 7 | `nDRDY` (falling ISR) | 9 | | 15 | `GND_HOST` | GND |
 | 8 | `nRESET` | 8 | | | | |
 

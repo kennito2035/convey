@@ -9,7 +9,7 @@ flowchart TD
   B --> B1{nCS_IMU reads HIGH ?<br/>board pulls it to its own 3.3 V}
   B1 -- no --> B2[Print 'board not powered'<br/>drive nothing high, check again]
   B2 --> B1
-  B1 -- yes --> C[FSPI: SCLK 12 lowest drive strength, MOSI 11<br/>separate MISO pins: ADC 13, IMU 14]
+  B1 -- yes --> C[FSPI: SCLK 12 lowest drive strength, MOSI 11<br/>separate MISO pins: ADC 13, IMU 2]
   C --> C1[nCS_IMU = HIGH · IMU soft reset, 2 ms<br/>INTF_CONFIG0 or 0x03  I2C off · INT1 push-pull<br/>before any ADS1299 SPI traffic]
   C1 -- I2C-off bits not read back --> FX
   C1 --> D[CLKSEL_H = LOW  on-board 2.048 MHz oscillator<br/>PWDN = HIGH, RESET = HIGH]

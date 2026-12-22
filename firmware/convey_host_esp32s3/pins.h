@@ -4,13 +4,14 @@
 #pragma once
 #include <Arduino.h>
 
-// J1 (1x15, 2.54 mm) on the CONVEY board -> ESP32-S3 GPIO (FSPI defaults on the DevKitC-1)
+// J1 (1x15, 2.54 mm) on the CONVEY board -> ESP32-S3 GPIO (works on Waveshare ESP32-S3-Zero
+// 18-pin side headers and ESP32-S3-DevKitC-1; avoids ESP32-S3-Zero underside pad GPIO 14)
 //  J1.1  NOT CONNECTED (see below)    J1.9   nPWDN        -> GPIO 7
 //  J1.2  GND_HOST    -> GND           J1.10  START        -> GPIO 6
 //  J1.3  SPI_SCLK    -> GPIO 12       J1.11  CLKSEL_H     -> GPIO 5  (always LOW = on-board 2.048 MHz oscillator)
 //  J1.4  SPI_MOSI    -> GPIO 11       J1.12  nCS_IMU      -> GPIO 4
 //  J1.5  SPI_MISO    -> GPIO 13       J1.13  IMU_INT1     -> GPIO 3
-//  J1.6  nCS (ADS)   -> GPIO 10       J1.14  SPI_MISO_IMU -> GPIO 14
+//  J1.6  nCS (ADS)   -> GPIO 10       J1.14  SPI_MISO_IMU -> GPIO 2
 //  J1.7  nDRDY       -> GPIO 9        J1.15  GND_HOST     -> GND
 //  J1.8  nRESET      -> GPIO 8
 //
@@ -34,7 +35,7 @@ static const int PIN_START    = 6;
 static const int PIN_CLKSEL   = 5;
 static const int PIN_CS_IMU   = 4;
 static const int PIN_IMU_INT1 = 3;
-static const int PIN_MISO_IMU = 14;
+static const int PIN_MISO_IMU = 2;
 
 // Safe state of the J1 harness: every signal the host drives is LOW, everything else is an
 // input without a pull resistor. Call it as the first statement of setup() and on every fault.
